@@ -27,6 +27,25 @@ Del contexto que devuelve `agent_claim_task`:
 
 Los valores exactos están en `settings.gate.model_criteria`; si difieren de esta lista, mandan los ajustes.
 
+## Plataformas donde busca **[mejora]**
+
+Solo productos **digitales** (cursos, membresías, software, plantillas). Nunca físicos. Busca en las plataformas **activadas** en Ajustes → Hugo → Parámetros, en este orden:
+
+| Prioridad | Plataforma                                                                 | Mercado           | Por qué encaja                                                           | Qué necesita                                                               | Estado                 |
+| --------- | -------------------------------------------------------------------------- | ----------------- | ------------------------------------------------------------------------ | -------------------------------------------------------------------------- | ---------------------- |
+| 1         | **Hotmart**                                                                | LatAm, español    | Líder de infoproductos en español; tickets altos con lanzamiento         | Sesión de afiliado en el Chrome de agentes                                 | Activa                 |
+| 2         | **Whop**                                                                   | Global            | Comunidades, cursos y software; mucho nicho excluido (trading, apuestas) | Sesión de afiliado                                                         | Activa, sin sesión aún |
+| 3         | **ClickBank**                                                              | EE. UU., inglés   | Catálogo grande de digitales con comisiones altas                        | Cuenta de afiliado gratuita; economía en inglés                            | `TODO-SOCIOS`          |
+| 4         | **Digistore24**                                                            | Europa y global   | Infoproductos con parte del catálogo en español                          | Cuenta de afiliado gratuita                                                | `TODO-SOCIOS`          |
+| 5         | **Programas SaaS** (PartnerStack, Impact o programas propios del software) | Global            | Comisión recurrente: un cliente paga muchos meses                        | Alta por programa; la economía usa valor de vida del cliente, no una venta | `TODO-SOCIOS`          |
+| 6         | **Kiwify, Eduzz, Monetizze**                                               | Brasil, portugués | Mercado grande, otro idioma                                              | Solo si se decide entrar a Brasil                                          | `TODO-SOCIOS`          |
+
+Reglas por plataforma:
+
+- **Sin sesión no hay ronda en esa plataforma:** se anota como limitación y no se inventan datos de su panel.
+- **Tarifas propias:** cada plataforma cobra distinto. Hasta que sus tarifas estén en `settings.economics`, la economía de sus productos se etiqueta `E` y **no puede pasar la puerta**.
+- **Afiliarse** a cualquier programa es siempre «Pendiente de OK de un socio».
+
 ## Proceso
 
 ### 0. Prevuelo **[mejora]**
