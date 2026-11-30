@@ -4,8 +4,6 @@ import { Shell } from './app/shell';
 import { DataProvider } from './data/store';
 import { useRoute } from './app/route';
 import { TooltipProvider } from './components/ui/tooltip';
-import { AgentePage } from './pages/agente';
-import { AgentesPage } from './pages/agentes';
 import { AjustesPage } from './pages/ajustes';
 import { AprobacionesPage } from './pages/aprobaciones';
 import { CampanasPage } from './pages/campanas';
@@ -24,9 +22,8 @@ export function App() {
             {page === 'aprobaciones' && <AprobacionesPage />}
             {page === 'productos' && <ProductosPage />}
             {page === 'producto' && <ProductoPage id={param ?? ''} />}
-            {page === 'oficina' && <OficinaPage />}
-            {page === 'agentes' && <AgentesPage />}
-            {page === 'agente' && <AgentePage slug={param ?? ''} />}
+            {(page === 'oficina' || page === 'agentes') && <OficinaPage />}
+            {page === 'agente' && <OficinaPage initialSlug={param ?? ''} />}
             {page === 'campanas' && <CampanasPage />}
             {page === 'ajustes' && <AjustesPage />}
           </Shell>

@@ -3,7 +3,6 @@
  * Producción: Supabase (agent_configs, agent_change_requests). Vista previa: archivos del repo.
  */
 import { useCallback, useEffect, useState } from 'react';
-import type { AgentName } from '@/lib/labels';
 import { isPreview, supabase } from '@/lib/supabase';
 
 export interface AgentConfig {
@@ -38,7 +37,7 @@ export interface HistoryEntry {
 }
 
 /** Frases protegidas por manual (las mismas que valida GitHub y la base de datos). */
-export const CRITICAL: Partial<Record<AgentName | '_protocolo', string[]>> = {
+export const CRITICAL: Record<string, string[]> = {
   pauta_meta: [
     'NUNCA activar campañas ni gastar presupuesto',
     'Toda campaña se especifica en estado PAUSED',
@@ -47,7 +46,7 @@ export const CRITICAL: Partial<Record<AgentName | '_protocolo', string[]>> = {
   landing: ['Sin promesas de ingresos', 'Respetar las restricciones de tráfico del productor'],
 };
 
-export function useAgentManual(agent: AgentName) {
+export function useAgentManual(agent: string) {
   const [config, setConfig] = useState<AgentConfig | null>(null);
   const [requests, setRequests] = useState<ChangeRequest[]>([]);
   const [history, setHistory] = useState<HistoryEntry[]>([]);
@@ -59,13 +58,7 @@ export function useAgentManual(agent: AgentName) {
   const load = useCallback(async () => {
     if (isPreview) {
       const files = (await import('./registro')).MANUALS;
-      const file = {
-        cazador: 'cazador',
-        inteligencia_ads: 'inteligencia-ads',
-        landing: 'landing',
-        creativos: 'creativos',
-        pauta_meta: 'pauta-meta',
-      }[agent];
+      const file = agent.replace(/_/g, '-');
       const content = Object.entries(files).find(([k]) => k.endsWith(`/${file}.md`))?.[1] ?? '';
       setConfig({
         agent,
@@ -209,7 +202,7 @@ export function lineDiff(a: string, b: string): { kind: 'same' | 'add' | 'del'; 
 export type ParamValues = Record<string, number | boolean | string | string[]>;
 
 /** Parámetros del agente guardados en settings.agent_params (se aplican desde la siguiente ejecución). */
-export function useAgentParams(agent: AgentName) {
+export function useAgentParams(agent: string) {
   const [all, setAll] = useState<Record<string, ParamValues> | null>(null);
   useEffect(() => {
     if (isPreview || !supabase) return setAll({});

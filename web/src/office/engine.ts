@@ -1,16 +1,14 @@
 /**
  * Movimiento de los personajes: rutas por las puertas, caminar, teclear y
- * llevar entregas al despacho. Sin dependencias; se avanza con update(dt).
+ * llevar entregas al despacho. Admite cualquier número de agentes.
  */
-import type { AgentName } from '@/lib/labels';
 import type { Facing } from './draw';
 import {
-  AGENT_ORDER,
-  DESKS,
   HALL_Y,
   IDLE_SPOTS,
   INBOX,
   TILE,
+  deskFor,
   roomAt,
   roomById,
   type AgentStatus,
@@ -22,7 +20,9 @@ interface Point {
 }
 
 export interface Sim {
-  agent: AgentName;
+  agent: string;
+  index: number;
+  desk: Point | null;
   x: number;
   y: number;
   path: Point[];
@@ -30,10 +30,8 @@ export interface Sim {
   frame: number;
   frameT: number;
   status: AgentStatus;
-  /** Qué hace al llegar: sentarse, dejar la entrega o descansar. */
   goal: 'desk' | 'inbox' | 'idle';
   wait: number;
-  /** Tras entregar, ¿sigue trabajando? */
   resumeWork: boolean;
 }
 
@@ -63,13 +61,26 @@ export function route(from: Point, to: Point): Point[] {
   return pts;
 }
 
-const spot = (i: number) => IDLE_SPOTS[i % IDLE_SPOTS.length] ?? { x: 20 * TILE, y: HALL_Y };
+const spot = (i: number) =>
+  IDLE_SPOTS[((i % IDLE_SPOTS.length) + IDLE_SPOTS.length) % IDLE_SPOTS.length] ?? {
+    x: 20 * TILE,
+    y: HALL_Y,
+  };
 
-export function createSims(): Sim[] {
-  return AGENT_ORDER.map((agent, i) => {
+/** Crea los personajes que falten y retira los que ya no existen. */
+export function syncSims(sims: Sim[], keys: string[], coreKeys: string[]): Sim[] {
+  let extra = 0;
+  return keys.map((agent, i) => {
+    const existing = sims.find((s) => s.agent === agent);
+    const extraIndex = coreKeys.includes(agent) ? 0 : extra++;
+    const d = deskFor(agent, extraIndex);
+    const desk = d ? { x: d.x, y: d.y + 4 } : null;
+    if (existing) return { ...existing, index: i, desk };
     const s = spot(i * 2);
     return {
       agent,
+      index: i,
+      desk,
       x: s.x,
       y: s.y,
       path: [],
@@ -84,26 +95,23 @@ export function createSims(): Sim[] {
   });
 }
 
-const deskSeat = (a: AgentName): Point => ({ x: DESKS[a].x, y: DESKS[a].y + 4 });
+/** Sin escritorio libre, trabaja en el banco de la zona común. */
+const workSpot = (s: Sim): Point => s.desk ?? { x: 16 * TILE, y: 14.4 * TILE };
 
-/** Cambia lo que hace un agente según la actividad real (o la demostración). */
 export function setStatus(sim: Sim, status: AgentStatus) {
   if (sim.status === status) return;
   const wasWorking = sim.status === 'trabajando';
   sim.status = status;
   if (status === 'trabajando') {
     sim.goal = 'desk';
-    sim.path = route(sim, deskSeat(sim.agent));
+    sim.path = route(sim, workSpot(sim));
   } else if (status === 'entregando') {
     sim.goal = 'inbox';
     sim.resumeWork = wasWorking;
-    sim.path = route(sim, {
-      x: INBOX.x + ((AGENT_ORDER.indexOf(sim.agent) % 3) - 1) * 12,
-      y: INBOX.y + 10,
-    });
+    sim.path = route(sim, { x: INBOX.x + ((sim.index % 3) - 1) * 12, y: INBOX.y + 10 });
   } else {
     sim.goal = 'idle';
-    sim.path = route(sim, spot(AGENT_ORDER.indexOf(sim.agent) * 2 + Math.floor(Math.random() * 3)));
+    sim.path = route(sim, spot(sim.index * 2 + Math.floor(Math.random() * 3)));
   }
 }
 
@@ -138,9 +146,8 @@ export function update(sims: Sim[], dt: number, reduceMotion: boolean) {
       }
       continue;
     }
-    // Llegó a su destino
     if (s.goal === 'desk') {
-      s.facing = 'arriba';
+      s.facing = s.desk ? 'arriba' : 'abajo';
       s.frameT += dt;
       if (s.frameT > 0.22) {
         s.frame++;
@@ -151,13 +158,9 @@ export function update(sims: Sim[], dt: number, reduceMotion: boolean) {
       s.wait -= dt;
       if (s.wait <= -1.4) {
         s.wait = 0;
-        // Entrega hecha: vuelve a su puesto o a descansar
         s.status = s.resumeWork ? 'trabajando' : 'libre';
         s.goal = s.resumeWork ? 'desk' : 'idle';
-        s.path = route(
-          s,
-          s.resumeWork ? deskSeat(s.agent) : spot(AGENT_ORDER.indexOf(s.agent) * 2),
-        );
+        s.path = route(s, s.resumeWork ? workSpot(s) : spot(s.index * 2));
       }
     } else {
       s.facing = 'abajo';

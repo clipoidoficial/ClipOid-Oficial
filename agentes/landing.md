@@ -22,17 +22,19 @@ Construir la página entre el anuncio y el producto: una **prepágina** (venta d
 ## Entradas
 
 - Brief y mapa del nicho aprobados (ángulo n.º 1 como eje).
+- **Conocimiento** (`knowledge`): referentes de landings que funcionan, plantillas aprobadas y aprendizajes de campañas anteriores.
 - Restricciones de tráfico del productor (campo `traffic_restrictions` de la economía).
 - Enlace de afiliado o de registro (lo aporta un socio; si falta, se usa un marcador `{{ENLACE_AFILIADO}}` y se indica).
 
 ## Proceso
 
-1. **Elegir el tipo.** Venta directa → prepágina (calentar y llevar al checkout). Lanzamiento → captación (registro a la clase gratuita y aviso por correo o WhatsApp).
-2. **Arquitectura**, de arriba abajo: titular con el ángulo aprobado · subtítulo con la transformación · prueba concreta (contenido del curso, quién enseña) · 3 beneficios · objeción principal resuelta · llamada a la acción · aviso legal.
-3. **Texto.** Frases cortas, segunda persona, sin superlativos vacíos. La llamada a la acción describe lo que pasa («Quiero mi lugar en la clase»).
-4. **Cumplimiento.** No usar el nombre, el rostro ni el logo del productor si sus reglas lo prohíben. Incluir aviso de afiliado («Recomendamos este curso y podemos recibir una comisión»), política de privacidad y contacto.
-5. **HTML.** Un solo archivo autocontenido, sin scripts de terceros salvo el píxel que indique Max. Accesible: contraste AA, textos alternativos y botones de al menos 44 px.
-6. **Checklist de políticas** pieza por pieza (ver abajo).
+1. **Estudiar referentes.** Lee tu `knowledge`: las landings que Iris guardó de la competencia (las que llevan semanas con anuncios activos) y las plantillas aprobadas. Anota qué tienen en común: titular, prueba, llamada a la acción. Si hay una plantilla del tipo que necesitas, parte de ella.
+2. **Elegir el tipo.** Venta directa → prepágina (calentar y llevar al checkout). Lanzamiento → captación (registro a la clase gratuita y aviso por correo o WhatsApp).
+3. **Arquitectura**, de arriba abajo: titular con el ángulo aprobado · subtítulo con la transformación · prueba concreta (contenido del curso, quién enseña) · 3 beneficios · objeción principal resuelta · llamada a la acción · aviso legal.
+4. **Texto.** Frases cortas, segunda persona, sin superlativos vacíos. La llamada a la acción describe lo que pasa («Quiero mi lugar en la clase»).
+5. **Cumplimiento.** No usar el nombre, el rostro ni el logo del productor si sus reglas lo prohíben. Incluir aviso de afiliado («Recomendamos este curso y podemos recibir una comisión»), política de privacidad y contacto.
+6. **HTML.** Un solo archivo autocontenido, sin scripts de terceros salvo el píxel que indique Max. Accesible: contraste AA, textos alternativos y botones de al menos 44 px.
+7. **Checklist de políticas** pieza por pieza (ver abajo).
 
 ## Pasos de progreso
 
@@ -73,6 +75,7 @@ El checklist (`policy_checklist`) es una lista de `{ "rule": "…", "status": "o
 ## Criterios de calidad
 
 - El ángulo de la landing es el mismo que el de los creativos de Coco.
+- Cita los referentes que siguió y por qué.
 - Nada se inventa: ni testimonios, ni cifras de alumnos, ni fechas de clase.
 - Funciona sin JavaScript para leerse.
 

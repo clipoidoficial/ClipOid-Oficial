@@ -1,4 +1,4 @@
-import { Bot, Building2, Home, Inbox, Megaphone, Package, Settings } from 'lucide-react';
+import { Building2, Home, Inbox, Megaphone, Package, Settings } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { toast } from 'sonner';
@@ -22,14 +22,18 @@ export const NAV: NavItem[] = [
   { page: 'aprobaciones', label: 'Aprobaciones', short: 'Bandeja', icon: Inbox, count: 0 },
   { page: 'oficina', label: 'Oficina', short: 'Oficina', icon: Building2 },
   { page: 'productos', label: 'Productos', short: 'Productos', icon: Package },
-  { page: 'agentes', label: 'Agentes', short: 'Agentes', icon: Bot },
   { page: 'campanas', label: 'Campañas', short: 'Campañas', icon: Megaphone },
   { page: 'ajustes', label: 'Ajustes', short: 'Ajustes', icon: Settings },
 ];
 
 export function Shell({ current, children }: { current: Page; children: ReactNode }) {
   const { products } = useData();
-  const active = current === 'producto' ? 'productos' : current === 'agente' ? 'agentes' : current;
+  const active =
+    current === 'producto'
+      ? 'productos'
+      : current === 'agente' || current === 'agentes'
+        ? 'oficina'
+        : current;
   const go = (hash: string) => () => {
     window.location.hash = hash;
   };
@@ -121,7 +125,7 @@ export function Shell({ current, children }: { current: Page; children: ReactNod
         aria-label="Principal"
         className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-border bg-surface/95 pb-[env(safe-area-inset-bottom,0px)] backdrop-blur lg:hidden"
       >
-        {NAV.filter((n) => n.page !== 'ajustes' && n.page !== 'campanas').map((n) => (
+        {NAV.filter((n) => n.page !== 'ajustes').map((n) => (
           <a
             key={n.page}
             href={`#${n.page}`}

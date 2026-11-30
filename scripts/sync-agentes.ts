@@ -10,21 +10,14 @@
  */
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const DIR = `${ROOT}agentes/`;
-const FILE_TO_AGENT: Record<string, string> = {
-  'cazador.md': 'cazador',
-  'inteligencia-ads.md': 'inteligencia_ads',
-  'landing.md': 'landing',
-  'creativos.md': 'creativos',
-  'pauta-meta.md': 'pauta_meta',
-  '_protocolo.md': '_protocolo',
-  'despachador.md': 'despachador',
-};
-const AGENT_TO_FILE = Object.fromEntries(Object.entries(FILE_TO_AGENT).map(([f, a]) => [a, f]));
+// Archivo ⇄ agente: el nombre del archivo con guiones bajos (inteligencia-ads.md ⇄ inteligencia_ads)
+const agentOf = (file: string) => file.replace(/\.md$/, '').replace(/-/g, '_');
+const fileOf = (agent: string) => `${agent.replace(/_/g, '-')}.md`;
 
 const url = process.env.SUPABASE_URL;
 const key = process.env.SUPABASE_SERVICE_KEY;
@@ -55,7 +48,7 @@ const git = (...args: string[]) =>
 async function sync(): Promise<void> {
   const commit = process.env.GITHUB_SHA ?? git('rev-parse', 'HEAD');
   const rows = readdirSync(DIR)
-    .filter((f) => FILE_TO_AGENT[f])
+    .filter((f) => f.endsWith('.md'))
     .map((f) => {
       const content = readFileSync(DIR + f, 'utf8');
       let author = 'desconocido';
@@ -65,7 +58,7 @@ async function sync(): Promise<void> {
         /* sin historial */
       }
       return {
-        agent: FILE_TO_AGENT[f],
+        agent: agentOf(f),
         content,
         content_hash: sha256(content),
         commit_sha: commit,
@@ -120,20 +113,21 @@ async function applyApproved(): Promise<void> {
   }[];
   const email = (id: string) => people.find((p) => p.user_id === id)?.email ?? 'socio';
   for (const r of reqs) {
-    const file = AGENT_TO_FILE[r.agent];
+    const file = fileOf(r.agent);
     const mark = (body: Record<string, unknown>) =>
       rest(`agent_change_requests?id=eq.${r.id}`, {
         method: 'PATCH',
         headers: { Prefer: 'return=minimal' },
         body: JSON.stringify(body),
       });
-    if (!file) {
-      await mark({ status: 'fallida', error: 'Agente sin archivo' });
+    const path = DIR + file;
+    const isNew = r.base_hash === 'nuevo';
+    if (isNew && existsSync(path)) {
+      await mark({ status: 'fallida', error: `Ya existe agentes/${file} en GitHub.` });
       continue;
     }
-    const path = DIR + file;
-    const before = readFileSync(path, 'utf8');
-    if (sha256(before) !== r.base_hash) {
+    const before = isNew ? '' : readFileSync(path, 'utf8');
+    if (!isNew && sha256(before) !== r.base_hash) {
       await mark({
         status: 'fallida',
         error:

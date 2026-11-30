@@ -5,10 +5,8 @@
  *  · Demostración: una cadena completa simulada (marcada como tal en pantalla).
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { AgentName } from '@/lib/labels';
 import { isPreview, supabase } from '@/lib/supabase';
 import {
-  AGENT_ORDER,
   DEFAULT_LOOKS,
   classifyStep,
   type AgentStatus,
@@ -18,17 +16,17 @@ import {
 
 export interface OfficeState {
   events: OfficeEvent[];
-  working: Set<AgentName>;
-  bubbles: Partial<Record<AgentName, string>>;
+  working: Set<string>;
+  bubbles: Partial<Record<string, string>>;
   /** Contador de entregas por agente: cuando sube, el agente camina al despacho. */
-  deliveries: Record<AgentName, number>;
+  deliveries: Record<string, number>;
 }
 
 const empty = (): OfficeState => ({
   events: [],
   working: new Set(),
   bubbles: {},
-  deliveries: Object.fromEntries(AGENT_ORDER.map((a) => [a, 0])) as Record<AgentName, number>,
+  deliveries: {},
 });
 
 // ------------------------------------------------------------- real
@@ -37,7 +35,7 @@ interface StepRow {
   step: string;
   message: string;
   created_at: string;
-  task: { agent: AgentName } | null;
+  task: { agent: string } | null;
 }
 
 export function useLiveOffice(enabled: boolean): OfficeState {
@@ -65,27 +63,27 @@ export function useLiveOffice(enabled: boolean): OfficeState {
       .map((r) => ({
         id: String(r.id),
         at: Date.parse(r.created_at),
-        agent: r.task?.agent as AgentName,
+        agent: r.task?.agent as string,
         kind: classifyStep(r.step),
         message: r.message,
       }));
-    const bubbles: Partial<Record<AgentName, string>> = {};
+    const bubbles: Partial<Record<string, string>> = {};
     events.forEach((e) => {
       bubbles[e.agent] = e.message;
     });
     setState((prev) => {
       const deliveries = { ...prev.deliveries };
-      ((dels.data ?? []) as unknown as { id: string; task: { agent: AgentName } | null }[]).forEach(
+      ((dels.data ?? []) as unknown as { id: string; task: { agent: string } | null }[]).forEach(
         (d) => {
           if (!d.task?.agent || seen.current.has(d.id)) return;
           seen.current.add(d.id);
-          if (!first.current) deliveries[d.task.agent] += 1; // solo las nuevas disparan el paseo
+          if (!first.current) deliveries[d.task.agent] = (deliveries[d.task.agent] ?? 0) + 1; // solo las nuevas disparan el paseo
         },
       );
       first.current = false;
       return {
         events,
-        working: new Set(((tasks.data ?? []) as { agent: AgentName }[]).map((t) => t.agent)),
+        working: new Set(((tasks.data ?? []) as { agent: string }[]).map((t) => t.agent)),
         bubbles,
         deliveries,
       };
@@ -121,7 +119,7 @@ export function useLiveOffice(enabled: boolean): OfficeState {
 }
 
 // ------------------------------------------------------------- demostración
-const SCRIPT: { agent: AgentName; step: string; message: string; deliver?: boolean }[] = [
+const SCRIPT: { agent: string; step: string; message: string; deliver?: boolean }[] = [
   { agent: 'cazador', step: 'prevuelo', message: 'Sesión de Hotmart activa' },
   { agent: 'cazador', step: 'busqueda', message: 'Panel Hotmart: 12 fichas revisadas' },
   { agent: 'cazador', step: 'checkout', message: 'Checkout verificado: 247 US$' },
@@ -167,7 +165,7 @@ export function useDemoOffice(enabled: boolean): OfficeState {
         const deliveries = { ...prev.deliveries };
         if (s.deliver) {
           working.delete(s.agent);
-          deliveries[s.agent] += 1;
+          deliveries[s.agent] = (deliveries[s.agent] ?? 0) + 1;
         } else working.add(s.agent);
         const ev: OfficeEvent = {
           id: `demo-${i}`,
@@ -189,12 +187,12 @@ export function useDemoOffice(enabled: boolean): OfficeState {
   return state;
 }
 
-export const statusOf = (a: AgentName, s: OfficeState): AgentStatus =>
+export const statusOf = (a: string, s: OfficeState): AgentStatus =>
   s.working.has(a) ? 'trabajando' : 'libre';
 
 // ------------------------------------------------------------- aspecto
 export function useLooks() {
-  const [looks, setLooks] = useState<Record<AgentName, Look>>(DEFAULT_LOOKS);
+  const [looks, setLooks] = useState<Record<string, Look>>(DEFAULT_LOOKS);
   useEffect(() => {
     if (isPreview || !supabase) {
       try {
@@ -202,7 +200,7 @@ export function useLooks() {
         if (saved)
           setLooks({
             ...DEFAULT_LOOKS,
-            ...(JSON.parse(saved) as Partial<Record<AgentName, Look>>),
+            ...(JSON.parse(saved) as Partial<Record<string, Look>>),
           });
       } catch {
         /* sin almacenamiento */
@@ -216,10 +214,10 @@ export function useLooks() {
       .maybeSingle()
       .then(({ data }) => {
         if (data?.value)
-          setLooks({ ...DEFAULT_LOOKS, ...(data.value as Partial<Record<AgentName, Look>>) });
+          setLooks({ ...DEFAULT_LOOKS, ...(data.value as Partial<Record<string, Look>>) });
       });
   }, []);
-  const save = async (next: Record<AgentName, Look>): Promise<string | null> => {
+  const save = async (next: Record<string, Look>): Promise<string | null> => {
     setLooks(next);
     if (isPreview || !supabase) {
       try {
