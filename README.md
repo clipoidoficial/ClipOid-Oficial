@@ -10,15 +10,19 @@ Principio rector: **una oportunidad existe solo si CPA objetivo ≥ CPA realista
 
 ## Estado
 
-| Fase                  | Contenido                                                                              | Estado         |
-| --------------------- | -------------------------------------------------------------------------------------- | -------------- |
-| 1 · Fundaciones       | Esquema, RLS, máquina de estados, funciones de agente, pruebas SQL, registro histórico | ✅ en revisión |
-| 2 · Sistema de diseño | Tokens, componentes, página de referencia                                              | ⏳             |
-| 3 · Panel             | Centro de mando, Cadena, Ficha, Bandeja, Actividad (Cloudflare Pages)                  | ⏳             |
-| 4 · Agentes           | `agentes/*.md`, Actions de validación y sincronización, despachador                    | ⏳             |
-| 5 · Avisos            | Telegram y email                                                                       | ⏳             |
-| 6 · Landings          | `/l/[slug]` y plantillas                                                               | ⏳             |
-| 7 · Meta              | Edge Functions y pantalla Campañas                                                     | ⏳             |
+| Fase                  | Contenido                                                                              | Estado   |
+| --------------------- | -------------------------------------------------------------------------------------- | -------- |
+| 1 · Fundaciones       | Esquema, RLS, máquina de estados, funciones de agente, pruebas SQL, registro histórico | ✅ hecho |
+| 2 · Sistema de diseño | Tokens, componentes, página de referencia                                              | ✅       |
+| 3 · Panel             | Centro de mando, Cadena, Ficha, Bandeja, Actividad (Cloudflare Pages)                  | 🔄       |
+| 4 · Agentes           | `agentes/*.md`, Actions de validación y sincronización, despachador                    | ⏳       |
+| 5 · Avisos            | Telegram y email                                                                       | ⏳       |
+| 6 · Landings          | `/l/[slug]` y plantillas                                                               | ⏳       |
+| 7 · Meta              | Edge Functions y pantalla Campañas                                                     | ⏳       |
+
+## Panel
+
+Publicado en Cloudflare Pages: https://clipoid-oficial.pages.dev (acceso solo para socios invitados).
 
 ## Coste: 0 US$/mes
 
