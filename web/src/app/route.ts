@@ -13,12 +13,14 @@ export type Page =
   | 'agente'
   | 'oficina'
   | 'campanas'
-  | 'ajustes';
+  | 'ajustes'
+  | 'guia';
 
 function parse(hash: string): { page: Page; param?: string } {
   const h = hash.replace(/^#/, '') || 'inicio';
   if (h.startsWith('producto-')) return { page: 'producto', param: h.slice(9).toUpperCase() };
   if (h.startsWith('agente-')) return { page: 'agente', param: h.slice(7) };
+  if (h.startsWith('guia-')) return { page: 'guia', param: h.slice(5) };
   const known: Page[] = [
     'inicio',
     'aprobaciones',
@@ -27,6 +29,7 @@ function parse(hash: string): { page: Page; param?: string } {
     'agentes',
     'campanas',
     'ajustes',
+    'guia',
   ];
   return { page: (known as string[]).includes(h) ? (h as Page) : 'inicio' };
 }

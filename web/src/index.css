@@ -44,6 +44,10 @@
   .md {
     @apply space-y-3 text-sm leading-relaxed text-text;
   }
+  .md h1,
+  .md h2 {
+    @apply pt-2 text-md font-semibold text-text;
+  }
   .md h3 {
     @apply pt-2 text-sm font-semibold;
   }

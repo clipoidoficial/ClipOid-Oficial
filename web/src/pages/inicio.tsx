@@ -1,198 +1,175 @@
-import { ArrowRight, Box, CircleDollarSign, Hourglass, Target, UserRound, Bot } from 'lucide-react';
+import { ArrowRight, Box, Hourglass, Inbox, UsersRound, Wrench } from 'lucide-react';
+import type { ReactNode } from 'react';
 import { PageHeader } from '@/app/shell';
-import { AgentAvatar } from '@/components/agent-avatar';
-import type { AgentName } from '@/lib/labels';
 import { productHref } from '@/app/route';
-import { Badge, StatusBadge } from '@/components/ui/badge';
+import { useReadinessMap } from '@/components/agent-readiness';
+import { StatusBadge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Kpi } from '@/components/ui/kpi';
+import { useAgents } from '@/data/agents-registry';
+import { useInbox } from '@/data/inbox';
 import { useData } from '@/data/store';
-import { formatUsd } from '@/lib/utils';
-
-// El flujo real de la cadena: agente trabaja → un socio decide → siguiente paso
-const FLOW: { agent: string; faces: AgentName[]; does: string; you: string }[] = [
-  {
-    agent: 'Hugo · Cazador',
-    faces: ['cazador'],
-    does: 'Busca productos en Hotmart y Whop y calcula su economía.',
-    you: 'Apruebas el brief si el producto pasa la puerta.',
-  },
-  {
-    agent: 'Iris · Inteligencia de Ads',
-    faces: ['inteligencia_ads'],
-    does: 'Estudia qué anuncios funcionan en ese nicho.',
-    you: 'Apruebas el mapa del nicho.',
-  },
-  {
-    agent: 'Lola y Coco · Landing y Creativos',
-    faces: ['landing', 'creativos'],
-    does: 'Preparan, a la vez, la página y los anuncios.',
-    you: 'Apruebas cada pieza (también desde Telegram).',
-  },
-  {
-    agent: 'Max · Pauta Meta',
-    faces: ['pauta_meta'],
-    does: 'Arma la campaña completa, siempre en pausa.',
-    you: 'Apruebas y activas el gasto. Solo tú puedes.',
-  },
-  {
-    agent: 'Max y tú · Resultados',
-    faces: ['pauta_meta'],
-    does: 'El sistema mide cada día y propone pausar o escalar.',
-    you: 'Decides con los números delante.',
-  },
-];
 
 export function InicioPage() {
   const { products, decisions } = useData();
-  const ACTIVE = products.filter((p) => p.status !== 'descartado');
-  const investigating = products.filter((p) => p.status === 'en_investigacion').length;
-  const pending = products.filter((p) => p.status === 'pendiente_informacion').length;
-  const best = ACTIVE.find((p) => p.priority === 'alta');
+  const { items } = useInbox();
+  const { agents } = useAgents();
+  const ready = useReadinessMap(agents.map((a) => a.key));
+  const active = products.filter((p) => p.status !== 'descartado');
+  const readyCount = agents.filter((a) => ready[a.key]).length;
+  const notReady = agents.filter((a) => a.key in ready && !ready[a.key]);
+  const withNext = active.filter((p) => p.next_step);
+
+  // Lo que necesita a un socio, en orden de urgencia
+  const attention: { icon: ReactNode; title: string; detail: string; href: string; cta: string }[] =
+    [];
+  if (items.length)
+    attention.push({
+      icon: <Inbox className="size-5 text-warning-text" aria-hidden />,
+      title: `${items.length} ${items.length === 1 ? 'entrega espera' : 'entregas esperan'} tu decisión`,
+      detail: 'Mientras no decidas, la cadena de ese producto está detenida.',
+      href: '#aprobaciones',
+      cta: 'Revisar',
+    });
+  if (notReady.length)
+    attention.push({
+      icon: <Wrench className="size-5 text-warning-text" aria-hidden />,
+      title: `${notReady.length} ${notReady.length === 1 ? 'agente sin preparar' : 'agentes sin preparar'}`,
+      detail: `${notReady.map((a) => a.name).join(', ')}: no reciben trabajo hasta completar su preparación.`,
+      href: '#oficina',
+      cta: 'Preparar',
+    });
+
   return (
     <>
       <PageHeader
         title="Inicio"
-        purpose="Qué está pasando y qué necesita tu decisión. Si solo tienes un minuto, mira esta página."
+        purpose="Qué necesita tu decisión hoy. Si solo tienes un minuto, mira esta página."
       />
 
-      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
-        <Kpi
-          label="Productos activos"
-          value={String(ACTIVE.length)}
-          hint={`${investigating} en investigación · ${pending} pendientes de datos`}
-          icon={<Box />}
-        />
-        <Kpi label="Esperan tu decisión" value="0" hint="Bandeja al día" icon={<Hourglass />} />
-        <Kpi
-          label="Gasto activo"
-          value={formatUsd(0)}
-          hint="Sin campañas activas"
-          icon={<CircleDollarSign />}
-        />
-        <Kpi
-          label="Mejor CPA vs objetivo"
-          value="—"
-          hint="Aparece con la primera venta"
-          icon={<Target />}
-        />
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
+        <a
+          href="#aprobaciones"
+          className="rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+        >
+          <Kpi
+            label="Esperan tu decisión"
+            value={String(items.length)}
+            hint={items.length ? 'Ver la bandeja' : 'Bandeja al día'}
+            icon={<Hourglass />}
+          />
+        </a>
+        <a
+          href="#oficina"
+          className="rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+        >
+          <Kpi
+            label="Agentes listos"
+            value={`${readyCount} de ${agents.length}`}
+            hint={
+              readyCount === agents.length
+                ? 'Todo el equipo puede trabajar'
+                : 'Completa su preparación en la Oficina'
+            }
+            icon={<UsersRound />}
+          />
+        </a>
+        <a
+          href="#productos"
+          className="rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+        >
+          <Kpi
+            label="Productos activos"
+            value={String(active.length)}
+            hint={`${products.length - active.length} descartados`}
+            icon={<Box />}
+          />
+        </a>
       </div>
 
-      <Card className="mt-6">
-        <CardHeader>
-          <div>
-            <CardTitle>Necesita tu atención</CardTitle>
-          </div>
-        </CardHeader>
-        <CardContent>
-          {best ? (
+      {attention.length ? (
+        <section className="mt-8 space-y-3" aria-label="Necesita tu atención">
+          {attention.map((a) => (
             <a
-              href={productHref(best.id)}
-              className="group flex flex-col gap-3 rounded-lg sm:flex-row sm:items-center border border-warning/50 bg-warning-soft p-4 hover:border-warning"
+              key={a.title}
+              href={a.href}
+              className="group flex items-center gap-4 rounded-xl border border-warning/40 bg-warning-soft/60 px-5 py-4 hover:border-warning"
             >
-              <Hourglass className="size-5 text-warning-text" aria-hidden />
-              <div className="min-w-0 flex-1">
-                <p className="font-medium text-text">
-                  Afiliarse a {best.id} · {best.name}
-                </p>
-                <p className="text-sm text-text-2">
-                  Es el único candidato con margen. Sin la afiliación faltan reembolso, garantía y
-                  forma de pago, y no puede pasar la puerta.
-                </p>
-              </div>
+              {a.icon}
+              <span className="min-w-0 flex-1">
+                <span className="block font-medium text-text">{a.title}</span>
+                <span className="block text-sm text-text-2">{a.detail}</span>
+              </span>
               <span className="inline-flex items-center gap-1 text-sm font-medium text-accent-text">
-                Ver producto{' '}
+                {a.cta}
                 <ArrowRight
                   className="size-4 transition-transform group-hover:translate-x-0.5"
                   aria-hidden
                 />
               </span>
             </a>
-          ) : null}
-        </CardContent>
-      </Card>
-
-      <section className="mt-10">
-        <h2 className="text-lg font-semibold tracking-tight">Cómo funciona</h2>
-        <p className="mt-1 text-sm text-text-2">
-          Cada paso lo hace un agente y no avanza hasta que un socio lo aprueba.
-        </p>
-        <ol className="mt-5 grid gap-3 md:grid-cols-5">
-          {FLOW.map((s, i) => (
-            <li
-              key={s.agent}
-              className="relative flex flex-col rounded-xl border border-border bg-surface p-4"
-            >
-              <div className="mb-3 flex items-center gap-2">
-                <span className="tabular flex size-6 items-center justify-center rounded-full bg-accent text-xs font-semibold text-accent-fg">
-                  {i + 1}
-                </span>
-                <span className="flex -space-x-2">
-                  {s.faces.map((f) => (
-                    <AgentAvatar key={f} agent={f} size={36} ring />
-                  ))}
-                </span>
-              </div>
-              <p className="font-semibold">{s.agent}</p>
-              <p className="mt-2 flex gap-2 text-sm text-text-2">
-                <Bot className="mt-0.5 size-4 shrink-0 text-text-3" aria-label="Agente" />
-                {s.does}
-              </p>
-              <p className="mt-2 flex gap-2 border-t border-border pt-2 text-sm font-medium text-text">
-                <UserRound className="mt-0.5 size-4 shrink-0 text-accent-text" aria-label="Tú" />
-                {s.you}
-              </p>
-              {i < FLOW.length - 1 ? (
-                <ArrowRight
-                  className="absolute -right-3 top-1/2 z-10 hidden size-5 -translate-y-1/2 rounded-full bg-canvas text-text-3 md:block"
-                  aria-hidden
-                />
-              ) : null}
-            </li>
           ))}
-        </ol>
-      </section>
+        </section>
+      ) : null}
 
-      <div className="mt-10 grid gap-6 lg:grid-cols-2">
+      <div className="mt-8 grid items-start gap-6 lg:grid-cols-[1.4fr_1fr]">
         <Card>
           <CardHeader>
-            <CardTitle>Productos activos</CardTitle>
+            <CardTitle>Próximo paso de cada producto</CardTitle>
             <a href="#productos" className="text-sm text-accent-text hover:underline">
-              Ver todos
+              Todos los productos
             </a>
           </CardHeader>
-          <CardContent className="p-0 pt-3">
-            <ul className="divide-y divide-border">
-              {ACTIVE.map((p) => (
-                <li key={p.id}>
-                  <a
-                    href={productHref(p.id)}
-                    className="flex items-center gap-3 px-5 py-3 hover:bg-surface-2"
-                  >
-                    <span className="tabular w-12 text-xs text-text-3">{p.id}</span>
-                    <span className="min-w-0 flex-1 truncate text-sm font-medium">{p.name}</span>
-                    <StatusBadge status={p.status} kind="product" />
-                  </a>
-                </li>
-              ))}
-            </ul>
+          <CardContent className="p-0 pt-2">
+            {withNext.length ? (
+              <ul className="divide-y divide-border">
+                {withNext.map((p) => (
+                  <li key={p.id}>
+                    <a href={productHref(p.id)} className="block px-5 py-3.5 hover:bg-surface-2">
+                      <span className="flex items-center gap-2">
+                        <span className="tabular text-xs text-text-3">{p.id}</span>
+                        <span className="min-w-0 flex-1 truncate text-sm font-medium">
+                          {p.name}
+                        </span>
+                        <StatusBadge status={p.status} kind="product" />
+                      </span>
+                      <span className="mt-1 line-clamp-2 block text-sm text-text-2">
+                        {p.next_step}
+                      </span>
+                      {p.next_step_owner ? (
+                        <span className="mt-0.5 block text-xs text-text-3">
+                          Responsable: {p.next_step_owner}
+                        </span>
+                      ) : null}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="px-5 py-6 text-sm text-text-3">
+                Ningún producto tiene un paso pendiente.
+              </p>
+            )}
           </CardContent>
         </Card>
+
         <Card>
           <CardHeader>
             <CardTitle>Últimas decisiones</CardTitle>
-            <Badge>Registro histórico</Badge>
           </CardHeader>
-          <CardContent className="p-0 pt-3">
+          <CardContent className="p-0 pt-2">
             <ul className="divide-y divide-border">
-              {[...decisions].reverse().map((d) => (
-                <li key={d.decided_on + d.decision} className="px-5 py-3">
-                  <p className="text-sm">{d.decision}</p>
-                  <p className="tabular mt-0.5 text-xs text-text-3">
-                    {d.decided_on} · {d.who_label} · {d.reason}
-                  </p>
-                </li>
-              ))}
+              {[...decisions]
+                .reverse()
+                .slice(0, 6)
+                .map((d) => (
+                  <li key={d.decided_on + d.decision} className="px-5 py-3">
+                    <p className="text-sm">{d.decision}</p>
+                    <p className="tabular mt-0.5 text-xs text-text-3">
+                      {d.decided_on} · {d.who_label}
+                    </p>
+                  </li>
+                ))}
             </ul>
           </CardContent>
         </Card>

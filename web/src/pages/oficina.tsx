@@ -62,8 +62,8 @@ export function OficinaPage({ initialSlug }: { initialSlug?: string }) {
   );
   const [open, setOpen] = useState(Boolean(initialSlug));
   const [wizard, setWizard] = useState(false);
+  const [mode, setMode] = useState<'ficha' | 'tarea' | 'aspecto'>('ficha');
   const [positions, setPositions] = useState<Pos[]>([]);
-  const panelRef = useRef<HTMLElement>(null);
   const names = useMemo(() => Object.fromEntries(agents.map((a) => [a.key, a.name])), [agents]);
   const allLooks = useMemo(() => {
     const out: Record<string, Look> = {};
@@ -87,8 +87,8 @@ export function OficinaPage({ initialSlug }: { initialSlug?: string }) {
 
   const openEditor = useCallback((key: string) => {
     setSelected(key);
+    setMode('ficha');
     setOpen(true);
-    setTimeout(() => panelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
   }, []);
   const ready = useReadinessMap(agents.map((a) => a.key));
   const statusOf = (k: string) => (state.working.has(k) ? 'trabajando' : 'libre');
@@ -271,12 +271,8 @@ export function OficinaPage({ initialSlug }: { initialSlug?: string }) {
       </div>
 
       {open && current ? (
-        <section
-          ref={panelRef}
-          className="mt-6 scroll-mt-20 rounded-2xl border border-border bg-surface p-4 shadow-sm sm:p-6"
-          aria-label={`Ficha de ${current.name}`}
-        >
-          <div className="mb-4 flex flex-wrap items-center gap-4">
+        <AgentSheet onClose={() => setOpen(false)} label={`Ficha de ${current.name}`}>
+          <div className="mb-5 flex flex-wrap items-center gap-4">
             <div className="rounded-xl bg-[#1c1a24] p-2">
               <Portrait look={lookOf(current.key)} size={44} />
             </div>
@@ -293,68 +289,88 @@ export function OficinaPage({ initialSlug }: { initialSlug?: string }) {
                 {current.tagline ? ` · ${current.tagline}` : ''}
               </p>
             </div>
-            <button
-              onClick={() => setOpen(false)}
-              aria-label="Cerrar ficha"
-              className="rounded-md p-1.5 text-text-3 hover:bg-surface-2"
-            >
-              <X className="size-5" />
-            </button>
+            <div className="flex items-center gap-1.5">
+              <Button
+                size="sm"
+                variant="secondary"
+                onClick={() => setMode(mode === 'tarea' ? 'ficha' : 'tarea')}
+              >
+                <ClipboardList aria-hidden />
+                Encargar tarea
+              </Button>
+              <Button
+                size="sm"
+                variant="ghost"
+                aria-label="Cambiar aspecto"
+                onClick={() => setMode(mode === 'aspecto' ? 'ficha' : 'aspecto')}
+              >
+                <Paintbrush aria-hidden />
+              </Button>
+              <button
+                onClick={() => setOpen(false)}
+                aria-label="Cerrar ficha"
+                className="rounded-md p-1.5 text-text-3 hover:bg-surface-2"
+              >
+                <X className="size-5" />
+              </button>
+            </div>
           </div>
-          <AgentWorkspace
-            key={current.key}
-            embedded
-            a={{
-              key: current.key,
-              name: current.name,
-              role: current.role,
-              tagline: current.tagline,
-              status: current.status,
-              ...(current.isCore
-                ? { step: (AGENT_ORDER as readonly string[]).indexOf(current.key) + 1 }
-                : {}),
-            }}
-            extraTabs={[
-              {
-                id: 'preparacion',
-                label: 'Preparación',
-                icon: ListChecks,
-                render: (goTo) => (
-                  <AgentReadiness agentKey={current.key} agentName={current.name} onGoTo={goTo} />
-                ),
-              },
-              {
-                id: 'conocimiento',
-                label: 'Conocimiento',
-                icon: BookMarked,
-                render: () => <AgentKnowledge agentKey={current.key} agentName={current.name} />,
-              },
-              {
-                id: 'tarea',
-                label: 'Encargar tarea',
-                icon: ClipboardList,
-                render: () => <TaskForm agentKey={current.key} agentName={current.name} />,
-              },
-              {
-                id: 'aspecto',
-                label: 'Aspecto',
-                icon: Paintbrush,
-                render: () => (
-                  <LookEditor
-                    name={current.name}
-                    look={lookOf(current.key)}
-                    onChange={(l) => setLooks({ ...looks, [current.key]: l })}
-                    onSave={async (l) => {
-                      const err = await save({ ...looks, [current.key]: l });
-                      if (err) toast.error(err);
-                      else toast.success(`Aspecto de ${current.name} guardado`);
-                    }}
-                  />
-                ),
-              },
-            ]}
-          />
-        </section>
+          {mode !== 'ficha' ? (
+            <button
+              onClick={() => setMode('ficha')}
+              className="mb-4 text-sm text-text-2 hover:text-text"
+            >
+              ← Volver a la ficha
+            </button>
+          ) : null}
+          {mode === 'tarea' ? (
+            <TaskForm agentKey={current.key} agentName={current.name} />
+          ) : mode === 'aspecto' ? (
+            <LookEditor
+              name={current.name}
+              look={lookOf(current.key)}
+              onChange={(l) => setLooks({ ...looks, [current.key]: l })}
+              onSave={async (l) => {
+                const err = await save({ ...looks, [current.key]: l });
+                if (err) toast.error(err);
+                else toast.success(`Aspecto de ${current.name} guardado`);
+              }}
+            />
+          ) : (
+            <AgentWorkspace
+              key={current.key}
+              embedded
+              a={{
+                key: current.key,
+                name: current.name,
+                role: current.role,
+                tagline: current.tagline,
+                status: current.status,
+                ...(current.isCore
+                  ? { step: (AGENT_ORDER as readonly string[]).indexOf(current.key) + 1 }
+                  : {}),
+              }}
+              leadingTabs={[
+                {
+                  id: 'preparacion',
+                  label: 'Preparación',
+                  icon: ListChecks,
+                  render: (goTo) => (
+                    <AgentReadiness agentKey={current.key} agentName={current.name} onGoTo={goTo} />
+                  ),
+                },
+              ]}
+              extraTabs={[
+                {
+                  id: 'conocimiento',
+                  label: 'Conocimiento',
+                  icon: BookMarked,
+                  render: () => <AgentKnowledge agentKey={current.key} agentName={current.name} />,
+                },
+              ]}
+            />
+          )}
+        </AgentSheet>
       ) : null}
 
       {wizard ? (
@@ -753,6 +769,45 @@ function Swatches({
           />
         ))}
       </div>
+    </div>
+  );
+}
+
+/** Panel lateral para la ficha del agente: no saca al usuario de la oficina. */
+function AgentSheet({
+  children,
+  onClose,
+  label,
+}: {
+  children: React.ReactNode;
+  onClose: () => void;
+  label: string;
+}) {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    window.addEventListener('keydown', onKey);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      document.body.style.overflow = prev;
+    };
+  }, [onClose]);
+  return (
+    <div className="fixed inset-0 z-40">
+      <div
+        className="absolute inset-0 bg-black/40 backdrop-blur-[2px]"
+        onClick={onClose}
+        aria-hidden
+      />
+      <section
+        role="dialog"
+        aria-modal="true"
+        aria-label={label}
+        className="absolute inset-y-0 right-0 w-full max-w-3xl overflow-y-auto border-l border-border bg-canvas p-4 shadow-2xl sm:p-6"
+      >
+        {children}
+      </section>
     </div>
   );
 }

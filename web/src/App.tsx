@@ -5,8 +5,9 @@ import { DataProvider } from './data/store';
 import { useRoute } from './app/route';
 import { TooltipProvider } from './components/ui/tooltip';
 import { AjustesPage } from './pages/ajustes';
-import { AprobacionesPage } from './pages/aprobaciones';
-import { CampanasPage } from './pages/campanas';
+import { AprobacionesPage } from './pages/bandeja';
+import { CampanasPage } from './pages/campanas-live';
+import { GuiaPage } from './pages/guia';
 import { InicioPage } from './pages/inicio';
 import { OficinaPage } from './pages/oficina';
 import { ProductoPage, ProductosPage } from './pages/productos';
@@ -26,6 +27,7 @@ export function App() {
             {page === 'agente' && <OficinaPage initialSlug={param ?? ''} />}
             {page === 'campanas' && <CampanasPage />}
             {page === 'ajustes' && <AjustesPage />}
+            {page === 'guia' && <GuiaPage initialTab={param} />}
           </Shell>
         </DataProvider>
       </AuthGate>

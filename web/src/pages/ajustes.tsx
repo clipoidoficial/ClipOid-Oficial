@@ -11,13 +11,17 @@ import { type ProductStatus, type WorkStatus } from '@/lib/labels';
 import { isPreview, supabase } from '@/lib/supabase';
 import { cn, formatPct, formatUsd } from '@/lib/utils';
 
-type Tab = 'cuenta' | 'reglas' | 'estados' | 'marca' | 'componentes';
+type Tab = 'cuenta' | 'reglas' | 'marca' | 'componentes';
+// Marca y Componentes son herramientas de diseño: solo en la vista previa
 const TABS: [Tab, string][] = [
   ['cuenta', 'Mi cuenta'],
   ['reglas', 'Reglas del negocio'],
-  ['estados', 'Estados'],
-  ['marca', 'Marca'],
-  ['componentes', 'Componentes'],
+  ...(isPreview
+    ? ([
+        ['marca', 'Marca'],
+        ['componentes', 'Componentes'],
+      ] as [Tab, string][])
+    : []),
 ];
 
 export function AjustesPage() {
@@ -26,7 +30,7 @@ export function AjustesPage() {
     <>
       <PageHeader
         title="Ajustes"
-        purpose="Las reglas con las que trabajan los agentes, qué significa cada estado y la imagen del panel."
+        purpose="Tu cuenta y las reglas del negocio con las que trabajan los agentes."
       />
       <div
         role="tablist"
@@ -52,8 +56,6 @@ export function AjustesPage() {
         <Cuenta />
       ) : tab === 'reglas' ? (
         <Reglas />
-      ) : tab === 'estados' ? (
-        <Estados />
       ) : tab === 'marca' ? (
         <Marca />
       ) : (
@@ -199,7 +201,7 @@ const PRODUCT_HELP: Record<ProductStatus, string> = {
   descartado: 'No apto, con su motivo.',
 };
 
-function Estados() {
+export function Estados() {
   return (
     <div className="grid items-start gap-6 lg:grid-cols-2">
       <Card>

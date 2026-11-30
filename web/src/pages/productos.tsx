@@ -1,15 +1,26 @@
 import { computeEconomics } from '@clipoid/economics';
-import { ArrowLeft, ExternalLink, Flame, Star, UserRound } from 'lucide-react';
-import { useState } from 'react';
+import {
+  ArrowLeft,
+  CheckCircle2,
+  Circle,
+  ExternalLink,
+  Flame,
+  ShieldCheck,
+  ShieldAlert,
+  Star,
+  UserRound,
+} from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { PageHeader } from '@/app/shell';
 import { productHref } from '@/app/route';
 import { EconomicsWaterfall } from '@/components/charts/economics-waterfall';
-import { Badge, EvidenceBadge, StatusBadge } from '@/components/ui/badge';
+import { EvidenceBadge, StatusBadge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { EmptyState } from '@/components/ui/empty-state';
 import type { EconomicsSettings } from '@clipoid/economics';
 import { ECON_FIELDS, fieldText, type EconField, type EconKey, type Product } from '@/data/model';
 import { useData } from '@/data/store';
+import { isPreview, supabase } from '@/lib/supabase';
 import { cn, formatPct, formatUsd } from '@/lib/utils';
 
 const MODEL: Record<string, string> = {
@@ -29,6 +40,42 @@ function econ(p: Product, settings: EconomicsSettings) {
   );
 }
 const confirmed = (p: Product) => ECON_FIELDS.filter((f) => p.economics[f.key]?.tag === 'C').length;
+
+// Datos que deben estar comprobados [C] para pasar la puerta (settings.gate)
+const DEFAULT_REQUIRED: EconKey[] = [
+  'price',
+  'gross_commission',
+  'refund_rate',
+  'guarantee',
+  'payout_terms',
+  'traffic_restrictions',
+];
+function useRequiredFields() {
+  const [req, setReq] = useState<EconKey[]>(DEFAULT_REQUIRED);
+  useEffect(() => {
+    if (isPreview || !supabase) return;
+    void supabase
+      .from('settings')
+      .select('value')
+      .eq('key', 'gate')
+      .maybeSingle()
+      .then(({ data }) => {
+        const v = (data?.value as { required_confirmed_fields?: EconKey[] } | null)
+          ?.required_confirmed_fields;
+        if (v?.length) setReq(v);
+      });
+  }, []);
+  return req;
+}
+// Campos que calcula el sistema: se muestra su cálculo y la estimación del agente queda como referencia
+const CALC: Partial<
+  Record<EconKey, 'grossCommission' | 'netCommission' | 'breakEven' | 'targetCpa'>
+> = {
+  gross_commission: 'grossCommission',
+  net_commission: 'netCommission',
+  break_even: 'breakEven',
+  target_cpa: 'targetCpa',
+};
 
 type Filter = 'activos' | 'descartados' | 'todos';
 
@@ -139,6 +186,7 @@ export function ProductosPage() {
 
 export function ProductoPage({ id }: { id: string }) {
   const { products: PRODUCTS, economics, loading } = useData();
+  const required = useRequiredFields();
   const p = PRODUCTS.find((x) => x.id === id);
   if (!p && loading) return null;
   if (!p)
@@ -157,6 +205,15 @@ export function ProductoPage({ id }: { id: string }) {
     );
   const e = econ(p, economics);
   const price = typeof p.economics.price?.value === 'number' ? p.economics.price.value : null;
+  const label = (k: EconKey) => ECON_FIELDS.find((f) => f.key === k)?.label ?? k;
+  const missing = required.filter((k) => p.economics[k]?.tag !== 'C');
+  const numbersOk = e.computable && e.passesEconomics === true;
+  const passes = numbersOk && missing.length === 0;
+  const hotmartFees = !p.platform || p.platform === 'hotmart';
+  const sys = (k: EconKey): number | null => {
+    const c = CALC[k];
+    return c && e.computable && hotmartFees ? e[c] : null;
+  };
   return (
     <>
       <a
@@ -202,6 +259,76 @@ export function ProductoPage({ id }: { id: string }) {
         </div>
       ) : null}
 
+      {p.status !== 'descartado' ? (
+        <Card className={cn('mb-6', passes ? 'border-success/40' : '')}>
+          <CardContent className="flex flex-wrap items-start gap-x-8 gap-y-4">
+            <div className="flex items-center gap-3">
+              {passes ? (
+                <ShieldCheck className="size-8 text-success-text" aria-hidden />
+              ) : (
+                <ShieldAlert className="size-8 text-warning-text" aria-hidden />
+              )}
+              <div>
+                <p className="font-semibold text-text">
+                  {passes ? 'Pasa la puerta' : 'Aún no pasa la puerta'}
+                </p>
+                <p className="text-sm text-text-2">
+                  {passes
+                    ? 'Listo para que lo apruebes y arranque la cadena.'
+                    : 'Necesita las dos condiciones.'}
+                </p>
+              </div>
+            </div>
+            <ul className="min-w-60 flex-1 space-y-2 text-sm">
+              <li className="flex items-start gap-2">
+                {numbersOk ? (
+                  <CheckCircle2
+                    className="mt-0.5 size-4 shrink-0 text-success-text"
+                    aria-label="Cumple"
+                  />
+                ) : (
+                  <Circle
+                    className="mt-0.5 size-4 shrink-0 text-warning-text"
+                    aria-label="Pendiente"
+                  />
+                )}
+                <span>
+                  <span className="font-medium">Los números dan</span>
+                  <span className="block text-text-2">
+                    {e.computable && e.realisticCpa != null
+                      ? `CPA objetivo ${formatUsd(e.targetCpa)} frente a ${formatUsd(e.realisticCpa)} realista`
+                      : 'Aún no se puede calcular'}
+                  </span>
+                </span>
+              </li>
+              <li className="flex items-start gap-2">
+                {missing.length === 0 ? (
+                  <CheckCircle2
+                    className="mt-0.5 size-4 shrink-0 text-success-text"
+                    aria-label="Cumple"
+                  />
+                ) : (
+                  <Circle
+                    className="mt-0.5 size-4 shrink-0 text-warning-text"
+                    aria-label="Pendiente"
+                  />
+                )}
+                <span>
+                  <span className="font-medium">
+                    Datos clave comprobados: {required.length - missing.length} de {required.length}
+                  </span>
+                  {missing.length ? (
+                    <span className="block text-text-2">
+                      Faltan: {missing.map(label).join(', ').toLowerCase()}
+                    </span>
+                  ) : null}
+                </span>
+              </li>
+            </ul>
+          </CardContent>
+        </Card>
+      ) : null}
+
       <div className="grid items-start gap-6 xl:grid-cols-[1fr_320px]">
         <div className="min-w-0 space-y-6">
           <Card>
@@ -214,7 +341,12 @@ export function ProductoPage({ id }: { id: string }) {
               </div>
             </CardHeader>
             <CardContent>
-              {price != null && p.economics.commission_pct != null && p.sale_model ? (
+              {!hotmartFees ? (
+                <EmptyState
+                  title="Se calcula con los datos del panel"
+                  description={`Las tarifas de ${p.platform} no están verificadas: la economía usa la comisión por venta que muestra su panel de afiliado.`}
+                />
+              ) : price != null && p.economics.commission_pct != null && p.sale_model ? (
                 <EconomicsWaterfall
                   price={price}
                   commissionPct={p.economics.commission_pct}
@@ -239,12 +371,10 @@ export function ProductoPage({ id }: { id: string }) {
               <div>
                 <CardTitle>Economía del producto</CardTitle>
                 <CardDescription>
-                  Los 10 datos con su etiqueta. Toca la etiqueta para ver fuente y fecha.
+                  C = comprobado, E = estimado, N/D = no disponible. Toca la etiqueta para ver
+                  fuente y fecha.
                 </CardDescription>
               </div>
-              <Badge tone={confirmed(p) >= 6 ? 'success' : 'warning'}>
-                {confirmed(p)} de 10 comprobados
-              </Badge>
             </CardHeader>
             <CardContent className="p-0 pt-3">
               <ul className="divide-y divide-border">
@@ -262,7 +392,23 @@ export function ProductoPage({ id }: { id: string }) {
                       />
                       <span className="text-sm text-text-2">{f.label}</span>
                       <span className="col-span-2 text-sm sm:col-span-1">
-                        {fieldValue(f.key, v)}
+                        {sys(f.key) != null ? (
+                          <>
+                            <span className="tabular font-medium">
+                              {formatUsd(sys(f.key) ?? 0)}
+                            </span>
+                            <span className="ml-1.5 text-xs text-text-3">
+                              calculado por el sistema
+                            </span>
+                            {v && fieldValue(f.key, v) !== formatUsd(sys(f.key) ?? 0) ? (
+                              <span className="block text-xs text-text-3">
+                                Estimación de Hugo: {fieldValue(f.key, v)}
+                              </span>
+                            ) : null}
+                          </>
+                        ) : (
+                          fieldValue(f.key, v)
+                        )}
                       </span>
                     </li>
                   );

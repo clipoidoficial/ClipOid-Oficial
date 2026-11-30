@@ -1,4 +1,3 @@
-import DOMPurify from 'dompurify';
 import {
   AlertTriangle,
   ArrowLeft,
@@ -15,7 +14,7 @@ import {
   Undo2,
   X,
 } from 'lucide-react';
-import { marked } from 'marked';
+import { Markdown } from '@/components/markdown';
 import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import { AgentAvatar } from '@/components/agent-avatar';
@@ -94,26 +93,31 @@ export function AgentePage({ slug }: { slug: string }) {
 export function AgentWorkspace({
   a,
   extraTabs = [],
+  leadingTabs = [],
   embedded = false,
 }: {
   a: WorkspaceAgent;
   extraTabs?: ExtraTab[];
+  leadingTabs?: ExtraTab[];
   embedded?: boolean;
 }) {
-  return <Profile a={a} extraTabs={extraTabs} embedded={embedded} />;
+  return <Profile a={a} extraTabs={extraTabs} leadingTabs={leadingTabs} embedded={embedded} />;
 }
 
 function Profile({
   a,
   extraTabs = [],
+  leadingTabs = [],
   embedded = false,
 }: {
   a: AgentProfile;
   extraTabs?: ExtraTab[];
+  leadingTabs?: ExtraTab[];
   embedded?: boolean;
 }) {
   const m = useAgentManual(a.key);
-  const [tab, setTab] = useState<Tab>('manual');
+  const [tab, setTab] = useState<Tab>(leadingTabs[0]?.id ?? 'manual');
+  const custom = [...leadingTabs, ...extraTabs];
   const name = (id: string | null) => (id ? (m.people[id] ?? 'un socio') : '—');
   return (
     <>
@@ -163,6 +167,7 @@ function Profile({
       >
         {(
           [
+            ...leadingTabs.map((t) => [t.id, t.label, t.icon] as const),
             ['manual', 'Manual', ListChecks],
             ['parametros', 'Parámetros', SlidersHorizontal],
             ...extraTabs.map((t) => [t.id, t.label, t.icon] as const),
@@ -210,8 +215,8 @@ function Profile({
         )
       ) : tab === 'parametros' ? (
         <Params a={a} />
-      ) : extraTabs.find((t) => t.id === tab) ? (
-        extraTabs.find((t) => t.id === tab)?.render((t) => setTab(t as Tab))
+      ) : custom.find((t) => t.id === tab) ? (
+        custom.find((t) => t.id === tab)?.render((t) => setTab(t as Tab))
       ) : (
         <HistoryTab requests={m.requests} history={m.history} name={name} />
       )}
@@ -220,10 +225,6 @@ function Profile({
 }
 
 // ------------------------------------------------------------- manual
-function Markdown({ text }: { text: string }) {
-  const html = useMemo(() => DOMPurify.sanitize(marked.parse(text, { async: false })), [text]);
-  return <div className="md" dangerouslySetInnerHTML={{ __html: html }} />;
-}
 
 function Manual({
   a,

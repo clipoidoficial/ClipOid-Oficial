@@ -313,7 +313,7 @@ export function useReadinessMap(keys: string[]) {
     };
     void load();
     const ch = client
-      .channel('preparacion')
+      .channel(`preparacion-${Math.random().toString(36).slice(2)}`)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'tools' }, () => void load())
       .on('postgres_changes', { event: '*', schema: 'public', table: 'agents' }, () => void load())
       .on(
@@ -443,6 +443,17 @@ export function AgentReadiness({
   const done = required.filter((c) => c.ok).length;
   const pct = Math.round((done / Math.max(required.length, 1)) * 100);
   const unused = catalog.filter((t) => !tools.some((x) => x.tool.key === t.key));
+  // La lista no repite cada herramienta: un resumen y el detalle va en las tarjetas
+  const toolChecks = r.checks.filter((c) => c.id.startsWith('tool:') && c.required);
+  const toolsOk = toolChecks.filter((c) => c.ok).length;
+  const listed: Check[] = [...r.checks.filter((c) => !c.id.startsWith('tool:'))];
+  if (toolChecks.length)
+    listed.splice(3, 0, {
+      id: 'tools',
+      label: `Herramientas obligatorias conectadas: ${toolsOk} de ${toolChecks.length}`,
+      ok: toolsOk === toolChecks.length,
+      required: true,
+    });
   const isPlatform = (t: Tool) => t.category === 'plataforma';
   const platforms = tools.filter((t) => isPlatform(t.tool));
   const others = tools.filter((t) => !isPlatform(t.tool));
@@ -559,7 +570,7 @@ export function AgentReadiness({
       {/* Checklist */}
       <Card>
         <CardContent className="divide-y divide-border p-0">
-          {r.checks.map((c) => (
+          {listed.map((c) => (
             <div key={c.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
               <div className="flex items-center gap-2.5 text-sm">
                 {c.ok ? (
