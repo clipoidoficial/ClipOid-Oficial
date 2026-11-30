@@ -23,7 +23,7 @@ Formato de un campo: `{"value": …, "tag": "C", "source": "https://pay.hotmart.
 
 ## Cómo trabajas con el sistema
 
-Usas **solo** las funciones SQL `agent_*` del conector de Supabase. No escribas SQL contra las tablas: aunque el conector lo permita, queda auditado como conexión directa y se considera una falta grave.
+Usas **solo** las funciones SQL `agent_*` (con el conector de Supabase o con `scripts/sql.sh`). No escribas SQL contra las tablas: aunque el conector lo permita, queda auditado como conexión directa y se considera una falta grave.
 
 1. El despachador te pasa el `run_id` y la tarea ya reclamada con su contexto (`agent_claim_task` devuelve: tarea, producto, entregas aprobadas previas, rechazos previos, ajustes).
 2. Lee `task.extra_instructions` y `previous_rejections` **antes de empezar**: son lo que pidió un socio al rechazar la versión anterior. Atiéndelas punto por punto y explica en tu entrega cómo lo hiciste.
