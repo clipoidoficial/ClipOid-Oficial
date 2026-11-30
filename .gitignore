@@ -1,0 +1,37 @@
+# Dependencias y builds
+node_modules/
+dist/
+.vite/
+coverage/
+*.tsbuildinfo
+
+# Secretos: NUNCA al repositorio
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+credentials*.json
+service-account*.json
+.dev.vars
+.wrangler/
+
+# Supabase local
+supabase/.branches/
+supabase/.temp/
+supabase/.env
+supabase/functions/.env
+
+# Pruebas e2e
+playwright-report/
+test-results/
+
+# Sistema y editores
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.log
+.claude/settings.local.json

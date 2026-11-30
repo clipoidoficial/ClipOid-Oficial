@@ -1,0 +1,76 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  secretos:
+    name: Escaneo de secretos
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: gitleaks (historial completo)
+        run: |
+          docker run --rm -v "$PWD:/repo" -w /repo zricethezav/gitleaks:v8.21.2 \
+            detect --source /repo --config /repo/.gitleaks.toml --redact --verbose
+
+  calidad:
+    name: Lint, tipos y pruebas unitarias
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm format:check
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+
+  base-de-datos:
+    name: Esquema, RLS y máquina de estados
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Supabase local (solo base de datos y auth)
+        run: pnpm db:start
+      - name: Migraciones + seed desde cero
+        run: pnpm db:reset
+      - name: Pruebas SQL (pgTAP)
+        run: pnpm db:test
+      - name: Importar el registro del Cazador dos veces (idempotencia)
+        run: |
+          pnpm import:registro
+          pnpm import:registro | tee second-run.txt
+          grep -q "0 filas nuevas" second-run.txt
+      - name: Comprobar la economía importada contra la hoja
+        run: |
+          target=$(psql postgresql://postgres:postgres@127.0.0.1:54322/postgres -Atc \
+            "select economics_calc->>'target_cpa' from products where id = 'R2-01'")
+          test "$target" = "63.01" || { echo "CPA objetivo de R2-01 = $target (esperado 63.01)"; exit 1; }
+      - name: El modo SQL genera un script aplicable
+        run: |
+          pnpm -s import:registro --sql > registro.sql
+          psql postgresql://postgres:postgres@127.0.0.1:54322/postgres -v ON_ERROR_STOP=1 -q -f registro.sql

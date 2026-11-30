@@ -1,0 +1,6 @@
+pnpm-lock.yaml
+supabase/migrations
+supabase/seed.sql
+supabase/tests
+supabase/config.jsonc
+scripts/data

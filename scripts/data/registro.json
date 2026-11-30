@@ -1,0 +1,304 @@
+{
+  "_meta": {
+    "description": "Registro histórico del Cazador (R1–R6) transcrito sin inventar datos desde la carpeta de Drive «Agencia — Oportunidades»: hoja 01_Pipeline_Oportunidades (versión del 09/11/2026 15:07) e informes 03_Rondas R3–R6. Lo que no consta en esas fuentes figura como NO_DISPONIBLE o null.",
+    "transcribed_on": "2026-11-30",
+    "tag_policy": "Las etiquetas C/E/NO_DISPONIBLE son las del informe de ronda más reciente de cada producto. En los productos que solo aparecen en la hoja (sin informe), los datos de entrada con fuente en la columna «Fuente y fecha» se etiquetan C y los calculados E; se indica en note.",
+    "sources": {
+      "pipeline_sheet": "https://docs.google.com/spreadsheets/d/1ru2zNNtlXi3Qw_zEH7geb-jj5v1PUkwbcWa5acs2m_E/edit",
+      "protocol_doc": "https://docs.google.com/document/d/11h52beUYEvn9vn5VNBslPy6SVnceOwmzsRI6elntutw/edit"
+    }
+  },
+  "rounds": [
+    {
+      "id": "R1", "number": 1, "round_date": null, "niche": null, "report_url": null,
+      "summary": "Sin informe de ronda en Drive. Productos R1-01 a R1-03 registrados en la hoja; primeras decisiones el 06/11/2026.",
+      "limitations": "Fecha y nicho de la ronda no registrados.",
+      "sources": [], "discarded": []
+    },
+    {
+      "id": "R2", "number": 2, "round_date": "2026-11-09", "niche": null, "report_url": null,
+      "summary": "Ronda 2: 1 en investigación, 3 por verificar, resto descartado (Decisiones, Cazador, 09/11/2026). Precio real verificado.",
+      "limitations": "Sin informe de ronda en Drive; los datos provienen de la hoja.",
+      "sources": [], "discarded": []
+    },
+    {
+      "id": "R3", "number": 3, "round_date": "2026-11-12", "niche": "Pendientes R2 y Whop",
+      "report_url": "https://docs.google.com/document/d/1Og-SOsjJgc6hmce1IryTy7Lj3CnSfLmhgHInS1tVd_I/edit",
+      "thesis": "Cerrar los precios pendientes de R2 y abrir Whop.",
+      "limitations": "Ejecución programada en la nube, sin Chrome ni sesión de afiliado de Hotmart: sin temperatura, reglas de afiliación ni filtros. Whop: el marketplace de afiliados exige sesión.",
+      "summary": "Top 3: ninguno. R2-05 descartado (12 US$ en checkout). Whop sin candidatos.",
+      "sources": [
+        "https://pay.hotmart.com/M40211098S", "https://pay.hotmart.com/K86333903Y",
+        "https://hotmart.com/es/marketplace/productos/manicurista-premium/M40211098S",
+        "https://hotmart.com/en/marketplace/products/hagsxd-manual-para-diseno-de-cejas-wummz/K86333903Y",
+        "https://docs.whop.com/affiliates/be-an-affiliate",
+        "https://whopreviews.pages.dev/blog/best-whop-communities/"
+      ],
+      "discarded": [
+        {"name": "Whop (nicho): comunidades top", "reason": "Lo más visible es trading, apuestas deportivas y reventa (criterio 6). Comisión con espera de 30 días y devolución si hay reembolso/disputa. Sin acceso al marketplace de afiliados sin sesión."}
+      ]
+    },
+    {
+      "id": "R4", "number": 4, "round_date": "2026-11-16", "niche": "Oficios (uñas y repostería)",
+      "report_url": "https://docs.google.com/document/d/1MyP1YOdXcjKIW5rXw04C4A2zqs7L5hBd5snmIAzWR4Y/edit",
+      "thesis": "Los únicos tickets reales ≥150 US$ en uñas y repostería se confirman en el checkout (Buttercream 197, Manicurista 200), pero ninguno pasa la puerta sin reglas de afiliación, garantía, reembolso y forma de pago.",
+      "limitations": "Nube sin Chrome ni panel de Hotmart (tercera vez). Sin sesión de Whop. Meta Ads Library no consultada.",
+      "summary": "Top 3: ninguno. Nuevo R4-01. Buttercream sigue como candidato nº 1.",
+      "sources": [
+        "https://pay.hotmart.com/B73852939Q?off=vl1c3hy4&checkoutMode=10",
+        "https://hotmart.com/es/marketplace/productos/master-el-abc-del-buttercream-5-0/B73852939Q",
+        "https://pay.hotmart.com/C91625781A", "https://pay.hotmart.com/M40211098S?checkoutMode=10",
+        "https://hotmart.com/es/marketplace/productos/manicurista-premium/M40211098S",
+        "https://www.adarlecurso.com/cursos/manicurista-profesional-premium/",
+        "https://go.hotmart.com/M95611429X?ap=4f73", "https://pay.hotmart.com/H105495083W",
+        "https://pay.hotmart.com/L64043354A", "https://pay.hotmart.com/D101643000J",
+        "https://pay.hotmart.com/X82221769Y"
+      ],
+      "discarded": [
+        {"name": "Master ABC del Buttercream 5.0, código C91625781A", "link": "https://pay.hotmart.com/C91625781A", "reason": "No es un producto nuevo: oferta de 597 US$ con 1 reseña (ancla del panel). Se sigue con B73852939Q."},
+        {"name": "Aprende el negocio de las uñas", "link": "https://pay.hotmart.com/L64043354A", "reason": "89,99 US$ (ticket bajo)."},
+        {"name": "Manicurista profesional de salón", "link": "https://pay.hotmart.com/D101643000J", "reason": "24,99 US$."},
+        {"name": "Maquillaje curso completo", "link": "https://pay.hotmart.com/X82221769Y", "reason": "7 US$; autor «afiliado»."}
+      ]
+    },
+    {
+      "id": "R5", "number": 5, "round_date": "2026-11-19", "niche": "Pendientes + belleza y gastronomía",
+      "report_url": "https://docs.google.com/document/d/1I8mweUviUqmgqifnAsyjrtNX6sFNxMQpsGk8GpxGcSw/edit",
+      "thesis": "El ticket real ≥150 US$ en Hotmart LatAm sigue concentrado en lanzamientos de oficios con temperatura 18–19°.",
+      "limitations": "4.ª ronda seguida sin Chrome ni panel de afiliado, sin sesión de Whop, sin Meta Ads Library. Las fichas públicas cargan precio, reseñas y garantía por JavaScript.",
+      "summary": "Top 3: ninguno. R2-01 único candidato vivo. R5-01 y R5-02 descartados.",
+      "sources": [
+        "https://pay.hotmart.com/B73852939Q?off=vl1c3hy4", "https://pay.hotmart.com/W88671141Y",
+        "https://hotmart.com/es/marketplace/productos/claumendesmakeupacademy/W88671141Y",
+        "https://hotmart.com/es/marketplace/productos/curso-profesional-de-maquillaje-integral/L80616871N",
+        "https://hotmart.com/es/marketplace/productos/maquillaje-master-pro-guia-practica-de-maquillaje-profesional/Q95882906P",
+        "https://hotmart.com/es/marketplace/categorias/culinaria-y-gastronomia",
+        "https://academy.spanishvip.com/affiliates"
+      ],
+      "discarded": [
+        {"name": "Curso Profesional de Maquillaje Integral (L80616871N) y Maquillaje Master Pro (Q95882906P, ebook)", "reason": "Sin precio legible en ficha pública; formato y señales de ticket bajo. No se profundiza sin panel."}
+      ]
+    },
+    {
+      "id": "R6", "number": 6, "round_date": "2026-11-23", "niche": "Oficios: barbería y costura/patronaje",
+      "report_url": "https://docs.google.com/document/d/1dce_3ywCC0G4b7xbFWTp-S2V-4BecWDDIEhER4d1xPI/edit",
+      "thesis": "Oficios de ticket alto vendidos con lanzamiento. Resultado: 0 de 8 productos nuevos con ticket ≥150 US$.",
+      "limitations": "5.ª ronda seguida sin Chrome ni panel de Hotmart; sin Whop con sesión; sin Meta Ads Library.",
+      "summary": "Top 3: ninguno. Rendimiento R3–R6: 0 productos nuevos válidos en 4 rondas.",
+      "sources": [
+        "https://pay.hotmart.com/B73852939Q?off=vl1c3hy4", "https://pay.hotmart.com/M40211098S",
+        "https://pay.hotmart.com/H105495083W"
+      ],
+      "discarded": [
+        {"name": "Soy Barbero Master", "link": "https://pay.hotmart.com/V102242534U", "reason": "12 US$/mes (suscripción, 7 días de prueba)."},
+        {"name": "Barbería Profesional Ulloa Nogales", "link": "https://pay.hotmart.com/V99850987W", "reason": "57 US$."},
+        {"name": "VICBARBER Method", "link": "https://pay.hotmart.com/R103755519X", "reason": "60 US$."},
+        {"name": "Curso Patronista Profesional – Verano 2026", "link": "https://pay.hotmart.com/T103912055Q", "reason": "60 US$."},
+        {"name": "Hilarte Costura 360", "link": "https://pay.hotmart.com/C101931929B", "reason": "10 US$."},
+        {"name": "Patronaje Sartorial Fem./Masc.", "link": "https://pay.hotmart.com/L105218785H", "reason": "22 US$."},
+        {"name": "Método GDS Costura y Patronaje", "link": "https://pay.hotmart.com/T92709643J", "reason": "97 US$."},
+        {"name": "El Negocio de la Alta Costura (MasterClasses.La)", "link": "https://pay.hotmart.com/H44213603H", "reason": "49,99 US$."}
+      ]
+    }
+  ],
+  "products": [
+    {
+      "id": "R1-01", "round_id": "R1", "name": "IA y TICs para la Innovación Educativa", "platform": "hotmart",
+      "niche": "IA para docentes", "status": "descartado", "sale_model": "directa_ticket_bajo",
+      "discard_reason": "Fuera del modelo: frío, ticket bajo, cuotas (Gerente, 09/11/2026). Se vende a ≈33 US$: no alcanza para pagar anuncios. Aprobación de hasta 3 meses.",
+      "links": [{"label": "Marketplace", "url": "app.hotmart.com/market"}],
+      "market_signals": {"temperature": 18, "data_completeness": "6/10"},
+      "economics": {
+        "commission_pct": 0.70,
+        "price": {"value": 32.90, "tag": "C", "source": "Panel Hotmart; precio 112.572 COP", "date": "2026-11-09", "note": "Hoja 01_Pipeline"},
+        "gross_commission": {"value": 20.40, "tag": "E", "source": "Cálculo de la hoja (70%)", "date": "2026-11-09"},
+        "net_commission": {"value": 20.10, "tag": "E", "source": "Cálculo de la hoja (−0,30 US$ retiro)", "date": "2026-11-09"},
+        "break_even": {"value": 17.09, "tag": "E", "source": "Cálculo de la hoja (reembolso prudente 15%)", "date": "2026-11-09"},
+        "target_cpa": {"value": 11.96, "tag": "E", "source": "Cálculo de la hoja (70% del equilibrio)", "date": "2026-11-09"},
+        "refund_rate": {"value": null, "tag": "NO_DISPONIBLE", "note": "Sin reembolso real; la hoja usa el 15% prudente"},
+        "guarantee": {"value": "7 días", "tag": "C", "source": "Panel Hotmart", "date": "2026-11-09", "note": "Hoja 01_Pipeline"},
+        "payout_terms": {"value": "15 días", "tag": "C", "source": "Panel Hotmart", "date": "2026-11-09", "note": "Hoja 01_Pipeline"},
+        "upsells": {"value": null, "tag": "NO_DISPONIBLE"},
+        "traffic_restrictions": {"value": "Sin restricciones escritas", "tag": "C", "source": "Panel Hotmart", "date": "2026-11-09", "note": "Hoja 01_Pipeline"}
+      }
+    },
+    {
+      "id": "R1-02", "round_id": "R1", "name": "Klarić IA ventas", "platform": "hotmart",
+      "status": "descartado", "sale_model": "directa_ticket_alto",
+      "discard_reason": "Fuera del modelo: frío, ticket bajo, cuotas (Gerente, 09/11/2026).",
+      "notes": "Nombre tal como figura en la hoja (abreviado).",
+      "economics": {
+        "commission_pct": 0.35,
+        "price": {"value": 400.00, "tag": "C", "source": "Panel Hotmart", "date": "2026-11-09", "note": "Hoja 01_Pipeline"},
+        "gross_commission": {"value": 125.97, "tag": "E", "source": "Panel Hotmart (% por cálculo inverso)", "date": "2026-11-09"},
+        "net_commission": {"value": 125.67, "tag": "E", "source": "Cálculo de la hoja", "date": "2026-11-09"},
+        "break_even": {"value": 106.82, "tag": "E", "source": "Cálculo de la hoja (reembolso prudente 15%)", "date": "2026-11-09"},
+        "target_cpa": {"value": 74.77, "tag": "E", "source": "Cálculo de la hoja", "date": "2026-11-09"},
+        "refund_rate": {"value": null, "tag": "NO_DISPONIBLE"},
+        "guarantee": {"value": "7 días", "tag": "C", "source": "Panel Hotmart", "date": "2026-11-09", "note": "Hoja 01_Pipeline"},
+        "payout_terms": {"value": "15 días; cuotas por verificar", "tag": "NO_DISPONIBLE", "note": "Cuotas sin verificar"},
+        "upsells": {"value": null, "tag": "NO_DISPONIBLE"},
+        "traffic_restrictions": {"value": "Sin restricciones escritas", "tag": "C", "source": "Panel Hotmart", "date": "2026-11-09", "note": "Hoja 01_Pipeline"}
+      }
+    },
+    {
+      "id": "R1-03", "round_id": "R1", "name": "FRANQUICIA IA", "platform": null,
+      "status": "descartado",
+      "discard_reason": "Riesgo de políticas de Meta (Cazador, 06/11/2026).",
+      "notes": "Solo consta en Decisiones; sin economía registrada.",
+      "economics": {}
+    },
+    {
+      "id": "R2-01", "round_id": "R2", "name": "Máster El ABC del Buttercream 5.0", "platform": "hotmart",
+      "producer": "Jessica García", "niche": "Repostería profesional", "status": "en_investigacion",
+      "sale_model": "lanzamiento", "priority": "alta",
+      "next_step": "Afiliarse (necesita OK del gerente) y entrar al grupo de WhatsApp para obtener reembolso, garantía, forma de pago y fecha del próximo lanzamiento",
+      "next_step_owner": "Gerente (OK de afiliación) · Cazador",
+      "notes": "Parece versión en español del brasileño «Beabá do Buttercream 5.0» [E, por nombre]; aparece en sitios de piratería en portugués (riesgo de reembolso). Reseñas visibles de 2024–2025 (recencia sin confirmar). Evitar promesas de ingresos.",
+      "links": [
+        {"label": "Checkout", "url": "https://pay.hotmart.com/B73852939Q?off=vl1c3hy4"},
+        {"label": "Marketplace", "url": "https://hotmart.com/es/marketplace/productos/master-el-abc-del-buttercream-5-0/B73852939Q"},
+        {"label": "Panel (producto 2271312)", "url": "app.hotmart.com/market"}
+      ],
+      "market_signals": {"temperature": 18, "rating": 5.0, "reviews": 102, "data_completeness": "7/10", "source": "Panel R2 (09/11/2026); marketplace (16/11/2026)"},
+      "economics": {
+        "commission_pct": 0.60,
+        "price": {"value": 197, "tag": "C", "source": "Reglas de afiliación (09/11); checkout B73852939Q off=vl1c3hy4 (16/11, 19/11 y 23/11)", "date": "2026-11-23"},
+        "gross_commission": {"value": 106.2, "tag": "C", "source": "Reglas de afiliación: 60% → 0,6 × (197 × 0,901 − 0,50)", "date": "2026-11-19"},
+        "net_commission": {"value": 105.9, "tag": "E", "source": "Bruta − 0,30 US$ de retiro (sin impuestos)", "date": "2026-11-19"},
+        "break_even": {"value": "95,3 / 84,7 US$ (reembolso 10% / 20%)", "tag": "E", "source": "Informe R5 (sensibilidad)", "date": "2026-11-19"},
+        "target_cpa": {"value": "66,7 / 59,3 US$", "tag": "E", "source": "Informe R5 (70% del break-even)", "date": "2026-11-19"},
+        "refund_rate": {"value": null, "tag": "NO_DISPONIBLE", "note": "Grupo de WhatsApp de afiliados tras afiliarse"},
+        "guarantee": {"value": null, "tag": "NO_DISPONIBLE", "note": "No aparece en checkout ni marketplace (23/11/2026)"},
+        "payout_terms": {"value": "[C] 15 días (regla general). Checkout EE. UU.: tarjeta, dos tarjetas, Apple Pay, Pay in 30 days, Pay Over Time. Fraccionamiento del productor: NO DISPONIBLE", "tag": "NO_DISPONIBLE", "note": "Requiere vista Colombia o reglas"},
+        "upsells": {"value": "Bumps variables (3 el 16/11: 9–17 US$; 0 el 19/11 y 23/11). Cobro del afiliado sobre bumps: NO DISPONIBLE. No se cuentan en el break-even.", "tag": "C", "source": "Checkout B73852939Q", "date": "2026-11-23"},
+        "traffic_restrictions": {"value": "Meta, Instagram y TikTok permitidos; YouTube/Google prohibidos; sin rostro/logo de la productora; grupo de WhatsApp obligatorio", "tag": "C", "source": "Reglas de afiliación, panel Hotmart", "date": "2026-11-09"}
+      }
+    },
+    {
+      "id": "R2-02", "round_id": "R2", "name": "Sublimación", "platform": "hotmart",
+      "status": "descartado", "sale_model": "directa_ticket_bajo",
+      "discard_reason": "Ronda 2: ticket real 35 US$, no rentable en papel (CPA objetivo 12,75 US$ < realista 20 US$).",
+      "notes": "Nombre tal como figura en la hoja (abreviado).",
+      "economics": {
+        "commission_pct": 0.70,
+        "price": {"value": 35.00, "tag": "C", "source": "Página de venta", "date": "2026-11-09", "note": "Hoja 01_Pipeline"},
+        "gross_commission": {"value": 21.72, "tag": "E", "source": "Cálculo de la hoja (70%)", "date": "2026-11-09"},
+        "net_commission": {"value": 21.42, "tag": "E", "source": "Cálculo de la hoja", "date": "2026-11-09"},
+        "break_even": {"value": 18.21, "tag": "E", "source": "Cálculo de la hoja (reembolso prudente 15%)", "date": "2026-11-09"},
+        "target_cpa": {"value": 12.75, "tag": "E", "source": "Cálculo de la hoja", "date": "2026-11-09"},
+        "refund_rate": {"value": null, "tag": "NO_DISPONIBLE"},
+        "guarantee": {"value": "7 días", "tag": "C", "source": "Página de venta", "date": "2026-11-09", "note": "Hoja 01_Pipeline"},
+        "payout_terms": {"value": "15 días", "tag": "C", "source": "Página de venta", "date": "2026-11-09", "note": "Hoja 01_Pipeline"},
+        "upsells": {"value": null, "tag": "NO_DISPONIBLE"},
+        "traffic_restrictions": {"value": "No YouTube/Google Ads", "tag": "C", "source": "Página de venta", "date": "2026-11-09", "note": "Hoja 01_Pipeline"}
+      }
+    },
+    {
+      "id": "R2-03", "round_id": "R2", "name": "NO DISPONIBLE (sin nombre en el registro)", "platform": "hotmart",
+      "status": "descartado",
+      "discard_reason": "Ronda 2: «resto descartado» (Decisiones, 09/11/2026). Citado como evidencia de que el precio máximo del panel era un ancla (Aprendizajes, 09/11/2026).",
+      "notes": "ID reservado: el registro lo menciona sin nombre ni datos.",
+      "economics": {}
+    },
+    {
+      "id": "R2-04", "round_id": "R2", "name": "NO DISPONIBLE (sin nombre en el registro)", "platform": "hotmart",
+      "status": "descartado",
+      "discard_reason": "Ronda 2: «resto descartado» (Decisiones, 09/11/2026).",
+      "notes": "ID reservado: la hoja contabiliza 10 productos analizados (R1-01…R1-03, R2-01…R2-07) sin detalle de este.",
+      "economics": {}
+    },
+    {
+      "id": "R2-05", "round_id": "R2", "name": "Manual para Diseño de Cejas", "platform": "hotmart",
+      "producer": "Katherine D. Gómez", "niche": "Estética profesional", "status": "descartado",
+      "discard_reason": "Precio real de 12 US$ en checkout frente a 210 US$ de «precio máximo» del panel (R3, 12/11/2026). Identidad emparejada por nombre: confirmar ID en el panel.",
+      "links": [{"label": "Checkout", "url": "https://pay.hotmart.com/K86333903Y"}],
+      "market_signals": {"temperature": 29, "rating": 4.3, "reviews": 362, "data_completeness": "1/10"},
+      "economics": {
+        "price": {"value": 12, "tag": "C", "source": "Checkout https://pay.hotmart.com/K86333903Y", "date": "2026-11-12"}
+      }
+    },
+    {
+      "id": "R2-06", "round_id": "R2", "name": "Manicurista Profesional® Premium", "platform": "hotmart",
+      "producer": "MasterClasses.La / Mauricio Duque Zuluaga (desarrollado por Laura Malpartida con Génesis Carrillo)",
+      "niche": "Estética profesional", "status": "pendiente_informacion", "sale_model": "directa_ticket_alto",
+      "priority": "media",
+      "next_step": "Panel: reglas de afiliación (ticket real, forma de pago, Meta/TikTok, garantía) y recencia de las reseñas",
+      "next_step_owner": "Cazador con Chrome",
+      "notes": "Sin página de venta propia: los afiliados mandan tráfico al checkout. Posible incumplimiento del criterio 2 (reseñas más recientes de 2025, fuente secundaria). Venta directa a checkout frío de 200 US$ → conversión esperada 0,3–0,5%, CPA realista directo 60–100 US$ [E].",
+      "links": [
+        {"label": "Checkout", "url": "https://pay.hotmart.com/M40211098S"},
+        {"label": "Marketplace", "url": "https://hotmart.com/es/marketplace/productos/manicurista-premium/M40211098S"}
+      ],
+      "market_signals": {"temperature": 19, "rating": 4.7, "reviews": 200, "data_completeness": "1/10"},
+      "economics": {
+        "commission_pct": 0.80,
+        "price": {"value": 200, "tag": "C", "source": "Checkout M40211098S (3.ª verificación)", "date": "2026-11-23"},
+        "gross_commission": {"value": 143.76, "tag": "C", "source": "Panel R2: «hasta 143,76» → 80%", "date": "2026-11-16"},
+        "net_commission": {"value": 143.5, "tag": "E", "source": "Retiros agrupados; sin impuestos", "date": "2026-11-16"},
+        "break_even": {"value": "129,1 / 114,8 US$ (reembolso 10% / 20%)", "tag": "E", "source": "Informe R4", "date": "2026-11-16"},
+        "target_cpa": {"value": "90,4 / 80,3 US$", "tag": "E", "source": "Informe R4", "date": "2026-11-16"},
+        "refund_rate": {"value": null, "tag": "NO_DISPONIBLE"},
+        "guarantee": {"value": "7 días", "tag": "E", "source": "Fuente secundaria: adarlecurso.com", "date": "2026-11-16", "note": "No aparece en el checkout → confirmar en panel"},
+        "payout_terms": {"value": "[C] 15 días regla general. El checkout muestra «Pago a plazos», «Paga en 30 días» y «dos tarjetas» (varía por país). Fraccionamiento del productor: NO DISPONIBLE", "tag": "NO_DISPONIBLE"},
+        "upsells": {"value": null, "tag": "NO_DISPONIBLE", "note": "El mismo productor vende «Aprende el negocio de las uñas» (89,99 US$) y la Certificación (297 US$)"},
+        "traffic_restrictions": {"value": null, "tag": "NO_DISPONIBLE", "note": "Reglas en el panel"}
+      }
+    },
+    {
+      "id": "R2-07", "round_id": "R2", "name": "Gastronomía Online: 7 cursos", "platform": "hotmart",
+      "niche": "Gastronomía", "status": "pendiente_informacion", "priority": "baja",
+      "next_step": "Localizar el producto por ID en el panel y verificar el precio real", "next_step_owner": "Cazador con Chrome",
+      "market_signals": {"temperature": 19, "rating": 4.5, "reviews": 50, "data_completeness": "1/10"},
+      "economics": {
+        "price": {"value": null, "tag": "NO_DISPONIBLE", "note": "Precio máximo de 175 US$ en el panel, probablemente un ancla. No localizado en web pública."},
+        "gross_commission": {"value": null, "tag": "NO_DISPONIBLE", "note": "Panel R2: «hasta 125,74 US$» (sobre el precio máximo)"}
+      }
+    },
+    {
+      "id": "R4-01", "round_id": "R4", "name": "Certificación Internacional en Manicurista Profesional", "platform": "hotmart",
+      "producer": "Mauricio Duque Z.", "niche": "Estética profesional", "status": "pendiente_informacion",
+      "next_step": "Verificar en el panel: temperatura, reseñas, comisión y reglas", "next_step_owner": "Cazador con Chrome",
+      "notes": "Contenido alojado en Google Sites. «Certificación internacional» sin acreditación verificable: riesgo de políticas de Meta y de reembolsos. Probabilidad baja de pasar.",
+      "links": [{"label": "Checkout", "url": "https://pay.hotmart.com/H105495083W"}],
+      "economics": {
+        "price": {"value": 297, "tag": "C", "source": "Checkout H105495083W (2.ª verificación)", "date": "2026-11-23"},
+        "gross_commission": {"value": null, "tag": "NO_DISPONIBLE"},
+        "payout_terms": {"value": "Tarjeta, dos tarjetas, Apple Pay, Pay in 30 days, Pay Over Time", "tag": "NO_DISPONIBLE", "note": "Fraccionamiento del productor sin verificar"}
+      }
+    },
+    {
+      "id": "R5-01", "round_id": "R5", "name": "MakeUp Academy 2.0 (RSolutions)", "platform": "hotmart",
+      "niche": "Maquillaje", "status": "descartado",
+      "discard_reason": "Ticket real 37 US$; además, cuotas de tarjeta 2–4 (R5, 19/11/2026).",
+      "links": [{"label": "Checkout", "url": "https://pay.hotmart.com/W88671141Y"}],
+      "economics": {
+        "price": {"value": 37, "tag": "C", "source": "Checkout https://pay.hotmart.com/W88671141Y", "date": "2026-11-19"}
+      }
+    },
+    {
+      "id": "R5-02", "round_id": "R5", "name": "SpanishVIP Academy", "platform": "otra",
+      "producer": "SpanishVIP (afiliados en LearnWorlds)", "niche": "Idiomas", "status": "descartado",
+      "discard_reason": "Ticket bajo (≤99 US$/año, comisión ≤30 US$); fuera de Hotmart/Whop; canales pagados no declarados (R5, 19/11/2026).",
+      "links": [{"label": "Afiliados", "url": "https://academy.spanishvip.com/affiliates"}],
+      "economics": {
+        "price": {"value": 99, "tag": "C", "source": "https://academy.spanishvip.com/affiliates", "date": "2026-11-19", "note": "Plan anual; también 14,99 US$/mes y 59,99 US$/6 meses"},
+        "gross_commission": {"value": "30% recurrente", "tag": "C", "source": "https://academy.spanishvip.com/affiliates", "date": "2026-11-19"}
+      }
+    }
+  ],
+  "decisions": [
+    {"decided_on": "2026-11-06", "who_label": "Cazador", "decision": "Descartar FRANQUICIA IA", "reason": "Riesgo de políticas de Meta", "product_ids": ["R1-03"]},
+    {"decided_on": "2026-11-06", "who_label": "Director Creativo", "decision": "ECONOMÍA DEL PRODUCTO obligatoria; CPA objetivo = 70% del equilibrio", "reason": "Requisito de los briefs", "product_ids": []},
+    {"decided_on": "2026-11-09", "who_label": "Gerente", "decision": "Descartar R1-01 y R1-02: fuera del modelo (frío, ticket bajo, cuotas)", "reason": "Criterios del modelo", "product_ids": ["R1-01", "R1-02"]},
+    {"decided_on": "2026-11-09", "who_label": "Cazador", "decision": "Ronda 2: 1 en investigación, 3 por verificar, resto descartado", "reason": "Precio real verificado", "product_ids": []},
+    {"decided_on": "2026-11-09", "who_label": "Gerente", "decision": "Pipeline compartido en Google Drive", "reason": "Seguimiento común", "product_ids": []}
+  ],
+  "learnings": [
+    {"learned_on": "2026-11-09", "topic": "Precio", "learning": "El «precio máximo» de Hotmart casi siempre es un ancla: 3 de 3 verificados se venden a 20–35 US$.", "evidence": "R1-01, R2-02, R2-03", "product_ids": ["R1-01", "R2-02", "R2-03"]},
+    {"learned_on": "2026-11-09", "topic": "Mercado", "learning": "Temperatura alta ≈ ticket bajo con urgencia artificial. El ticket alto real se vende con lanzamientos.", "evidence": "Ronda 2", "product_ids": []},
+    {"learned_on": "2026-11-09", "topic": "Comisión", "learning": "Comisión Hotmart = % × (precio × 0,901 − 0,50 US$).", "evidence": "Verificado con el panel", "product_ids": []},
+    {"learned_on": "2026-11-09", "topic": "Nicho", "learning": "IA + ticket ≥150 + ≥50 reseñas + 1 clic = 0 productos en Hotmart en español.", "evidence": "Ronda 2", "product_ids": []},
+    {"learned_on": "2026-11-23", "topic": "Nicho", "learning": "Barbería y costura/patronaje en Hotmart: 8 de 8 verificados con ticket ≤97 US$. Con uñas (R4) y maquillaje (R5), los oficios de belleza y confección no ofrecen ticket ≥150 US$ fuera de casos aislados (MasterClasses.La, Buttercream). La búsqueda web sobre el marketplace sesga hacia tickets bajos: sin el filtro de precio del panel, el rendimiento es ≈0.", "evidence": "Informe R6", "product_ids": []}
+  ]
+}
