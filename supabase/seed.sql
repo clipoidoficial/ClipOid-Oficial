@@ -14,6 +14,7 @@ insert into public.settings (key, value, description) values
   "withdrawal_cost_per_sale_usd": 0.30,
   "default_refund_rate": 0.15,
   "target_cpa_ratio": 0.70,
+  "platform_fees": {"hotmart": {"pct": 0.099, "fixed_usd": 0.50, "withdrawal_usd": 0.30, "source": "[C] help.hotmart.com/es/article/208298448"}},
   "realistic_cpa_usd": {"directa_ticket_bajo": 20, "directa_ticket_alto": 60, "lanzamiento": 50},
   "sources": {
     "hotmart_fee_pct": "[C] help.hotmart.com/es/article/208298448 · verificado con el panel",

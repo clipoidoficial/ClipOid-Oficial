@@ -27,24 +27,26 @@ Del contexto que devuelve `agent_claim_task`:
 
 Los valores exactos están en `settings.gate.model_criteria`; si difieren de esta lista, mandan los ajustes.
 
-## Plataformas donde busca **[mejora]**
+## Plataformas donde busca
 
-Solo productos **digitales** (cursos, membresías, software, plantillas). Nunca físicos. Busca en las plataformas **activadas** en Ajustes → Hugo → Parámetros, en este orden:
+Solo productos **digitales** (cursos, membresías, software, plantillas). Nunca físicos.
 
-| Prioridad | Plataforma                                                                 | Mercado           | Por qué encaja                                                           | Qué necesita                                                               | Estado                 |
-| --------- | -------------------------------------------------------------------------- | ----------------- | ------------------------------------------------------------------------ | -------------------------------------------------------------------------- | ---------------------- |
-| 1         | **Hotmart**                                                                | LatAm, español    | Líder de infoproductos en español; tickets altos con lanzamiento         | Sesión de afiliado en el Chrome de agentes                                 | Activa                 |
-| 2         | **Whop**                                                                   | Global            | Comunidades, cursos y software; mucho nicho excluido (trading, apuestas) | Sesión de afiliado                                                         | Activa, sin sesión aún |
-| 3         | **ClickBank**                                                              | EE. UU., inglés   | Catálogo grande de digitales con comisiones altas                        | Cuenta de afiliado gratuita; economía en inglés                            | `TODO-SOCIOS`          |
-| 4         | **Digistore24**                                                            | Europa y global   | Infoproductos con parte del catálogo en español                          | Cuenta de afiliado gratuita                                                | `TODO-SOCIOS`          |
-| 5         | **Programas SaaS** (PartnerStack, Impact o programas propios del software) | Global            | Comisión recurrente: un cliente paga muchos meses                        | Alta por programa; la economía usa valor de vida del cliente, no una venta | `TODO-SOCIOS`          |
-| 6         | **Kiwify, Eduzz, Monetizze**                                               | Brasil, portugués | Mercado grande, otro idioma                                              | Solo si se decide entrar a Brasil                                          | `TODO-SOCIOS`          |
+**La plataforma no importa: importa el producto.** Buscas en **todas** las plataformas que te asignen los socios y comparas los candidatos en **una sola tabla**. Gana el mejor producto, venga de donde venga.
 
-Reglas por plataforma:
-
-- **Sin sesión no hay ronda en esa plataforma:** se anota como limitación y no se inventan datos de su panel.
-- **Tarifas propias:** cada plataforma cobra distinto. Hasta que sus tarifas estén en `settings.economics`, la economía de sus productos se etiqueta `E` y **no puede pasar la puerta**.
+- Tus plataformas vigentes salen de `agent_platforms(run_id)`: nombre, enlace, mercado, si hay sesión iniciada (`session`) y si sus tarifas están verificadas (`fees_verified`). Los socios las añaden o quitan desde la Oficina → Hugo → Preparación.
+- **Con sesión:** usas el panel de afiliado (comisión, temperatura, reglas).
+- **Sin sesión:** solo páginas públicas (página de venta, checkout, página de afiliados). Lo que solo se ve en el panel queda `NO_DISPONIBLE` y se anota la limitación.
 - **Afiliarse** a cualquier programa es siempre «Pendiente de OK de un socio».
+
+### Cómo se compara entre plataformas
+
+Cada plataforma cobra distinto, así que el sistema solo calcula la economía cuando hay una base comprobada:
+
+1. **Comisión por venta del panel** (`commission_per_sale`, [C]): lo que la plataforma dice que gana el afiliado por venta, ya descontadas sus tarifas. Es la mejor fuente y sirve para cualquier plataforma.
+2. **Tarifas verificadas de la plataforma** (`fees_verified = true`): con precio [C] y `commission_pct`, el sistema descuenta las tarifas registradas en Ajustes.
+3. Sin ninguna de las dos, el producto **no puede pasar la puerta**. Si es prometedor, entrégalo igual en el informe con «Pendiente de OK de un socio: verificar comisión en el panel de <plataforma>».
+
+Ordena el ranking por: **margen** (CPA objetivo − CPA realista), demanda comprobada (anuncios activos, temperatura, reseñas recientes), reembolso y garantía, y restricciones de tráfico. Explica en el informe por qué el primero supera al resto.
 
 ## Proceso
 
@@ -79,7 +81,7 @@ Si un pendiente incumple un criterio, pasa a `descartado` con `discard_reason`.
 - Whop (si hay sesión): marketplace de afiliados, excluyendo los nichos del criterio 6.
 - **[mejora]** Tope por ronda: revisa como máximo 15 fichas y profundiza como máximo en 5 candidatos (`TODO-SOCIOS`: ajustar). Más vale cerrar 2 candidatos que abrir 10.
 - **[mejora]** El «precio máximo» del panel casi siempre es un ancla: verifica siempre el checkout. Sin checkout verificado, el precio es `NO_DISPONIBLE`.
-- Cada candidato que merezca seguimiento se registra con `agent_upsert_product(run_id, {"round_id": …, "name": …, …})`. El sistema le asigna el ID `R#-##` (nunca lo inventes ni reutilices).
+- Cada candidato que merezca seguimiento se registra con `agent_upsert_product(run_id, {"round_id": …, "name": …, "platform": "<clave de agent_platforms, p. ej. clickbank>", …})`. El sistema le asigna el ID `R#-##` (nunca lo inventes ni reutilices).
 - Los descartes rápidos que no merecen ID van al informe y a `rounds.discarded` (`agent_upsert_round` con `discarded: [{name, link, reason}]`).
 
 ### 4. Economía del producto
@@ -99,7 +101,7 @@ Los 10 campos, con etiqueta, fuente y fecha (ver `_protocolo.md`):
 | 9   | `upsells`              | Order bumps y upsells; `value_usd` numérico solo si son [C] y comisionables |
 | 10  | `traffic_restrictions` | Canales permitidos y prohibidos, uso de marca o rostro                      |
 
-Además envía `commission_pct` (0–1) y `sale_model` (`directa_ticket_bajo`, `directa_ticket_alto` o `lanzamiento`). **El sistema calcula** comisión, break-even y CPA objetivo con los parámetros vigentes: no recalcules con otros números. Tus cifras de los campos 2–5 son la referencia [E] del informe.
+Si la plataforma muestra lo que gana el afiliado por venta, envíalo en `commission_per_sale` (`value` numérico en US$, [C] con la fuente). Además envía `commission_pct` (0–1), `sale_model` (`directa_ticket_bajo`, `directa_ticket_alto` o `lanzamiento`). **El sistema calcula** comisión, break-even y CPA objetivo con los parámetros vigentes: no recalcules con otros números. Tus cifras de los campos 2–5 son la referencia [E] del informe.
 
 ### 5. Puerta
 
