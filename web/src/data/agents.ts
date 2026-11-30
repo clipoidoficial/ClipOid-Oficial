@@ -12,7 +12,8 @@ export interface AgentProfile {
   slug: string;
   tagline: string;
   step: number;
-  manual: 'activo' | 'borrador';
+  /** probado: ya trabajó con este manual · escrito: manual completo, falta la prueba DEMO */
+  manual: 'probado' | 'escrito';
   mission: string;
   reads: string[];
   process: { title: string; detail: string }[];
@@ -34,7 +35,7 @@ export const AGENT_PROFILES: AgentProfile[] = [
     role: 'Cazador de Oportunidades',
     slug: 'hugo',
     step: 1,
-    manual: 'activo',
+    manual: 'probado',
     tagline: 'Sale a buscar productos y solo trae los que dan dinero.',
     mission:
       'Encontrar productos de afiliación en Hotmart y Whop, aplicar el filtro del modelo y calcular la economía del producto. Solo pasa lo que supera la puerta.',
@@ -118,7 +119,7 @@ export const AGENT_PROFILES: AgentProfile[] = [
     role: 'Inteligencia de Ads',
     slug: 'iris',
     step: 2,
-    manual: 'borrador',
+    manual: 'escrito',
     tagline: 'Observa a la competencia antes de gastar un dólar.',
     mission:
       'Investigar qué anuncios funcionan en el nicho del producto y entregar un mapa con ángulos, ganchos, formatos y segmentación.',
@@ -156,7 +157,7 @@ export const AGENT_PROFILES: AgentProfile[] = [
       {
         date: '2026-11-30',
         who: 'Claude',
-        change: 'Borrador inicial (pendiente de diseñar con los socios)',
+        change: 'Manual completo escrito como perfil de puesto (PR #5); falta la prueba DEMO',
       },
     ],
   },
@@ -166,7 +167,7 @@ export const AGENT_PROFILES: AgentProfile[] = [
     role: 'Landing',
     slug: 'lola',
     step: 3,
-    manual: 'borrador',
+    manual: 'escrito',
     tagline: 'Construye la página que convierte la visita en registro.',
     mission:
       'Crear la prepágina o la página de captación para lanzamiento (clase gratuita → carrito), respetando las reglas del productor.',
@@ -201,7 +202,7 @@ export const AGENT_PROFILES: AgentProfile[] = [
       {
         date: '2026-11-30',
         who: 'Claude',
-        change: 'Borrador inicial (pendiente de diseñar con los socios)',
+        change: 'Manual completo escrito como perfil de puesto (PR #5); falta la prueba DEMO',
       },
     ],
   },
@@ -211,7 +212,7 @@ export const AGENT_PROFILES: AgentProfile[] = [
     role: 'Creativos',
     slug: 'coco',
     step: 3,
-    manual: 'borrador',
+    manual: 'escrito',
     tagline: 'Convierte el ángulo ganador en anuncios que se detienen a mirar.',
     mission:
       'Escribir guiones y preparar imágenes y vídeos para los anuncios, con un checklist de políticas de Meta por pieza.',
@@ -250,7 +251,7 @@ export const AGENT_PROFILES: AgentProfile[] = [
       {
         date: '2026-11-30',
         who: 'Claude',
-        change: 'Borrador inicial (pendiente de diseñar con los socios)',
+        change: 'Manual completo escrito como perfil de puesto (PR #5); falta la prueba DEMO',
       },
     ],
   },
@@ -260,7 +261,7 @@ export const AGENT_PROFILES: AgentProfile[] = [
     role: 'Pauta Meta',
     slug: 'max',
     step: 4,
-    manual: 'borrador',
+    manual: 'escrito',
     tagline: 'Arma la campaña y vigila cada dólar, pero nunca pulsa "activar".',
     mission:
       'Especificar campaña, conjuntos y anuncios; después leer las métricas diarias y proponer pausar o escalar según la regla de micro-test.',
@@ -306,7 +307,7 @@ export const AGENT_PROFILES: AgentProfile[] = [
       {
         date: '2026-11-30',
         who: 'Claude',
-        change: 'Borrador inicial (pendiente de diseñar con los socios)',
+        change: 'Manual completo escrito como perfil de puesto (PR #5); falta la prueba DEMO',
       },
     ],
   },

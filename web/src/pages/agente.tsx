@@ -103,8 +103,8 @@ function Profile({ a }: { a: AgentProfile }) {
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{a.name}</h1>
-            <Badge tone={a.manual === 'activo' ? 'success' : 'neutral'}>
-              {a.manual === 'activo' ? 'Manual activo' : 'Manual en borrador'}
+            <Badge tone={a.manual === 'probado' ? 'success' : 'warning'}>
+              {a.manual === 'probado' ? 'Probado en 6 rondas' : 'Escrito · falta probar'}
             </Badge>
           </div>
           <p className="text-text-2">
