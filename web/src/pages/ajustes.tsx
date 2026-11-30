@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { PageHeader } from '@/app/shell';
 import { Badge, EvidenceBadge, StatusBadge } from '@/components/ui/badge';
@@ -8,10 +8,12 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { tokens, type ColorToken } from '@/design/tokens';
 import { useData } from '@/data/store';
 import { type ProductStatus, type WorkStatus } from '@/lib/labels';
+import { isPreview, supabase } from '@/lib/supabase';
 import { cn, formatPct, formatUsd } from '@/lib/utils';
 
-type Tab = 'reglas' | 'estados' | 'marca' | 'componentes';
+type Tab = 'cuenta' | 'reglas' | 'estados' | 'marca' | 'componentes';
 const TABS: [Tab, string][] = [
+  ['cuenta', 'Mi cuenta'],
   ['reglas', 'Reglas del negocio'],
   ['estados', 'Estados'],
   ['marca', 'Marca'],
@@ -19,7 +21,7 @@ const TABS: [Tab, string][] = [
 ];
 
 export function AjustesPage() {
-  const [tab, setTab] = useState<Tab>('reglas');
+  const [tab, setTab] = useState<Tab>('cuenta');
   return (
     <>
       <PageHeader
@@ -46,7 +48,9 @@ export function AjustesPage() {
           </button>
         ))}
       </div>
-      {tab === 'reglas' ? (
+      {tab === 'cuenta' ? (
+        <Cuenta />
+      ) : tab === 'reglas' ? (
         <Reglas />
       ) : tab === 'estados' ? (
         <Estados />
@@ -396,6 +400,109 @@ function Componentes() {
               <Skeleton className="h-3 w-1/3" />
             </div>
           </div>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
+const pwField =
+  'h-10 w-full rounded-lg border border-border bg-surface px-3 text-sm outline-none focus:border-accent focus:ring-2 focus:ring-accent/15';
+
+/** Mi cuenta: elegir contraseña sin correos y cerrar sesión. */
+function Cuenta() {
+  const [email, setEmail] = useState<string | null>(null);
+  const [p1, setP1] = useState('');
+  const [p2, setP2] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  useEffect(() => {
+    if (isPreview) return setEmail('socio@ejemplo.com');
+    void supabase?.auth.getUser().then(({ data }) => setEmail(data.user?.email ?? null));
+  }, []);
+  const save = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (p1.length < 10) return setMsg({ ok: false, text: 'Usa al menos 10 caracteres.' });
+    if (p1 !== p2) return setMsg({ ok: false, text: 'Las dos contraseñas no coinciden.' });
+    if (isPreview || !supabase)
+      return setMsg({ ok: true, text: 'Vista previa: en el panel real se guardaría.' });
+    setBusy(true);
+    const { error } = await supabase.auth.updateUser({ password: p1 });
+    setBusy(false);
+    if (error)
+      return setMsg({
+        ok: false,
+        text: 'No se pudo guardar. Si llevas mucho tiempo con la sesión abierta, sal y vuelve a entrar.',
+      });
+    setP1('');
+    setP2('');
+    setMsg({
+      ok: true,
+      text: 'Contraseña guardada. La próxima vez entra con tu correo y esta contraseña.',
+    });
+    toast.success('Contraseña guardada');
+  };
+  return (
+    <div className="grid items-start gap-6 lg:grid-cols-2">
+      <Card>
+        <CardHeader>
+          <div>
+            <CardTitle>Contraseña</CardTitle>
+            <CardDescription>Elígela una vez y entra siempre sin esperar correos.</CardDescription>
+          </div>
+        </CardHeader>
+        <CardContent>
+          <form onSubmit={save} className="space-y-4">
+            <label className="block">
+              <span className="mb-1 block text-sm font-medium">Nueva contraseña</span>
+              <input
+                id="acc-pass"
+                type="password"
+                autoComplete="new-password"
+                value={p1}
+                onChange={(e) => setP1(e.target.value)}
+                className={pwField}
+              />
+            </label>
+            <label className="block">
+              <span className="mb-1 block text-sm font-medium">Repítela</span>
+              <input
+                id="acc-pass-2"
+                type="password"
+                autoComplete="new-password"
+                value={p2}
+                onChange={(e) => setP2(e.target.value)}
+                className={pwField}
+              />
+            </label>
+            {msg ? (
+              <p
+                role="status"
+                className={cn(
+                  'rounded-lg px-3 py-2 text-sm',
+                  msg.ok ? 'bg-success-soft text-success-text' : 'bg-danger-soft text-danger-text',
+                )}
+              >
+                {msg.text}
+              </p>
+            ) : null}
+            <Button type="submit" loading={busy}>
+              Guardar contraseña
+            </Button>
+          </form>
+        </CardContent>
+      </Card>
+      <Card>
+        <CardHeader>
+          <CardTitle>Sesión</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4 text-sm">
+          <p className="text-text-2">
+            Has entrado como <strong className="text-text">{email ?? '…'}</strong>.
+          </p>
+          <Button variant="secondary" onClick={() => void supabase?.auth.signOut()}>
+            Cerrar sesión
+          </Button>
         </CardContent>
       </Card>
     </div>
