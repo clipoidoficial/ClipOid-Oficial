@@ -33,6 +33,9 @@ export interface Tool {
   status: ToolStatus;
   account_label: string | null;
   checked_at: string | null;
+  category?: 'herramienta' | 'plataforma';
+  url?: string | null;
+  market?: string | null;
 }
 interface Check {
   id: string;
@@ -66,6 +69,7 @@ const STATUS: Record<
 
 // Vista previa: mismo catálogo que la base, sin conexión real
 const C = 'clipoid.oficial@gmail.com';
+const PREVIEW_PLATFORMS = ['hotmart', 'whop', 'clickbank'];
 const PREVIEW_TOOLS: Tool[] = [
   [
     'busqueda_web',
@@ -167,14 +171,62 @@ const PREVIEW_TOOLS: Tool[] = [
   status: status as ToolStatus,
   account_label: null,
   checked_at: null,
+  category: PREVIEW_PLATFORMS.includes(key as string) ? 'plataforma' : 'herramienta',
 }));
+PREVIEW_TOOLS.push(
+  ...[
+    [
+      'digistore24',
+      'Digistore24',
+      'Infoproductos y software; parte del catálogo en español.',
+      'Europa y global',
+      'https://www.digistore24.com',
+    ],
+    [
+      'partnerstack',
+      'PartnerStack',
+      'Programas de afiliados de software (SaaS) con comisión recurrente.',
+      'Global · software',
+      'https://partnerstack.com',
+    ],
+    [
+      'impact',
+      'Impact.com',
+      'Programas de afiliados de marcas y software.',
+      'Global',
+      'https://impact.com',
+    ],
+    [
+      'kiwify',
+      'Kiwify',
+      'Infoproductos del mercado brasileño.',
+      'Brasil · portugués',
+      'https://kiwify.com.br',
+    ],
+  ].map(([key, name, purpose, market, url]) => ({
+    key: key as string,
+    name: name as string,
+    purpose: purpose as string,
+    kind: 'sesion' as ToolKind,
+    how_to: `1. Crea la cuenta de afiliado en ${url} con el correo de ClipOid.\n2. Inicia sesión en el perfil de Chrome de los agentes.`,
+    account_hint: C,
+    status: 'falta' as ToolStatus,
+    account_label: null,
+    checked_at: null,
+    category: 'plataforma' as const,
+    url,
+    market,
+  })),
+);
 const PREVIEW_MAP: Record<string, [string, boolean][]> = {
   cazador: [
     ['busqueda_web', true],
     ['chrome_agentes', true],
     ['hotmart', true],
-    ['whop', false],
+    ['whop', true],
     ['clickbank', false],
+    ['digistore24', false],
+    ['partnerstack', false],
   ],
   inteligencia_ads: [
     ['busqueda_web', true],
@@ -292,6 +344,7 @@ export function AgentReadiness({
   const [readiness, setReadiness] = useState<Readiness | null>(null);
   const [confirmed, setConfirmed] = useState<Record<string, boolean>>({});
   const [accountsCount, setAccountsCount] = useState(0);
+  const [fees, setFees] = useState<string[]>(['hotmart']);
 
   const load = useCallback(async () => {
     if (isPreview || !supabase) {
@@ -303,11 +356,13 @@ export function AgentReadiness({
       setCatalog(PREVIEW_TOOLS);
       return;
     }
-    const [{ data: at }, { data: cat }, { data: r }] = await Promise.all([
+    const [{ data: at }, { data: cat }, { data: r }, { data: eco }] = await Promise.all([
       supabase.from('agent_tools').select('required, tool:tools(*)').eq('agent', agentKey),
       supabase.from('tools').select('*').order('name'),
       supabase.rpc('agent_readiness', { p_agent: agentKey }),
+      supabase.from('settings').select('value').eq('key', 'economics').maybeSingle(),
     ]);
+    setFees(Object.keys((eco?.value as { platform_fees?: object } | null)?.platform_fees ?? {}));
     setTools(
       ((at ?? []) as unknown as AgentTool[]).sort(
         (a, b) => Number(b.required) - Number(a.required) || a.tool.name.localeCompare(b.tool.name),
@@ -388,6 +443,74 @@ export function AgentReadiness({
   const done = required.filter((c) => c.ok).length;
   const pct = Math.round((done / Math.max(required.length, 1)) * 100);
   const unused = catalog.filter((t) => !tools.some((x) => x.tool.key === t.key));
+  const isPlatform = (t: Tool) => t.category === 'plataforma';
+  const platforms = tools.filter((t) => isPlatform(t.tool));
+  const others = tools.filter((t) => !isPlatform(t.tool));
+
+  const createPlatform = async (p: NewPlatformData) => {
+    const taken = catalog.map((t) => t.key);
+    let key =
+      p.name
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '_')
+        .replace(/^_+|_+$/g, '')
+        .replace(/^(\d)/, 'p_$1')
+        .slice(0, 30) || 'plataforma';
+    if (key.length < 2) key = `${key}_plataforma`;
+    const base = key;
+    for (let i = 2; taken.includes(key); i++) key = `${base}_${i}`;
+    const tool: Tool = {
+      key,
+      name: p.name.trim(),
+      purpose: p.purpose.trim() || 'Plataforma de afiliados.',
+      kind: p.session ? 'sesion' : 'publica',
+      how_to: p.session
+        ? `1. Crea la cuenta de afiliado en ${p.url.trim()} con el correo de ClipOid.\n2. Inicia sesión en el perfil de Chrome de los agentes.`
+        : 'Sus páginas son públicas. Para afiliarse a un programa, decide un socio.',
+      account_hint: p.session ? C : null,
+      status: p.session ? 'falta' : 'conectada',
+      account_label: null,
+      checked_at: null,
+      category: 'plataforma',
+      url: p.url.trim(),
+      market: p.market.trim() || null,
+    };
+    if (isPreview || !supabase) {
+      setCatalog((c) => [...c, tool]);
+      setTools((xs) => [...xs, { required: p.required, tool }]);
+    } else {
+      const {
+        key: k,
+        name,
+        purpose,
+        kind,
+        how_to,
+        account_hint,
+        status,
+        category,
+        url,
+        market,
+      } = tool;
+      const { error } = await supabase.from('tools').insert({
+        key: k,
+        name,
+        purpose,
+        kind,
+        how_to,
+        account_hint,
+        status,
+        category,
+        url,
+        market,
+      });
+      if (error) return toast.error('No se pudo crear', { description: error.message });
+      await supabase.from('agent_tools').insert({ agent: agentKey, tool: k, required: p.required });
+      void load();
+    }
+    toast.success(`${agentName} buscará también en ${p.name.trim()}`);
+  };
 
   return (
     <div className="space-y-5">
@@ -483,10 +606,40 @@ export function AgentReadiness({
         confirmarla.
       </p>
 
+      {/* Plataformas */}
+      {platforms.length || agentKey === 'cazador' ? (
+        <section className="space-y-3">
+          <h3 className="text-md font-semibold text-text">Dónde busca {agentName}</h3>
+          <p className="text-sm text-text-2">
+            {agentName} revisa todas estas plataformas y compara los productos en una sola tabla:
+            gana el mejor, venga de donde venga. Sin sesión iniciada solo ve las páginas públicas.
+            Una plataforma sin tarifas verificadas necesita el dato de comisión por venta de su
+            panel para que el producto pueda pasar el filtro.
+          </p>
+          {platforms.map((t) => (
+            <ToolCard
+              key={t.tool.key}
+              t={t}
+              feesVerified={fees.includes(t.tool.key)}
+              onStatus={(s, acc) => void setToolStatus(t.tool.key, s, acc)}
+              onRemove={() => void removeTool(t.tool.key)}
+            />
+          ))}
+          {unused.some(isPlatform) ? (
+            <AddTool
+              label="Añadir plataforma del catálogo:"
+              tools={unused.filter(isPlatform)}
+              onAdd={(k, req) => void addTool(k, req)}
+            />
+          ) : null}
+          <NewPlatform onCreate={(p) => void createPlatform(p)} />
+        </section>
+      ) : null}
+
       {/* Herramientas */}
       <section className="space-y-3">
         <h3 className="text-md font-semibold text-text">Herramientas de {agentName}</h3>
-        {tools.map((t) => (
+        {others.map((t) => (
           <ToolCard
             key={t.tool.key}
             t={t}
@@ -494,7 +647,13 @@ export function AgentReadiness({
             onRemove={() => void removeTool(t.tool.key)}
           />
         ))}
-        {unused.length ? <AddTool tools={unused} onAdd={(k, req) => void addTool(k, req)} /> : null}
+        {unused.some((t) => !isPlatform(t)) ? (
+          <AddTool
+            label="Añadir herramienta:"
+            tools={unused.filter((t) => !isPlatform(t))}
+            onAdd={(k, req) => void addTool(k, req)}
+          />
+        ) : null}
         <p className="text-xs text-text-3">
           Las herramientas son compartidas: si conectas Hotmart para Hugo, queda conectada para
           todos los agentes que la usen.
@@ -508,14 +667,16 @@ export function AgentReadiness({
 
 function ToolCard({
   t,
+  feesVerified,
   onStatus,
   onRemove,
 }: {
   t: AgentTool;
+  feesVerified?: boolean;
   onStatus: (s: ToolStatus, account: string | null) => void;
   onRemove: () => void;
 }) {
-  const [open, setOpen] = useState(t.tool.status === 'falta');
+  const [open, setOpen] = useState(t.required && t.tool.status === 'falta');
   const [account, setAccount] = useState(t.tool.account_label ?? t.tool.account_hint ?? '');
   const s = STATUS[t.tool.status];
   const actionable = ['sesion', 'conector', 'secreto'].includes(t.tool.kind);
@@ -529,8 +690,29 @@ function ToolCard({
               <Badge tone={s.tone}>{s.label}</Badge>
               <Badge>{KIND_LABEL[t.tool.kind]}</Badge>
               {t.required ? null : <Badge>Opcional</Badge>}
+              {feesVerified === undefined ? null : (
+                <Badge tone={feesVerified ? 'success' : 'neutral'}>
+                  {feesVerified ? 'Tarifas verificadas' : 'Tarifas sin verificar'}
+                </Badge>
+              )}
             </div>
-            <p className="mt-1 text-sm text-text-2">{t.tool.purpose}</p>
+            <p className="mt-1 text-sm text-text-2">
+              {t.tool.purpose}
+              {t.tool.market ? <span className="text-text-3"> · {t.tool.market}</span> : null}
+              {t.tool.url ? (
+                <>
+                  {' · '}
+                  <a
+                    href={t.tool.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-accent-text hover:underline"
+                  >
+                    Abrir
+                  </a>
+                </>
+              ) : null}
+            </p>
             {t.tool.status === 'conectada' && t.tool.account_label ? (
               <p className="mt-1 text-xs text-text-3">Cuenta: {t.tool.account_label}</p>
             ) : null}
@@ -593,10 +775,89 @@ function ToolCard({
   );
 }
 
+interface NewPlatformData {
+  name: string;
+  url: string;
+  market: string;
+  purpose: string;
+  session: boolean;
+  required: boolean;
+}
+function NewPlatform({ onCreate }: { onCreate: (p: NewPlatformData) => void }) {
+  const empty: NewPlatformData = {
+    name: '',
+    url: 'https://',
+    market: '',
+    purpose: '',
+    session: true,
+    required: false,
+  };
+  const [f, setF] = useState<NewPlatformData | null>(null);
+  if (!f)
+    return (
+      <Button size="sm" variant="secondary" onClick={() => setF(empty)}>
+        <Plus aria-hidden />
+        Añadir otra plataforma
+      </Button>
+    );
+  const ok = f.name.trim().length >= 2 && /^https:\/\/[^\s.]+\.[^\s]+$/.test(f.url.trim());
+  const input = (k: 'name' | 'url' | 'market' | 'purpose', label: string, ph: string) => (
+    <label className="text-sm">
+      <span className="mb-1 block text-xs text-text-3">{label}</span>
+      <input
+        value={f[k]}
+        placeholder={ph}
+        onChange={(e) => setF({ ...f, [k]: e.target.value })}
+        className="h-9 w-full rounded-md border border-border bg-surface px-3 text-sm"
+      />
+    </label>
+  );
+  return (
+    <Card className="border-accent/40">
+      <CardContent className="space-y-3">
+        <div className="grid gap-3 sm:grid-cols-2">
+          {input('name', 'Nombre', 'JVZoo')}
+          {input('url', 'Página web', 'https://www.jvzoo.com')}
+          {input('market', 'Mercado (opcional)', 'EE. UU. · inglés')}
+          {input('purpose', 'Qué se encuentra ahí (opcional)', 'Software de marketing digital')}
+        </div>
+        <div className="flex flex-wrap gap-4 text-sm text-text-2">
+          <label className="flex items-center gap-1.5">
+            <input
+              type="checkbox"
+              checked={f.session}
+              onChange={(e) => setF({ ...f, session: e.target.checked })}
+            />
+            Necesita cuenta de afiliado con sesión iniciada
+          </label>
+          <label className="flex items-center gap-1.5">
+            <input
+              type="checkbox"
+              checked={f.required}
+              onChange={(e) => setF({ ...f, required: e.target.checked })}
+            />
+            Obligatoria para empezar
+          </label>
+        </div>
+        <div className="flex justify-end gap-2">
+          <Button size="sm" variant="ghost" onClick={() => setF(null)}>
+            Cancelar
+          </Button>
+          <Button size="sm" disabled={!ok} onClick={() => (onCreate(f), setF(null))}>
+            Añadir plataforma
+          </Button>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
 function AddTool({
+  label,
   tools,
   onAdd,
 }: {
+  label: string;
   tools: Tool[];
   onAdd: (key: string, required: boolean) => void;
 }) {
@@ -604,7 +865,7 @@ function AddTool({
   const [required, setRequired] = useState(true);
   return (
     <div className="flex flex-wrap items-center gap-2 rounded-xl border border-dashed border-border px-4 py-3 text-sm">
-      <span className="text-text-2">Añadir herramienta:</span>
+      <span className="text-text-2">{label}</span>
       <select
         value={key}
         onChange={(e) => setKey(e.target.value)}

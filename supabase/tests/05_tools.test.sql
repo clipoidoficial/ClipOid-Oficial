@@ -36,7 +36,7 @@ insert into agent_configs (agent, content, content_hash, commit_sha, author)
 values ('inteligencia_ads', '# Iris', 'h1', 'abc', 'test') on conflict (agent) do update set content_hash = 'h1';
 
 reset role;
-select plan(16);
+select plan(20);
 
 select ok((select count(*) from tools) >= 10, 'El catálogo de herramientas viene cargado');
 select is((agent_readiness('inteligencia_ads') ->> 'ready')::boolean, false, 'Iris no está lista sin revisión de un socio');
@@ -75,6 +75,24 @@ create temp table run as select agent_start_run() as id;
 select is((select count(*)::int from agent_next_tasks((select id from run))), 0, 'El despachador no ve tareas de un agente sin preparar');
 select throws_like(format('select agent_claim_task(%L, %L, %L)', (select id from run),
   (select id from tasks where title = 'Ronda'), 'hc'), '%no está listo%', 'Ni puede reclamarlas');
+
+-- Economía por plataforma
+reset role;
+insert into rounds (id, number) values ('R90', 90) on conflict do nothing;
+insert into products (id, round_id, name, platform, sale_model, economics) values
+  ('R90-01', 'R90', 'Curso Hotmart', 'hotmart', 'directa_ticket_alto',
+   '{"price": {"value": 197, "tag": "C", "source": "checkout"}, "commission_pct": 0.5}'),
+  ('R90-02', 'R90', 'Curso ClickBank', 'clickbank', 'directa_ticket_alto',
+   '{"price": {"value": 197, "tag": "C", "source": "checkout"}, "commission_pct": 0.5}'),
+  ('R90-03', 'R90', 'Curso ClickBank con dato del panel', 'clickbank', 'directa_ticket_alto',
+   '{"commission_per_sale": {"value": 120, "tag": "C", "source": "panel ClickBank"}}');
+select is((select economics_calc ->> 'computable' from products where id = 'R90-01'), 'true', 'Hotmart usa sus tarifas verificadas');
+select is((select economics_calc ->> 'computable' from products where id = 'R90-02'), 'false',
+  'Otra plataforma sin tarifas verificadas no se calcula con las de Hotmart');
+select is((select (economics_calc ->> 'net_commission')::numeric from products where id = 'R90-03'), 119.70,
+  'Con la comisión por venta comprobada del panel, sí se calcula');
+select is((select count(*)::int from agent_tools at join tools t on t.key = at.tool
+  where at.agent = 'cazador' and t.category = 'plataforma'), 6, 'Hugo tiene 6 plataformas asignadas');
 
 select * from finish();
 rollback;
