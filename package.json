@@ -15,7 +15,8 @@
     "db:start": "supabase start -x studio,imgproxy,logflare,vector,edge-runtime,mailpit,postgres-meta,supavisor,realtime,storage-api",
     "db:reset": "supabase db reset",
     "db:test": "supabase test db",
-    "import:registro": "tsx scripts/import-registro.ts"
+    "import:registro": "tsx scripts/import-registro.ts",
+    "validar:agentes": "tsx scripts/validar-agentes.ts"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",

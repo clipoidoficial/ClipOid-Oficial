@@ -1,0 +1,27 @@
+# Bloquea cualquier cambio en los manuales que quite una regla crítica,
+# una sección obligatoria o rompa un ejemplo de entregable.
+name: Validar agentes
+
+on:
+  push:
+    paths: ['agentes/**', 'scripts/validar-agentes.ts']
+  pull_request:
+    paths: ['agentes/**', 'scripts/validar-agentes.ts']
+
+permissions:
+  contents: read
+
+jobs:
+  validar:
+    name: Reglas críticas y estructura de los manuales
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm validar:agentes

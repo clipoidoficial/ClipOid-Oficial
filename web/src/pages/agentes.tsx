@@ -55,8 +55,8 @@ export function AgentesPage() {
             <p className="mt-3 text-lg font-semibold">{a.name}</p>
             <p className="text-sm text-text-2">{a.role}</p>
             <p className="mt-2 text-xs text-text-3">{a.tagline}</p>
-            <Badge tone={a.manual === 'activo' ? 'success' : 'neutral'} className="mt-3">
-              {a.manual === 'activo' ? 'Manual activo' : 'Manual en borrador'}
+            <Badge tone={a.manual === 'probado' ? 'success' : 'warning'} className="mt-3">
+              {a.manual === 'probado' ? 'Probado en 6 rondas' : 'Escrito · falta probar'}
             </Badge>
           </a>
         ))}
