@@ -35,3 +35,7 @@ Thumbs.db
 !.vscode/extensions.json
 *.log
 .claude/settings.local.json
+
+# Builds del panel
+web/dist/
+web/dist-single/
