@@ -1,0 +1,22 @@
+title = "Escaneo de secretos · Módulo de Agentes"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "meta-access-token"
+description = "Token de Meta (Facebook) Graph API"
+regex = '''EAA[A-Za-z0-9]{40,}'''
+keywords = ["EAA"]
+
+[[rules]]
+id = "telegram-bot-token"
+description = "Token de bot de Telegram"
+regex = '''[0-9]{8,10}:AA[0-9A-Za-z_-]{33}'''
+keywords = [":AA"]
+
+[[rules]]
+id = "supabase-secret-key"
+description = "Clave secreta de Supabase"
+regex = '''sb_secret_[A-Za-z0-9_-]{20,}'''
+keywords = ["sb_secret_"]
