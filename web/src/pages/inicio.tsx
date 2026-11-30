@@ -1,5 +1,7 @@
 import { ArrowRight, Box, CircleDollarSign, Hourglass, Target, UserRound, Bot } from 'lucide-react';
 import { PageHeader } from '@/app/shell';
+import { AgentAvatar } from '@/components/agent-avatar';
+import type { AgentName } from '@/lib/labels';
 import { productHref } from '@/app/route';
 import { Badge, StatusBadge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -8,29 +10,34 @@ import { ACTIVE, DECISIONS, PRODUCTS } from '@/data/registro';
 import { formatUsd } from '@/lib/utils';
 
 // El flujo real de la cadena: agente trabaja → un socio decide → siguiente paso
-const FLOW: { agent: string; does: string; you: string }[] = [
+const FLOW: { agent: string; faces: AgentName[]; does: string; you: string }[] = [
   {
-    agent: 'Cazador',
+    agent: 'Hugo · Cazador',
+    faces: ['cazador'],
     does: 'Busca productos en Hotmart y Whop y calcula su economía.',
     you: 'Apruebas el brief si el producto pasa la puerta.',
   },
   {
-    agent: 'Inteligencia de Ads',
+    agent: 'Iris · Inteligencia de Ads',
+    faces: ['inteligencia_ads'],
     does: 'Estudia qué anuncios funcionan en ese nicho.',
     you: 'Apruebas el mapa del nicho.',
   },
   {
-    agent: 'Landing y Creativos',
+    agent: 'Lola y Coco · Landing y Creativos',
+    faces: ['landing', 'creativos'],
     does: 'Preparan, a la vez, la página y los anuncios.',
     you: 'Apruebas cada pieza (también desde Telegram).',
   },
   {
-    agent: 'Pauta Meta',
+    agent: 'Max · Pauta Meta',
+    faces: ['pauta_meta'],
     does: 'Arma la campaña completa, siempre en pausa.',
     you: 'Apruebas y activas el gasto. Solo tú puedes.',
   },
   {
-    agent: 'Resultados',
+    agent: 'Max y tú · Resultados',
+    faces: ['pauta_meta'],
     does: 'El sistema mide cada día y propone pausar o escalar.',
     you: 'Decides con los números delante.',
   },
@@ -114,9 +121,16 @@ export function InicioPage() {
               key={s.agent}
               className="relative flex flex-col rounded-xl border border-border bg-surface p-4"
             >
-              <span className="tabular mb-3 flex size-7 items-center justify-center rounded-full bg-accent text-sm font-semibold text-accent-fg">
-                {i + 1}
-              </span>
+              <div className="mb-3 flex items-center gap-2">
+                <span className="tabular flex size-6 items-center justify-center rounded-full bg-accent text-xs font-semibold text-accent-fg">
+                  {i + 1}
+                </span>
+                <span className="flex -space-x-2">
+                  {s.faces.map((f) => (
+                    <AgentAvatar key={f} agent={f} size={36} ring />
+                  ))}
+                </span>
+              </div>
               <p className="font-semibold">{s.agent}</p>
               <p className="mt-2 flex gap-2 text-sm text-text-2">
                 <Bot className="mt-0.5 size-4 shrink-0 text-text-3" aria-label="Agente" />

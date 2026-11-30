@@ -4,10 +4,10 @@ import type { ReactNode } from 'react';
 import { toast } from 'sonner';
 import { CommandPalette } from '@/components/ui/command-palette';
 import { ThemeToggle } from '@/components/ui/theme-toggle';
-import { AGENTS } from '@/lib/labels';
+import { AGENT_PROFILES } from '@/data/agents';
 import { cn } from '@/lib/utils';
 import { PRODUCTS } from '@/data/registro';
-import { productHref, type Page } from './route';
+import { agentHref, productHref, type Page } from './route';
 
 interface NavItem {
   page: Page;
@@ -27,7 +27,7 @@ export const NAV: NavItem[] = [
 ];
 
 export function Shell({ current, children }: { current: Page; children: ReactNode }) {
-  const active = current === 'producto' ? 'productos' : current;
+  const active = current === 'producto' ? 'productos' : current === 'agente' ? 'agentes' : current;
   const go = (hash: string) => () => {
     window.location.hash = hash;
   };
@@ -86,11 +86,11 @@ export function Shell({ current, children }: { current: Page; children: ReactNod
                   label: `${p.id} · ${p.name}`,
                   onSelect: go(productHref(p.id)),
                 })),
-                ...Object.values(AGENTS).map((a) => ({
-                  id: a,
+                ...AGENT_PROFILES.map((a) => ({
+                  id: a.slug,
                   group: 'Agentes' as const,
-                  label: a,
-                  onSelect: go('agentes'),
+                  label: `${a.name} · ${a.role}`,
+                  onSelect: go(agentHref(a.slug)),
                 })),
                 {
                   id: 'b',

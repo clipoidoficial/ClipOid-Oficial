@@ -23,12 +23,16 @@ export function ApprovalCard({
   subtitle,
   version,
   policy,
+  checklistTitle = 'Políticas de Meta',
+  avatar,
   children,
 }: {
   title: string;
   subtitle: string;
   version: number;
   policy: PolicyItem[];
+  checklistTitle?: string;
+  avatar?: React.ReactNode;
   children: React.ReactNode;
 }) {
   const [rejecting, setRejecting] = useState(false);
@@ -72,6 +76,7 @@ export function ApprovalCard({
       <div className="flex-1 space-y-4 overflow-y-auto p-4">
         <div>
           <div className="flex items-center gap-2">
+            {avatar}
             <Badge tone="warning">Espera tu decisión</Badge>
             <span className="text-xs text-text-3">v{version}</span>
           </div>
@@ -79,9 +84,9 @@ export function ApprovalCard({
           <p className="text-sm text-text-3">{subtitle}</p>
         </div>
         {children}
-        <section aria-label="Checklist de políticas">
+        <section aria-label={checklistTitle}>
           <h4 className="mb-2 flex items-center justify-between text-sm font-medium">
-            Políticas de Meta
+            {checklistTitle}
             <span className={cn('text-xs', issues ? 'text-warning-text' : 'text-success-text')}>
               {issues ? `${issues} por revisar` : 'Todo en orden'}
             </span>

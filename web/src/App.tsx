@@ -2,7 +2,7 @@ import { Toaster } from 'sonner';
 import { Shell } from './app/shell';
 import { useRoute } from './app/route';
 import { TooltipProvider } from './components/ui/tooltip';
-import { AgentesPage } from './pages/agentes';
+import { AgentePage, AgentesPage } from './pages/agentes';
 import { AjustesPage } from './pages/ajustes';
 import { AprobacionesPage } from './pages/aprobaciones';
 import { CampanasPage } from './pages/campanas';
@@ -19,6 +19,7 @@ export function App() {
         {page === 'productos' && <ProductosPage />}
         {page === 'producto' && <ProductoPage id={param ?? ''} />}
         {page === 'agentes' && <AgentesPage />}
+        {page === 'agente' && <AgentePage slug={param ?? ''} />}
         {page === 'campanas' && <CampanasPage />}
         {page === 'ajustes' && <AjustesPage />}
       </Shell>

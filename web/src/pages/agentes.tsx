@@ -1,176 +1,418 @@
-import { BarChart3, Crosshair, LayoutTemplate, Megaphone, Palette, Bot } from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
+import {
+  ArrowLeft,
+  BookOpen,
+  Check,
+  GitPullRequest,
+  History,
+  Lock,
+  Package,
+  Pencil,
+  Radio,
+  Send,
+  UserCheck,
+} from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { toast } from 'sonner';
 import { PageHeader } from '@/app/shell';
+import { agentHref } from '@/app/route';
+import { AgentAvatar } from '@/components/agent-avatar';
 import { PipelineFlow } from '@/components/pipeline-flow';
-import { Badge, StatusBadge } from '@/components/ui/badge';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Progress } from '@/components/ui/progress';
+import { Dialog } from '@/components/ui/dialog';
+import { EmptyState } from '@/components/ui/empty-state';
 import { LiveTimeline } from '@/components/ui/timeline';
+import { AGENT_PROFILES, agentBySlug, type AgentProfile } from '@/data/agents';
+import { cn } from '@/lib/utils';
 
-const AGENTS: {
-  name: string;
-  icon: LucideIcon;
-  does: string;
-  reads: string;
-  delivers: string;
-  manual: 'listo' | 'borrador';
-}[] = [
-  {
-    name: 'Cazador',
-    icon: Crosshair,
-    does: 'Encuentra productos y calcula si dan dinero.',
-    reads: 'Panel de Hotmart y Whop, pendientes y aprendizajes',
-    delivers: 'Informe de ronda y brief por producto',
-    manual: 'listo',
-  },
-  {
-    name: 'Inteligencia de Ads',
-    icon: Bot,
-    does: 'Investiga qué anuncios funcionan en el nicho.',
-    reads: 'Brief aprobado, Biblioteca de anuncios de Meta',
-    delivers: 'Mapa del nicho: ángulos, ganchos, formatos',
-    manual: 'borrador',
-  },
-  {
-    name: 'Landing',
-    icon: LayoutTemplate,
-    does: 'Crea la página previa o de captación.',
-    reads: 'Brief y mapa del nicho',
-    delivers: 'Landing con checklist de políticas',
-    manual: 'borrador',
-  },
-  {
-    name: 'Creativos',
-    icon: Palette,
-    does: 'Escribe guiones y prepara imágenes y vídeos.',
-    reads: 'Brief y mapa del nicho',
-    delivers: 'Piezas de anuncio con checklist de políticas',
-    manual: 'borrador',
-  },
-  {
-    name: 'Pauta Meta',
-    icon: Megaphone,
-    does: 'Arma la campaña y luego lee sus resultados.',
-    reads: 'Todo lo aprobado + métricas diarias',
-    delivers: 'Especificación de campaña (en pausa) y reportes',
-    manual: 'borrador',
-  },
-];
+const Ejemplo = () => <Badge className="h-5 px-2 text-[11px] uppercase">Ejemplo</Badge>;
 
-const SCRIPT = [
-  'Ejecución iniciada',
-  'Manual de Creativos verificado',
-  'Leyendo el mapa del nicho aprobado (v2)',
-  'Escribiendo 3 guiones · ángulo «oficio rentable desde casa»',
-  'Generando imágenes: 2 de 3',
-  'Revisando políticas de Meta pieza por pieza',
-  'Entrega lista para tu aprobación',
+const CHANGE_FLOW = [
+  {
+    icon: Pencil,
+    title: 'Editas',
+    detail: 'Cambias un bloque del manual desde la ficha del agente.',
+  },
+  {
+    icon: UserCheck,
+    title: 'Tu socio revisa',
+    detail: 'Le llega el cambio y lo aprueba o comenta.',
+  },
+  {
+    icon: Check,
+    title: 'Se publica',
+    detail: 'El sistema comprueba que las reglas críticas siguen ahí.',
+  },
+  {
+    icon: Radio,
+    title: 'El agente lo usa',
+    detail: 'Desde su siguiente ejecución, con historial de quién cambió qué.',
+  },
 ];
 
 export function AgentesPage() {
-  const [n, setN] = useState(2);
-  useEffect(() => {
-    const t = setInterval(() => setN((x) => (x >= SCRIPT.length ? 2 : x + 1)), 1800);
-    return () => clearInterval(t);
-  }, []);
   return (
     <>
       <PageHeader
         title="Agentes"
-        purpose="Quién hace qué y en qué está trabajando ahora. Los agentes trabajan 2–3 veces al día en el ordenador del socio principal."
+        purpose="Tu equipo: cinco agentes, cada uno con su trabajo, su manual y lo que entrega. Toca uno para ver y editar sus instrucciones."
       />
 
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-        {AGENTS.map((a, i) => (
-          <Card key={a.name} className="flex flex-col p-5">
-            <div className="flex items-center gap-3">
-              <span className="flex size-9 items-center justify-center rounded-lg bg-surface-2 text-text-2">
-                <a.icon className="size-4" aria-hidden />
-              </span>
-              <div className="flex-1">
-                <p className="text-xs text-text-3">Paso {i + 1}</p>
-                <p className="font-semibold">{a.name}</p>
-              </div>
-              <Badge tone={a.manual === 'listo' ? 'success' : 'neutral'}>
-                {a.manual === 'listo' ? 'Manual listo' : 'Manual en borrador'}
-              </Badge>
-            </div>
-            <p className="mt-3 text-sm">{a.does}</p>
-            <dl className="mt-3 space-y-1.5 border-t border-border pt-3 text-sm">
-              <div>
-                <dt className="inline text-text-3">Lee: </dt>
-                <dd className="inline text-text-2">{a.reads}</dd>
-              </div>
-              <div>
-                <dt className="inline text-text-3">Entrega: </dt>
-                <dd className="inline text-text-2">{a.delivers}</dd>
-              </div>
-            </dl>
-          </Card>
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+        {AGENT_PROFILES.map((a) => (
+          <a
+            key={a.slug}
+            href={agentHref(a.slug)}
+            className="group flex flex-col items-center rounded-2xl border border-border bg-surface p-5 text-center shadow-xs transition-shadow duration-base hover:shadow-md"
+          >
+            <AgentAvatar
+              agent={a.key}
+              size={88}
+              className="transition-transform duration-base group-hover:scale-105"
+            />
+            <p className="mt-3 text-lg font-semibold">{a.name}</p>
+            <p className="text-sm text-text-2">{a.role}</p>
+            <p className="mt-2 text-xs text-text-3">{a.tagline}</p>
+            <Badge tone={a.manual === 'activo' ? 'success' : 'neutral'} className="mt-3">
+              {a.manual === 'activo' ? 'Manual activo' : 'Manual en borrador'}
+            </Badge>
+          </a>
         ))}
-        <Card className="flex flex-col justify-center p-5 text-sm text-text-2">
-          <BarChart3 className="mb-2 size-5 text-text-3" aria-hidden />
-          <p>
-            <strong className="text-text">Ninguno puede gastar dinero.</strong> Las campañas se
-            crean en pausa y solo un socio las activa desde el panel.
-          </p>
-        </Card>
       </div>
 
-      <h2 className="mt-10 text-lg font-semibold tracking-tight">Ahora mismo</h2>
+      <h2 className="mt-10 text-lg font-semibold tracking-tight">Cómo trabajan juntos</h2>
       <p className="mb-4 mt-1 text-sm text-text-2">
-        Todavía no hay ejecuciones. Cuando empiecen, verás aquí cada paso en vivo. Así se verá:
+        Hugo encuentra el producto; Iris estudia el nicho; Lola y Coco preparan página y anuncios a
+        la vez; Max arma la campaña. Entre cada paso, apruebas tú.
       </p>
-      <div className="grid gap-4">
-        <Card>
-          <CardHeader>
-            <div>
-              <CardTitle className="flex items-center gap-2">
-                Cadena de un producto{' '}
-                <Badge className="h-5 px-2 text-[11px] uppercase">Ejemplo</Badge>
-              </CardTitle>
-              <CardDescription>
-                Verde: aprobado · morado: trabajando · ámbar: espera tu decisión
-              </CardDescription>
+      <Card>
+        <CardHeader>
+          <div>
+            <CardTitle className="flex items-center gap-2">
+              Cadena de un producto <Ejemplo />
+            </CardTitle>
+            <CardDescription>
+              Verde: aprobado · morado: trabajando · ámbar: espera tu decisión
+            </CardDescription>
+          </div>
+        </CardHeader>
+        <CardContent>
+          <PipelineFlow
+            states={{
+              cazador: 'aprobada',
+              inteligencia_ads: 'aprobada',
+              landing: 'esperando_aprobacion',
+              creativos: 'en_curso',
+              pauta_meta: 'pendiente',
+              resultados: 'pendiente',
+            }}
+          />
+        </CardContent>
+      </Card>
+
+      <h2 className="mt-10 text-lg font-semibold tracking-tight">
+        Cómo se cambian sus instrucciones
+      </h2>
+      <p className="mb-4 mt-1 text-sm text-text-2">
+        Ningún cambio llega a un agente sin que lo vea el otro socio.
+      </p>
+      <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {CHANGE_FLOW.map((s, i) => (
+          <li key={s.title} className="rounded-xl border border-border bg-surface p-4">
+            <div className="flex items-center gap-2">
+              <span className="tabular flex size-6 items-center justify-center rounded-full bg-accent text-xs font-semibold text-accent-fg">
+                {i + 1}
+              </span>
+              <s.icon className="size-4 text-text-3" aria-hidden />
             </div>
-          </CardHeader>
-          <CardContent>
-            <PipelineFlow
-              states={{
-                cazador: 'aprobada',
-                inteligencia_ads: 'aprobada',
-                landing: 'esperando_aprobacion',
-                creativos: 'en_curso',
-                pauta_meta: 'pendiente',
-                resultados: 'pendiente',
-              }}
-            />
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <div>
-              <CardTitle className="flex items-center gap-2">
-                Creativos · R2-01 <Badge className="h-5 px-2 text-[11px] uppercase">Ejemplo</Badge>
-              </CardTitle>
-              <CardDescription>Ejecución de las 10:14</CardDescription>
-            </div>
-            <StatusBadge status={n === SCRIPT.length ? 'esperando_aprobacion' : 'en_curso'} />
-          </CardHeader>
-          <CardContent className="space-y-5">
-            <Progress value={(n / SCRIPT.length) * 100} label="Progreso" />
-            <LiveTimeline
-              steps={SCRIPT.slice(0, n).map((m, i) => ({
-                id: String(i),
-                message: m,
-                at: `10:${String(14 + i * 2).padStart(2, '0')}`,
-                done: i < n - 1 || n === SCRIPT.length,
-              }))}
-            />
-          </CardContent>
-        </Card>
-      </div>
+            <p className="mt-3 font-medium">{s.title}</p>
+            <p className="mt-1 text-sm text-text-2">{s.detail}</p>
+          </li>
+        ))}
+      </ol>
     </>
+  );
+}
+
+export function AgentePage({ slug }: { slug: string }) {
+  const a = agentBySlug(slug);
+  const [editing, setEditing] = useState(false);
+  if (!a)
+    return (
+      <Card>
+        <EmptyState
+          title="Agente no encontrado"
+          description="Vuelve al equipo y elige uno."
+          action={
+            <a href="#agentes" className="text-sm text-accent-text">
+              Ver agentes
+            </a>
+          }
+        />
+      </Card>
+    );
+  return (
+    <>
+      <a
+        href="#agentes"
+        className="mb-4 inline-flex items-center gap-1.5 text-sm text-text-2 hover:text-text"
+      >
+        <ArrowLeft className="size-4" aria-hidden />
+        Agentes
+      </a>
+
+      <div className="mb-8 flex flex-wrap items-center gap-5">
+        <AgentAvatar agent={a.key} size={96} />
+        <div className="min-w-0 flex-1">
+          <p className="text-sm text-text-3">Paso {a.step} de la cadena</p>
+          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
+            {a.name} · {a.role}
+          </h1>
+          <p className="mt-1 text-text-2">{a.tagline}</p>
+        </div>
+        <div className="flex items-center gap-2">
+          <Badge tone={a.manual === 'activo' ? 'success' : 'neutral'}>
+            {a.manual === 'activo' ? 'Manual activo' : 'Manual en borrador'}
+          </Badge>
+          <Button onClick={() => setEditing(true)}>
+            <Pencil aria-hidden />
+            Editar instrucciones
+          </Button>
+        </div>
+      </div>
+
+      <div className="grid items-start gap-6 xl:grid-cols-[1fr_340px]">
+        <div className="min-w-0 space-y-4">
+          <Block icon={BookOpen} title="Misión">
+            <p className="text-md">{a.mission}</p>
+          </Block>
+          <Block icon={Package} title="Lo que lee">
+            <ul className="flex flex-wrap gap-2">
+              {a.reads.map((r) => (
+                <li key={r}>
+                  <Badge tone="info" className="h-7 px-3 text-sm">
+                    {r}
+                  </Badge>
+                </li>
+              ))}
+            </ul>
+          </Block>
+          <Block icon={Radio} title="Cómo trabaja">
+            <ol className="space-y-3">
+              {a.process.map((p, i) => (
+                <li key={p.title} className="flex gap-3">
+                  <span className="tabular flex size-6 shrink-0 items-center justify-center rounded-full bg-surface-3 text-xs font-semibold">
+                    {i + 1}
+                  </span>
+                  <span>
+                    <span className="font-medium">{p.title}.</span>{' '}
+                    <span className="text-text-2">{p.detail}</span>
+                  </span>
+                </li>
+              ))}
+            </ol>
+          </Block>
+          <Block icon={Send} title="Lo que entrega (y tú apruebas)">
+            <ul className="divide-y divide-border">
+              {a.delivers.map((d) => (
+                <li
+                  key={d.type}
+                  className="flex flex-wrap items-center gap-3 py-2.5 first:pt-0 last:pb-0"
+                >
+                  <span className="min-w-0 flex-1">
+                    <span className="font-medium">{d.type}</span>
+                    <span className="block text-sm text-text-2">{d.what}</span>
+                  </span>
+                  <Badge tone={d.approvedIn === 'Solo panel' ? 'warning' : 'neutral'}>
+                    {d.approvedIn}
+                  </Badge>
+                </li>
+              ))}
+            </ul>
+          </Block>
+          <Block icon={Lock} title="Reglas que nunca rompe" tone="danger">
+            <ul className="space-y-2">
+              {a.rules.map((r) => (
+                <li key={r} className="flex gap-2 text-sm">
+                  <Lock className="mt-0.5 size-4 shrink-0 text-danger-text" aria-hidden />
+                  {r}
+                </li>
+              ))}
+            </ul>
+            <p className="mt-3 text-xs text-text-3">
+              Estas frases están protegidas: si un cambio las quita, el sistema no lo publica.
+            </p>
+          </Block>
+        </div>
+        <div className="space-y-6">
+          <LiveExample a={a} />
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <History className="size-4 text-text-3" aria-hidden />
+                Historial del manual
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="p-0 pt-3">
+              <ul className="divide-y divide-border">
+                {a.history.map((h) => (
+                  <li key={h.date + h.change} className="px-5 py-3">
+                    <p className="text-sm">{h.change}</p>
+                    <p className="tabular mt-0.5 text-xs text-text-3">
+                      {h.date} · {h.who}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+      <Editor a={a} open={editing} onOpenChange={setEditing} />
+    </>
+  );
+}
+
+function Block({
+  icon: Icon,
+  title,
+  tone,
+  children,
+}: {
+  icon: typeof Lock;
+  title: string;
+  tone?: 'danger';
+  children: React.ReactNode;
+}) {
+  return (
+    <Card className={cn(tone === 'danger' && 'border-danger/30')}>
+      <CardContent>
+        <h2 className="mb-3 flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-text-3">
+          <Icon className="size-4" aria-hidden />
+          {title}
+        </h2>
+        {children}
+      </CardContent>
+    </Card>
+  );
+}
+
+function LiveExample({ a }: { a: AgentProfile }) {
+  const [n, setN] = useState(1);
+  useEffect(() => {
+    const t = setInterval(() => setN((x) => (x >= a.liveSteps.length ? 1 : x + 1)), 1800);
+    return () => clearInterval(t);
+  }, [a.liveSteps.length]);
+  return (
+    <Card>
+      <CardHeader>
+        <div>
+          <CardTitle className="flex items-center gap-2">
+            Así lo verás trabajar <Ejemplo />
+          </CardTitle>
+          <CardDescription>Cada paso aparece en vivo</CardDescription>
+        </div>
+      </CardHeader>
+      <CardContent>
+        <LiveTimeline
+          steps={a.liveSteps
+            .slice(0, n)
+            .map((m, i) => ({
+              id: String(i),
+              message: m,
+              at: `10:${String(14 + i * 3).padStart(2, '0')}`,
+              done: i < n - 1 || n === a.liveSteps.length,
+            }))}
+        />
+      </CardContent>
+    </Card>
+  );
+}
+
+function Editor({
+  a,
+  open,
+  onOpenChange,
+}: {
+  a: AgentProfile;
+  open: boolean;
+  onOpenChange: (o: boolean) => void;
+}) {
+  const [mission, setMission] = useState(a.mission);
+  const [process, setProcess] = useState(
+    a.process.map((p) => `${p.title}: ${p.detail}`).join('\n'),
+  );
+  const [why, setWhy] = useState('');
+  return (
+    <Dialog
+      open={open}
+      onOpenChange={onOpenChange}
+      title={`Editar a ${a.name}`}
+      description="Cambia lo que necesites. Tu socio lo revisará antes de que llegue al agente."
+    >
+      <div className="max-h-[60vh] space-y-4 overflow-y-auto pr-1">
+        <label className="block">
+          <span className="mb-1 block text-sm font-medium">Misión</span>
+          <textarea
+            id="edit-mission"
+            value={mission}
+            onChange={(e) => setMission(e.target.value)}
+            rows={3}
+            className="w-full rounded-lg border border-border bg-surface-2 p-3 text-sm outline-none focus:border-accent"
+          />
+        </label>
+        <label className="block">
+          <span className="mb-1 block text-sm font-medium">
+            Cómo trabaja <span className="font-normal text-text-3">(un paso por línea)</span>
+          </span>
+          <textarea
+            id="edit-process"
+            value={process}
+            onChange={(e) => setProcess(e.target.value)}
+            rows={6}
+            className="w-full rounded-lg border border-border bg-surface-2 p-3 text-sm outline-none focus:border-accent"
+          />
+        </label>
+        <div className="rounded-lg border border-danger/30 bg-danger-soft p-3 text-sm text-danger-text">
+          <p className="flex items-center gap-2 font-medium">
+            <Lock className="size-4" aria-hidden />
+            Reglas protegidas
+          </p>
+          <p className="mt-1">
+            Las reglas críticas no se editan aquí. Están bloqueadas para que nadie las quite por
+            error.
+          </p>
+        </div>
+        <label className="block">
+          <span className="mb-1 block text-sm font-medium">¿Por qué el cambio?</span>
+          <input
+            id="edit-why"
+            value={why}
+            onChange={(e) => setWhy(e.target.value)}
+            placeholder="Ej.: después de R6, priorizar oficios con lanzamiento"
+            className="h-10 w-full rounded-lg border border-border bg-surface-2 px-3 text-sm outline-none focus:border-accent"
+          />
+        </label>
+      </div>
+      <div className="mt-5 grid grid-cols-2 gap-3">
+        <Button variant="secondary" size="lg" onClick={() => onOpenChange(false)}>
+          Cancelar
+        </Button>
+        <Button
+          size="lg"
+          disabled={why.trim().length < 5}
+          onClick={() => {
+            onOpenChange(false);
+            toast.success('Cambio enviado a revisión', {
+              description: 'Tu socio recibirá un aviso para aprobarlo.',
+            });
+          }}
+        >
+          <GitPullRequest aria-hidden />
+          Enviar a revisión
+        </Button>
+      </div>
+    </Dialog>
   );
 }

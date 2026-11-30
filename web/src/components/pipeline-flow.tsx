@@ -1,17 +1,18 @@
 import { BarChart3, Bot, Crosshair, LayoutTemplate, Megaphone, Palette } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { WORK_STATUS, type WorkStatus } from '@/lib/labels';
+import { AgentAvatar } from './agent-avatar';
 import { cn } from '@/lib/utils';
 
 export type NodeId =
   'cazador' | 'inteligencia_ads' | 'landing' | 'creativos' | 'pauta_meta' | 'resultados';
 
 const NODES: { id: NodeId; label: string; icon: LucideIcon; x: number; y: number }[] = [
-  { id: 'cazador', label: 'Cazador', icon: Crosshair, x: 9, y: 50 },
-  { id: 'inteligencia_ads', label: 'Inteligencia de Ads', icon: Bot, x: 29.5, y: 50 },
-  { id: 'landing', label: 'Landing', icon: LayoutTemplate, x: 50, y: 22 },
-  { id: 'creativos', label: 'Creativos', icon: Palette, x: 50, y: 78 },
-  { id: 'pauta_meta', label: 'Pauta Meta', icon: Megaphone, x: 70.5, y: 50 },
+  { id: 'cazador', label: 'Hugo', icon: Crosshair, x: 9, y: 50 },
+  { id: 'inteligencia_ads', label: 'Iris', icon: Bot, x: 29.5, y: 50 },
+  { id: 'landing', label: 'Lola', icon: LayoutTemplate, x: 50, y: 22 },
+  { id: 'creativos', label: 'Coco', icon: Palette, x: 50, y: 78 },
+  { id: 'pauta_meta', label: 'Max', icon: Megaphone, x: 70.5, y: 50 },
   { id: 'resultados', label: 'Resultados', icon: BarChart3, x: 91, y: 50 },
 ];
 const EDGES: [NodeId, NodeId][] = [
@@ -90,12 +91,14 @@ export function PipelineFlow({ states }: { states: Record<NodeId, WorkStatus> })
 }
 
 function Node({
+  id,
   label,
   icon: Icon,
   status,
   className,
   style,
 }: {
+  id: NodeId;
   label: string;
   icon: LucideIcon;
   status: WorkStatus;
@@ -113,14 +116,13 @@ function Node({
         className,
       )}
     >
-      <span
-        className={cn(
-          'flex size-8 shrink-0 items-center justify-center rounded-lg',
-          meta.tone === 'accent' ? 'bg-accent text-accent-fg' : 'bg-surface-2 text-text-2',
-        )}
-      >
-        <Icon className="size-4" aria-hidden />
-      </span>
+      {id === 'resultados' ? (
+        <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-surface-2 text-text-2">
+          <Icon className="size-4" aria-hidden />
+        </span>
+      ) : (
+        <AgentAvatar agent={id} size={32} />
+      )}
       <span className="min-w-0">
         <span className="block text-sm font-medium leading-tight">{label}</span>
         <span className="flex items-center gap-1 text-xs text-text-3">
