@@ -87,13 +87,12 @@ select throws_like($$insert into tasks (agent, title, status) values ('cazador',
   '%empieza en pendiente o lista%', 'Una tarea no nace en curso');
 select throws_like($$update tasks set status = 'en_curso' where round_id = 'R90'$$,
   '%solo lo fija un agente%', 'El socio no marca en curso a mano');
-delete from products where id = 'R90-01';
-select ok(exists (select 1 from products where id = 'R90-01'), 'Por la API no se borra ningún producto');
-delete from events;
-select ok((select count(*) from events) > 0, 'Por la API no se borra la auditoría');
+select throws_like($$delete from products where id = 'R90-01'$$, '%permission denied%',
+  'Por la API no se borra ningún producto');
+select throws_like($$delete from events$$, '%permission denied%', 'Por la API no se borra la auditoría');
 select throws_like(
   $$insert into agent_configs (agent, content, content_hash, commit_sha, author) values ('cazador', 'x', 'h', 'c', 'a')$$,
-  '%solo el servidor%', 'Ni un socio escribe los manuales: solo la sincronización');
+  '%permission denied%', 'Ni un socio escribe los manuales: solo la sincronización');
 
 -- ---------------------------------------------------------------- dueño de la BD
 select tests.as_postgres();
