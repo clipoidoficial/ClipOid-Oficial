@@ -9,14 +9,14 @@ Cloudflare Pages es gratuito y permite uso comercial. Se conecta al repositorio 
 3. Autoriza GitHub y elige `clipoidoficial/ClipOid-Oficial`.
 4. Configuración del build:
 
-| Campo                  | Valor                                                         |
-| ---------------------- | ------------------------------------------------------------- |
-| Project name           | `clipoid-panel` (la dirección será `clipoid-panel.pages.dev`) |
-| Production branch      | `main`                                                        |
-| Framework preset       | None                                                          |
-| Build command          | `pnpm --filter @clipoid/web build`                            |
-| Build output directory | `web/dist`                                                    |
-| Root directory         | (vacío)                                                       |
+| Campo                  | Valor                                                             |
+| ---------------------- | ----------------------------------------------------------------- |
+| Project name           | `clipoid-oficial` (la dirección será `clipoid-oficial.pages.dev`) |
+| Production branch      | `main`                                                            |
+| Framework preset       | None                                                              |
+| Build command          | `pnpm --filter @clipoid/web build`                                |
+| Build output directory | `web/dist`                                                        |
+| Root directory         | (vacío)                                                           |
 
 5. **Environment variables (Production):**
 
@@ -32,8 +32,8 @@ Cloudflare Pages es gratuito y permite uso comercial. Se conecta al repositorio 
 ## 2. Preparar el inicio de sesión en Supabase
 
 1. **Authentication → URL Configuration**
-   - Site URL: `https://clipoid-panel.pages.dev`
-   - Redirect URLs: añade `https://clipoid-panel.pages.dev`
+   - Site URL: `https://clipoid-oficial.pages.dev`
+   - Redirect URLs: añade `https://clipoid-oficial.pages.dev`
 2. **Authentication → Users → Invite user**: invita a `juanp31.inversiones@gmail.com` y `aristyc7@gmail.com`. Entran con rol `socio` automáticamente.
 3. **Authentication → Sign In / Providers**: registros públicos desactivados.
 
