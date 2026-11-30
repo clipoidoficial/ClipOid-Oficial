@@ -1,0 +1,47 @@
+# Mantiene a los agentes con su manual vigente:
+#  · al fusionar cambios en agentes/ → valida y copia los manuales a Supabase
+#  · cada 2 horas (o a mano) → publica los cambios aprobados desde el panel
+# Requiere los secretos SUPABASE_URL y SUPABASE_SERVICE_KEY (ver docs/agentes-setup.md).
+name: Sincronizar agentes
+
+on:
+  push:
+    branches: [main]
+    paths: ['agentes/**']
+  schedule:
+    - cron: '17 */2 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sincronizar-agentes
+  cancel-in-progress: false
+
+jobs:
+  sincronizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+    steps:
+      - name: Comprobar configuración
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_SERVICE_KEY" ]; then
+            echo "::warning::Faltan los secretos SUPABASE_URL y SUPABASE_SERVICE_KEY. Ver docs/agentes-setup.md."
+            exit 1
+          fi
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm validar:agentes
+      - name: Publicar cambios aprobados y sincronizar
+        run: pnpm sync:agentes --aplicar

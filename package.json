@@ -16,7 +16,8 @@
     "db:reset": "supabase db reset",
     "db:test": "supabase test db",
     "import:registro": "tsx scripts/import-registro.ts",
-    "validar:agentes": "tsx scripts/validar-agentes.ts"
+    "validar:agentes": "tsx scripts/validar-agentes.ts",
+    "sync:agentes": "tsx scripts/sync-agentes.ts"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",
