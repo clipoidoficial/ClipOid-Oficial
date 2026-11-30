@@ -1,0 +1,80 @@
+-- Herramientas, cuentas publicitarias y preparación de los agentes
+begin;
+create extension if not exists pgtap with schema extensions;
+set search_path = public, extensions;
+
+create schema tests;
+grant usage on schema tests to anon, authenticated, service_role;
+create function tests.as_user(p_email text) returns void language plpgsql as $$
+begin
+  reset role;
+  perform set_config('request.jwt.claims', json_build_object(
+    'sub', (select id from auth.users where email = p_email), 'role', 'authenticated')::text, true);
+  set local role authenticated;
+end $$;
+create function tests.new_user(p_email text) returns uuid language plpgsql as $$
+declare v uuid := gen_random_uuid();
+begin
+  insert into auth.users (instance_id, id, aud, role, email, raw_app_meta_data, raw_user_meta_data, created_at, updated_at)
+  values ('00000000-0000-0000-0000-000000000000', v, 'authenticated', 'authenticated', p_email, '{}', '{}', now(), now());
+  return v;
+end $$;
+create function tests.as_service() returns void language plpgsql as $$
+begin
+  reset role;
+  perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+  perform set_config('app.actor', '', true);
+  set local role service_role;
+end $$;
+grant execute on all functions in schema tests to anon, authenticated, service_role;
+
+update settings set value = '["s1@test.local"]' where key = 'partner_emails';
+select tests.new_user('s1@test.local');
+select tests.new_user('obs@test.local');
+select tests.as_service();
+insert into agent_configs (agent, content, content_hash, commit_sha, author)
+values ('inteligencia_ads', '# Iris', 'h1', 'abc', 'test') on conflict (agent) do update set content_hash = 'h1';
+
+reset role;
+select plan(16);
+
+select ok((select count(*) from tools) >= 10, 'El catálogo de herramientas viene cargado');
+select is((agent_readiness('inteligencia_ads') ->> 'ready')::boolean, false, 'Iris no está lista sin revisión de un socio');
+
+select tests.as_user('obs@test.local');
+select throws_like($$select confirm_agent_check('inteligencia_ads', 'manual', true)$$, '%Solo un socio%', 'Un observador no confirma');
+update tools set status = 'conectada' where key = 'hotmart';
+select is((select status from tools where key = 'hotmart'), 'falta', 'Un observador no cambia el estado de una herramienta');
+
+select tests.as_user('s1@test.local');
+select lives_ok($$select confirm_agent_check('inteligencia_ads', 'manual', true)$$, 'Un socio confirma el manual');
+select lives_ok($$select confirm_agent_check('inteligencia_ads', 'params', true)$$, 'Un socio confirma los parámetros');
+select is((agent_readiness('inteligencia_ads') ->> 'ready')::boolean, true, 'Con manual, parámetros y herramientas públicas, Iris está lista');
+select is((agent_readiness('cazador') ->> 'ready')::boolean, false, 'Hugo no está listo sin Hotmart conectado');
+select lives_ok($$update tools set status = 'conectada', account_label = 'clipoid' where key = 'hotmart'$$, 'Un socio marca Hotmart como conectada');
+select ok((select checked_by is not null from tools where key = 'hotmart'), 'Queda quién la marcó');
+
+select throws_like($$insert into ad_accounts (name, meta_account_id) values ('Cuenta 1', '123456')$$, '%violates check%',
+  'El identificador de la cuenta se valida (act_…)');
+select throws_like($$insert into ad_accounts (name, token_secret) values ('Cuenta 1', 'EAAB-token-real')$$, '%violates check%',
+  'Nunca se guarda un token: solo el nombre del secreto');
+select lives_ok($$insert into ad_accounts (name, meta_account_id) values ('Cuenta principal', 'act_1234567')$$, 'Un socio añade una cuenta publicitaria');
+
+-- Si el manual cambia, la revisión deja de valer
+select tests.as_service();
+update agent_configs set content_hash = 'h2' where agent = 'inteligencia_ads';
+select is((agent_readiness('inteligencia_ads') ->> 'ready')::boolean, false, 'Un manual nuevo exige una nueva revisión');
+
+-- El despachador no ve ni reclama tareas de agentes sin preparar
+select tests.as_service();
+insert into agent_configs (agent, content, content_hash, commit_sha, author)
+values ('cazador', '# Hugo', 'hc', 'abc', 'test') on conflict (agent) do update set content_hash = 'hc';
+update tools set status = 'falta' where key = 'hotmart';
+insert into tasks (agent, title, status) values ('cazador', 'Ronda', 'lista');
+create temp table run as select agent_start_run() as id;
+select is((select count(*)::int from agent_next_tasks((select id from run))), 0, 'El despachador no ve tareas de un agente sin preparar');
+select throws_like(format('select agent_claim_task(%L, %L, %L)', (select id from run),
+  (select id from tasks where title = 'Ronda'), 'hc'), '%no está listo%', 'Ni puede reclamarlas');
+
+select * from finish();
+rollback;

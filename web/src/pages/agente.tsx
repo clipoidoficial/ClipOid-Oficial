@@ -60,7 +60,7 @@ export interface ExtraTab {
   id: string;
   label: string;
   icon: typeof History;
-  render: () => React.ReactNode;
+  render: (goTo: (tab: string) => void) => React.ReactNode;
 }
 const field =
   'w-full rounded-lg border border-border bg-surface px-3 text-sm outline-none transition-colors focus:border-accent focus:ring-2 focus:ring-accent/15';
@@ -211,7 +211,7 @@ function Profile({
       ) : tab === 'parametros' ? (
         <Params a={a} />
       ) : extraTabs.find((t) => t.id === tab) ? (
-        extraTabs.find((t) => t.id === tab)?.render()
+        extraTabs.find((t) => t.id === tab)?.render((t) => setTab(t as Tab))
       ) : (
         <HistoryTab requests={m.requests} history={m.history} name={name} />
       )}

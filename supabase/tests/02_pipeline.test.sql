@@ -44,6 +44,7 @@ grant execute on all functions in schema tests to anon, authenticated, service_r
 
 -- ---------------------------------------------------------------- datos
 update settings set value = '["socio1@test.local", "socio2@test.local"]' where key = 'partner_emails';
+update settings set value = value || '{"require_ready": false}' where key = 'dispatcher';
 select tests.new_user('socio1@test.local');
 select tests.new_user('socio2@test.local');
 update profiles set telegram_user_id = 111 where email = 'socio1@test.local';

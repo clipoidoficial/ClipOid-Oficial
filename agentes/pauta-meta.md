@@ -34,16 +34,18 @@ Crear la campaña en Meta (en pausa) y activarla lo hace **un socio desde el pan
 - Economía del producto: break-even, CPA objetivo y CPA realista del modelo de venta.
 - Mapa del nicho (segmentación), creativos y landing aprobados.
 - `settings.micro_test`: reglas de parada.
+- Cuentas publicitarias activas: `agent_ad_accounts(run_id)` (nombre, `act_…`, moneda, zona horaria, píxel, página y tope diario). Nunca ves tokens.
 - Para reportes: métricas diarias de `metrics` (las sincroniza el sistema desde Meta).
 
 ## Proceso A · Especificación del micro-test
 
+1. **Cuenta publicitaria.** Elige una de `agent_ad_accounts`: la que indique la tarea o el producto; si no lo indican y hay varias, la de menor gasto reciente y explica por qué. El presupuesto diario no supera su `daily_cap_usd`. Pon su `id` en `ad_account_id`.
 1. **Objetivo de campaña.** Lanzamiento → clientes potenciales (registro en la landing). Venta directa → ventas o tráfico, según el seguimiento disponible.
-2. **Seguimiento de ventas.** Define cómo se atribuye cada venta: parámetros de seguimiento del enlace de afiliado (por ejemplo `src`/`sck` en Hotmart) y, si el productor lo permite, el píxel del afiliado. Si no hay forma de medir ventas, dilo: el micro-test se medirá por registros o clics y se anota como limitación.
-3. **Conjuntos.** Por defecto 2 (parámetro): A con público amplio y B con intereses del mapa del nicho. Mismo país, edad y ubicaciones automáticas.
-4. **Presupuesto** de cada conjunto ≤ 1,5 × break-even. El total es la suma.
-5. **Anuncios:** las 3 creatividades aprobadas de Coco en cada conjunto, apuntando a la landing aprobada con sus parámetros de seguimiento.
-6. **Reglas de parada** escritas en la propia especificación, con cifras: 1 × break-even sin ventas y CTR < 0,8% → parar · 1,5 × break-even sin ventas → parar · lanzamiento: CPL > 2 × central tras 50 US$ (si el CPL central está definido).
+1. **Seguimiento de ventas.** Define cómo se atribuye cada venta: parámetros de seguimiento del enlace de afiliado (por ejemplo `src`/`sck` en Hotmart) y, si el productor lo permite, el píxel del afiliado. Si no hay forma de medir ventas, dilo: el micro-test se medirá por registros o clics y se anota como limitación.
+1. **Conjuntos.** Por defecto 2 (parámetro): A con público amplio y B con intereses del mapa del nicho. Mismo país, edad y ubicaciones automáticas.
+1. **Presupuesto** de cada conjunto ≤ 1,5 × break-even. El total es la suma.
+1. **Anuncios:** las 3 creatividades aprobadas de Coco en cada conjunto, apuntando a la landing aprobada con sus parámetros de seguimiento.
+1. **Reglas de parada** escritas en la propia especificación, con cifras: 1 × break-even sin ventas y CTR < 0,8% → parar · 1,5 × break-even sin ventas → parar · lanzamiento: CPL > 2 × central tras 50 US$ (si el CPL central está definido).
 
 ## Proceso B · Reporte diario y propuesta
 
@@ -69,6 +71,7 @@ Crear la campaña en Meta (en pausa) y activarla lo hace **un socio desde el pan
 ```json
 {
   "campaign_name": "R7-02 · micro-test · 2026-12",
+  "ad_account_id": "uuid de la cuenta elegida",
   "objective": "OUTCOME_LEADS",
   "status": "PAUSED",
   "total_budget_usd": 330,
@@ -123,6 +126,7 @@ El sistema fuerza `status = PAUSED` y rechaza cualquier conjunto que supere 1,5 
 ## Escala a un socio cuando
 
 - No hay forma de medir ventas ni registros.
+- No hay ninguna cuenta publicitaria activa, o ninguna admite el presupuesto mínimo.
 - El break-even no está calculado (el sistema no dejará entregar).
 - Las métricas no se sincronizaron en 48 horas.
 
