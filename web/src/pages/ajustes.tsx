@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { tokens, type ColorToken } from '@/design/tokens';
-import { SETTINGS_ECONOMICS as S } from '@/data/registro';
+import { useData } from '@/data/store';
 import { type ProductStatus, type WorkStatus } from '@/lib/labels';
 import { cn, formatPct, formatUsd } from '@/lib/utils';
 
@@ -72,6 +72,7 @@ function Row({ k, v, note }: { k: string; v: React.ReactNode; note?: string }) {
 }
 
 function Reglas() {
+  const { economics: S } = useData();
   return (
     <div className="grid items-start gap-6 lg:grid-cols-2">
       <Card>
@@ -242,7 +243,7 @@ function Estados() {
           </CardHeader>
           <CardContent className="space-y-3 text-sm">
             <p className="flex items-center gap-3">
-              <EvidenceBadge tag="C" source="Checkout B73852939Q" date="2026-11-23" />
+              <EvidenceBadge tag="C" source="Checkout del producto" date="2026-11-23" />
               Comprobado: visto en una fuente primaria.
             </p>
             <p className="flex items-center gap-3">

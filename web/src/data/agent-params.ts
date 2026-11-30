@@ -1,0 +1,176 @@
+/**
+ * Parámetros ajustables de cada agente (lo que se cambia sin reescribir el manual).
+ * Los valores con TODO-SOCIOS en los manuales están marcados como pendientes.
+ */
+import type { AgentName } from '@/lib/labels';
+
+export type Param =
+  | {
+      id: string;
+      label: string;
+      help: string;
+      kind: 'number';
+      value: number;
+      unit?: string;
+      min?: number;
+      max?: number;
+    }
+  | { id: string; label: string; help: string; kind: 'toggle'; value: boolean }
+  | { id: string; label: string; help: string; kind: 'chips'; value: string[] }
+  | { id: string; label: string; help: string; kind: 'select'; value: string; options: string[] };
+
+/** Frases que valida GitHub en cada cambio: no se pueden quitar desde el panel. */
+export const PROTECTED_RULES = new Set([
+  'NUNCA inventar precios, comisiones, reembolsos ni métricas',
+  'Sin aprobación de un socio no se avanza',
+  'NUNCA activar campañas ni gastar presupuesto',
+  'Toda campaña se especifica en estado PAUSED',
+  'Sin promesas de ingresos',
+  'Respetar las restricciones de tráfico del productor',
+]);
+
+export const AGENT_PARAMS: Record<AgentName, Param[]> = {
+  cazador: [
+    {
+      id: 'fichas',
+      label: 'Fichas revisadas por ronda',
+      help: 'Máximo de productos que mira en el panel',
+      kind: 'number',
+      value: 15,
+      min: 5,
+      max: 40,
+    },
+    {
+      id: 'candidatos',
+      label: 'Candidatos analizados a fondo',
+      help: 'Con economía completa',
+      kind: 'number',
+      value: 5,
+      min: 1,
+      max: 10,
+    },
+    {
+      id: 'hotmart',
+      label: 'Buscar en Hotmart',
+      help: 'Requiere sesión en el Chrome de agentes',
+      kind: 'toggle',
+      value: true,
+    },
+    {
+      id: 'whop',
+      label: 'Buscar en Whop',
+      help: 'Solo si hay sesión; si no, se anota como limitación',
+      kind: 'toggle',
+      value: true,
+    },
+    {
+      id: 'nichos',
+      label: 'Nichos prioritarios',
+      help: 'Pendiente de decidir por los socios',
+      kind: 'chips',
+      value: ['Oficios con lanzamiento', 'Repostería profesional'],
+    },
+    {
+      id: 'excluidos',
+      label: 'Nichos excluidos',
+      help: 'Criterio 6 del modelo',
+      kind: 'chips',
+      value: ['Ganar dinero online', 'Trading', 'Apuestas', 'Citas', 'Salud o cuerpo con riesgo'],
+    },
+  ],
+  inteligencia_ads: [
+    {
+      id: 'anuncios',
+      label: 'Anuncios de competencia a analizar',
+      help: 'Mínimo por nicho',
+      kind: 'number',
+      value: 15,
+      min: 5,
+      max: 50,
+    },
+    {
+      id: 'angulos',
+      label: 'Ángulos a proponer',
+      help: 'Para probar en el micro-test',
+      kind: 'number',
+      value: 3,
+      min: 1,
+      max: 5,
+    },
+    {
+      id: 'pais',
+      label: 'Mercados',
+      help: 'Dónde mirar la Biblioteca de anuncios',
+      kind: 'chips',
+      value: ['Colombia', 'México', 'EE. UU. hispano'],
+    },
+  ],
+  landing: [
+    {
+      id: 'tipo',
+      label: 'Tipo de página por defecto',
+      help: 'Según el modelo de venta del producto',
+      kind: 'select',
+      value: 'Según el modelo de venta',
+      options: ['Según el modelo de venta', 'Prepágina', 'Captación para lanzamiento'],
+    },
+    {
+      id: 'version',
+      label: 'Versión de escritorio además de móvil',
+      help: 'Siempre se diseña primero para móvil',
+      kind: 'toggle',
+      value: true,
+    },
+  ],
+  creativos: [
+    {
+      id: 'piezas',
+      label: 'Piezas por ángulo',
+      help: 'Regla del micro-test: 3 por conjunto',
+      kind: 'number',
+      value: 3,
+      min: 1,
+      max: 6,
+    },
+    {
+      id: 'formatos',
+      label: 'Formatos',
+      help: 'Vídeos pesados en Drive (04_Creatividades)',
+      kind: 'chips',
+      value: ['Publicación', 'Historia', 'Reel'],
+    },
+    {
+      id: 'video',
+      label: 'Incluir vídeo',
+      help: 'Si no, solo imágenes',
+      kind: 'toggle',
+      value: true,
+    },
+  ],
+  pauta_meta: [
+    {
+      id: 'conjuntos',
+      label: 'Conjuntos por campaña',
+      help: 'Cada uno ≤ 1,5 × break-even',
+      kind: 'number',
+      value: 2,
+      min: 1,
+      max: 5,
+    },
+    {
+      id: 'lectura',
+      label: 'Lectura de métricas',
+      help: 'Frecuencia de la revisión',
+      kind: 'select',
+      value: 'Diaria',
+      options: ['Diaria', 'Cada 12 horas'],
+    },
+    {
+      id: 'escalar',
+      label: 'Proponer escalar',
+      help: 'Cuando el CPA real está por debajo del objetivo',
+      kind: 'toggle',
+      value: true,
+    },
+  ],
+};

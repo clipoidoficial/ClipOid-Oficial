@@ -213,26 +213,26 @@ function ExampleCard({ ex }: { ex: Example }) {
       return (
         <ApprovalCard
           avatar={av}
-          title="Brief · Buttercream"
-          subtitle="R2-01 · Hugo · hace 2 min"
+          title="Brief · Producto de ejemplo"
+          subtitle="R0-01 · Hugo · hace 2 min"
           version={1}
           checklistTitle="Puerta del producto"
           policy={[
-            ok('CPA objetivo 63,01 US$ ≥ realista 50,00 US$'),
+            ok('CPA objetivo 79,09 US$ ≥ realista 50,00 US$'),
             ok('Precio y comisión comprobados'),
             {
               rule: 'Reembolso comprobado',
               status: 'revisar',
-              note: 'Ejemplo: aún falta en el caso real',
+              note: 'Falta confirmarlo con el productor',
             },
             ok('Meta e Instagram permitidos'),
           ]}
         >
           <div className="grid grid-cols-3 gap-2 text-center">
             {[
-              ['Precio', formatUsd(197)],
-              ['Ganas', formatUsd(105.9)],
-              ['Puedes pagar', formatUsd(63.01)],
+              ['Precio', formatUsd(247)],
+              ['Ganas', formatUsd(132.93)],
+              ['Puedes pagar', formatUsd(79.09)],
             ].map(([l, v]) => (
               <div key={l} className="rounded-lg bg-surface-2 p-2">
                 <p className="text-[11px] text-text-3">{l}</p>
@@ -241,8 +241,7 @@ function ExampleCard({ ex }: { ex: Example }) {
             ))}
           </div>
           <p className="text-sm text-text-2">
-            Mujeres de 25 a 50 años que hacen tortas en casa y quieren venderlas. Se vende con
-            lanzamiento mensual.
+            Personas que quieren aprender un oficio y vivir de él. Se vende con lanzamiento mensual.
           </p>
         </ApprovalCard>
       );
@@ -250,8 +249,8 @@ function ExampleCard({ ex }: { ex: Example }) {
       return (
         <ApprovalCard
           avatar={av}
-          title="Mapa del nicho · Repostería"
-          subtitle="R2-01 · Iris · hace 10 min"
+          title="Mapa del nicho · Oficio de ejemplo"
+          subtitle="R0-01 · Iris · hace 10 min"
           version={1}
           checklistTitle="Calidad del análisis"
           policy={[
@@ -262,9 +261,9 @@ function ExampleCard({ ex }: { ex: Example }) {
         >
           <ol className="space-y-2 text-sm">
             {[
-              'Del horno de casa a tu primer pedido',
-              'La técnica que separa una torta casera de una profesional',
-              'Cuánto cobrar por una torta (sin promesas de ingresos)',
+              'De aprendiz a tu primer cliente',
+              'La técnica que separa a un aficionado de un profesional',
+              'Cuánto cobrar por tu trabajo (sin promesas de ingresos)',
             ].map((a, i) => (
               <li key={a} className="flex gap-2 rounded-lg bg-surface-2 p-2.5">
                 <span className="tabular font-semibold text-accent-text">{i + 1}</span>
@@ -279,7 +278,7 @@ function ExampleCard({ ex }: { ex: Example }) {
         <ApprovalCard
           avatar={av}
           title="Landing · Clase gratuita"
-          subtitle="R2-01 · Lola · hace 1 h"
+          subtitle="R0-01 · Lola · hace 1 h"
           version={2}
           policy={[
             ok('Sin promesas de ingresos'),
@@ -291,7 +290,7 @@ function ExampleCard({ ex }: { ex: Example }) {
             <div className="bg-gradient-to-br from-accent/20 to-info/20 p-4">
               <p className="text-xs font-medium text-accent-text">Clase gratuita · en vivo</p>
               <p className="mt-1 text-base font-semibold leading-snug">
-                Aprende el buttercream que piden las pastelerías
+                Aprende el oficio paso a paso, desde cero
               </p>
             </div>
             <div className="space-y-2 p-4">
@@ -309,8 +308,8 @@ function ExampleCard({ ex }: { ex: Example }) {
       return (
         <ApprovalCard
           avatar={av}
-          title="Creativos · Buttercream"
-          subtitle="R2-01 · Coco · hace 4 min"
+          title="Creativos · Producto de ejemplo"
+          subtitle="R0-01 · Coco · hace 4 min"
           version={2}
           policy={[
             ok('Sin promesas de ingresos'),
@@ -328,9 +327,7 @@ function ExampleCard({ ex }: { ex: Example }) {
               aria-hidden
             />
             <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 to-transparent p-4">
-              <p className="text-sm font-semibold text-white">
-                Del horno de casa a tu primer pedido
-              </p>
+              <p className="text-sm font-semibold text-white">De aprendiz a tu primer cliente</p>
               <span className="mt-2 inline-block rounded-md bg-white px-3 py-1 text-xs font-semibold text-black">
                 Más información
               </span>
@@ -343,23 +340,23 @@ function ExampleCard({ ex }: { ex: Example }) {
         <ApprovalCard
           avatar={av}
           title="Campaña · micro-test"
-          subtitle="R2-01 · Max · hace 20 min"
+          subtitle="R0-01 · Max · hace 20 min"
           version={1}
           checklistTitle="Reglas del micro-test"
           policy={[
             ok('Se crea en pausa'),
-            ok('Cada conjunto ≤ 1,5 × break-even (135,02 US$)'),
+            ok('Cada conjunto ≤ 1,5 × break-even (169,49 US$)'),
             ok('3 creatividades por conjunto'),
           ]}
         >
           <div className="space-y-2">
             <div className="flex items-center justify-between rounded-lg bg-surface-2 p-3">
               <span className="text-sm text-text-2">Presupuesto total</span>
-              <span className="tabular text-lg font-semibold">{formatUsd(270)}</span>
+              <span className="tabular text-lg font-semibold">{formatUsd(330)}</span>
             </div>
             {[
-              ['Conjunto A · mujeres 25–50', 135],
-              ['Conjunto B · intereses repostería', 135],
+              ['Conjunto A · público amplio', 165],
+              ['Conjunto B · intereses del nicho', 165],
             ].map(([n, v]) => (
               <div
                 key={n}

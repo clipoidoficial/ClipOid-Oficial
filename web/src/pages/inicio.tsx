@@ -6,7 +6,7 @@ import { productHref } from '@/app/route';
 import { Badge, StatusBadge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Kpi } from '@/components/ui/kpi';
-import { ACTIVE, DECISIONS, PRODUCTS } from '@/data/registro';
+import { useData } from '@/data/store';
 import { formatUsd } from '@/lib/utils';
 
 // El flujo real de la cadena: agente trabaja → un socio decide → siguiente paso
@@ -44,9 +44,11 @@ const FLOW: { agent: string; faces: AgentName[]; does: string; you: string }[] =
 ];
 
 export function InicioPage() {
-  const investigating = PRODUCTS.filter((p) => p.status === 'en_investigacion').length;
-  const pending = PRODUCTS.filter((p) => p.status === 'pendiente_informacion').length;
-  const best = PRODUCTS.find((p) => p.id === 'R2-01');
+  const { products, decisions } = useData();
+  const ACTIVE = products.filter((p) => p.status !== 'descartado');
+  const investigating = products.filter((p) => p.status === 'en_investigacion').length;
+  const pending = products.filter((p) => p.status === 'pendiente_informacion').length;
+  const best = ACTIVE.find((p) => p.priority === 'alta');
   return (
     <>
       <PageHeader
@@ -183,7 +185,7 @@ export function InicioPage() {
           </CardHeader>
           <CardContent className="p-0 pt-3">
             <ul className="divide-y divide-border">
-              {[...DECISIONS].reverse().map((d) => (
+              {[...decisions].reverse().map((d) => (
                 <li key={d.decided_on + d.decision} className="px-5 py-3">
                   <p className="text-sm">{d.decision}</p>
                   <p className="tabular mt-0.5 text-xs text-text-3">

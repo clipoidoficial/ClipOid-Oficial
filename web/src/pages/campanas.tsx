@@ -193,7 +193,7 @@ function Activation() {
         <dl className="space-y-2 rounded-lg bg-surface-2 p-4 text-sm">
           <div className="flex justify-between">
             <dt className="text-text-2">Producto</dt>
-            <dd className="font-medium">R2-01 · Buttercream</dd>
+            <dd className="font-medium">Producto de ejemplo</dd>
           </div>
           <div className="flex justify-between">
             <dt className="text-text-2">Presupuesto aprobado</dt>

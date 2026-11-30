@@ -7,15 +7,9 @@ import { EconomicsWaterfall } from '@/components/charts/economics-waterfall';
 import { Badge, EvidenceBadge, StatusBadge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { EmptyState } from '@/components/ui/empty-state';
-import {
-  ECON_FIELDS,
-  PRODUCTS,
-  SETTINGS_ECONOMICS,
-  fieldText,
-  type EconField,
-  type EconKey,
-  type Product,
-} from '@/data/registro';
+import type { EconomicsSettings } from '@clipoid/economics';
+import { ECON_FIELDS, fieldText, type EconField, type EconKey, type Product } from '@/data/model';
+import { useData } from '@/data/store';
 import { cn, formatPct, formatUsd } from '@/lib/utils';
 
 const MODEL: Record<string, string> = {
@@ -24,14 +18,14 @@ const MODEL: Record<string, string> = {
   lanzamiento: 'Lanzamiento',
 };
 
-function econ(p: Product) {
+function econ(p: Product, settings: EconomicsSettings) {
   const price =
     p.economics.price?.tag !== 'NO_DISPONIBLE' && typeof p.economics.price?.value === 'number'
       ? p.economics.price.value
       : null;
   return computeEconomics(
     { price, commissionPct: p.economics.commission_pct ?? null, saleModel: p.sale_model ?? null },
-    SETTINGS_ECONOMICS,
+    settings,
   );
 }
 const confirmed = (p: Product) => ECON_FIELDS.filter((f) => p.economics[f.key]?.tag === 'C').length;
@@ -40,6 +34,7 @@ type Filter = 'activos' | 'descartados' | 'todos';
 
 export function ProductosPage() {
   const [filter, setFilter] = useState<Filter>('activos');
+  const { products: PRODUCTS, economics } = useData();
   const list = PRODUCTS.filter(
     (p) =>
       filter === 'todos' ||
@@ -90,7 +85,7 @@ export function ProductosPage() {
             </thead>
             <tbody className="divide-y divide-border">
               {list.map((p) => {
-                const e = econ(p);
+                const e = econ(p, economics);
                 return (
                   <tr
                     key={p.id}
@@ -143,7 +138,9 @@ export function ProductosPage() {
 }
 
 export function ProductoPage({ id }: { id: string }) {
+  const { products: PRODUCTS, economics, loading } = useData();
   const p = PRODUCTS.find((x) => x.id === id);
+  if (!p && loading) return null;
   if (!p)
     return (
       <Card>
@@ -158,7 +155,7 @@ export function ProductoPage({ id }: { id: string }) {
         />
       </Card>
     );
-  const e = econ(p);
+  const e = econ(p, economics);
   const price = typeof p.economics.price?.value === 'number' ? p.economics.price.value : null;
   return (
     <>
@@ -223,7 +220,7 @@ export function ProductoPage({ id }: { id: string }) {
                   commissionPct={p.economics.commission_pct}
                   refundRate={null}
                   saleModel={p.sale_model}
-                  settings={SETTINGS_ECONOMICS}
+                  settings={economics}
                 />
               ) : (
                 <EmptyState

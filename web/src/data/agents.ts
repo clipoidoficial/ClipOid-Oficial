@@ -298,8 +298,8 @@ export const AGENT_PROFILES: AgentProfile[] = [
       'Toda campaña se especifica en estado PAUSED',
     ],
     liveSteps: [
-      'Leyendo economía: break-even 90,01 US$',
-      'Armando 2 conjuntos de 135 US$',
+      'Leyendo economía: break-even 112,99 US$',
+      'Armando 2 conjuntos de 165 US$',
       'Especificación entregada (en pausa)',
     ],
     history: [

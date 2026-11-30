@@ -6,7 +6,7 @@ import { CommandPalette } from '@/components/ui/command-palette';
 import { ThemeToggle } from '@/components/ui/theme-toggle';
 import { AGENT_PROFILES } from '@/data/agents';
 import { cn } from '@/lib/utils';
-import { PRODUCTS } from '@/data/registro';
+import { useData } from '@/data/store';
 import { agentHref, productHref, type Page } from './route';
 
 interface NavItem {
@@ -27,6 +27,7 @@ export const NAV: NavItem[] = [
 ];
 
 export function Shell({ current, children }: { current: Page; children: ReactNode }) {
+  const { products } = useData();
   const active = current === 'producto' ? 'productos' : current === 'agente' ? 'agentes' : current;
   const go = (hash: string) => () => {
     window.location.hash = hash;
@@ -80,12 +81,14 @@ export function Shell({ current, children }: { current: Page; children: ReactNod
           <div className="ml-auto flex items-center gap-2">
             <CommandPalette
               items={[
-                ...PRODUCTS.filter((p) => p.status !== 'descartado').map((p) => ({
-                  id: p.id,
-                  group: 'Productos' as const,
-                  label: `${p.id} · ${p.name}`,
-                  onSelect: go(productHref(p.id)),
-                })),
+                ...products
+                  .filter((p) => p.status !== 'descartado')
+                  .map((p) => ({
+                    id: p.id,
+                    group: 'Productos' as const,
+                    label: `${p.id} · ${p.name}`,
+                    onSelect: go(productHref(p.id)),
+                  })),
                 ...AGENT_PROFILES.map((a) => ({
                   id: a.slug,
                   group: 'Agentes' as const,
