@@ -72,13 +72,18 @@ async function sync(): Promise<void> {
         author,
       };
     });
-  const current = (await rest('agent_configs?select=agent,content_hash')) as {
+  const current = (await rest('agent_configs?select=agent,content_hash,commit_sha')) as {
     agent: string;
     content_hash: string;
+    commit_sha: string;
   }[];
-  const changed = rows.filter(
-    (r) => current.find((c) => c.agent === r.agent)?.content_hash !== r.content_hash,
-  );
+  const changed = rows.filter((r) => {
+    const c = current.find((x) => x.agent === r.agent);
+    if (!c) return true;
+    // Cambio aplicado desde el panel y aún no guardado en GitHub: no se pisa con la versión vieja
+    if (c.commit_sha === 'panel') return c.content_hash === r.content_hash;
+    return c.content_hash !== r.content_hash;
+  });
   if (!changed.length) {
     console.log(`✓ Manuales al día (${rows.length}).`);
     return;
