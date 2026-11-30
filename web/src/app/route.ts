@@ -11,6 +11,7 @@ export type Page =
   | 'producto'
   | 'agentes'
   | 'agente'
+  | 'oficina'
   | 'campanas'
   | 'ajustes';
 
@@ -18,7 +19,15 @@ function parse(hash: string): { page: Page; param?: string } {
   const h = hash.replace(/^#/, '') || 'inicio';
   if (h.startsWith('producto-')) return { page: 'producto', param: h.slice(9).toUpperCase() };
   if (h.startsWith('agente-')) return { page: 'agente', param: h.slice(7) };
-  const known: Page[] = ['inicio', 'aprobaciones', 'productos', 'agentes', 'campanas', 'ajustes'];
+  const known: Page[] = [
+    'inicio',
+    'aprobaciones',
+    'oficina',
+    'productos',
+    'agentes',
+    'campanas',
+    'ajustes',
+  ];
   return { page: (known as string[]).includes(h) ? (h as Page) : 'inicio' };
 }
 

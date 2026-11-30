@@ -10,6 +10,7 @@ import { AjustesPage } from './pages/ajustes';
 import { AprobacionesPage } from './pages/aprobaciones';
 import { CampanasPage } from './pages/campanas';
 import { InicioPage } from './pages/inicio';
+import { OficinaPage } from './pages/oficina';
 import { ProductoPage, ProductosPage } from './pages/productos';
 
 export function App() {
@@ -23,6 +24,7 @@ export function App() {
             {page === 'aprobaciones' && <AprobacionesPage />}
             {page === 'productos' && <ProductosPage />}
             {page === 'producto' && <ProductoPage id={param ?? ''} />}
+            {page === 'oficina' && <OficinaPage />}
             {page === 'agentes' && <AgentesPage />}
             {page === 'agente' && <AgentePage slug={param ?? ''} />}
             {page === 'campanas' && <CampanasPage />}
