@@ -255,8 +255,45 @@ export function classifyStep(step: string): ActivityKind {
 export interface OfficeEvent {
   id: string;
   at: number;
-  agent: AgentName;
+  agent: string;
   kind: ActivityKind;
   message: string;
 }
 export type AgentStatus = 'libre' | 'trabajando' | 'entregando';
+
+/** Escritorios libres para los agentes creados desde la Oficina (en orden de llegada). */
+export const EXTRA_DESKS: { room: string; x: number; y: number }[] = [
+  { room: 'investigacion', x: 12 * TILE, y: 6.4 * TILE },
+  { room: 'pauta', x: 42 * TILE, y: 22.4 * TILE },
+  { room: 'inteligencia', x: 28 * TILE, y: 6.4 * TILE },
+  { room: 'estudio', x: 12 * TILE, y: 22.4 * TILE },
+];
+
+/** Puesto de un agente: el suyo si es de la cadena; si no, el escritorio libre que le toque. */
+export function deskFor(
+  key: string,
+  extraIndex: number,
+): { room: string; x: number; y: number } | null {
+  const core = (DESKS as Record<string, { room: string; x: number; y: number }>)[key];
+  if (core) return core;
+  return EXTRA_DESKS[extraIndex] ?? null;
+}
+
+export const MONITORS: Record<string, number> = {
+  cazador: 2,
+  inteligencia_ads: 2,
+  landing: 1,
+  creativos: 2,
+  pauta_meta: 3,
+};
+
+/** Aspecto por defecto de un agente nuevo. */
+export const NEW_AGENT_LOOK: Look = {
+  hair: 'corto',
+  hairColor: '#3b2a20',
+  skin: '#f1c7a3',
+  shirt: '#15803d',
+  accessory: 'ninguno',
+};
+export const lookFor = (key: string, looks: Record<string, Look>): Look =>
+  looks[key] ?? (DEFAULT_LOOKS as Record<string, Look>)[key] ?? NEW_AGENT_LOOK;

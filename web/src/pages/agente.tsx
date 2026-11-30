@@ -27,7 +27,8 @@ import { EmptyState } from '@/components/ui/empty-state';
 import { Skeleton } from '@/components/ui/skeleton';
 import { AGENT_PARAMS, type Param } from '@/data/agent-params';
 import { guideFor } from '@/data/manual-guide';
-import { agentBySlug, type AgentProfile } from '@/data/agents';
+import { agentBySlug } from '@/data/agents';
+import type { AgentName } from '@/lib/labels';
 import {
   CRITICAL,
   joinSections,
@@ -43,7 +44,24 @@ import { isPreview, supabase } from '@/lib/supabase';
 import { cn } from '@/lib/utils';
 
 const REPO = 'https://github.com/clipoidoficial/ClipOid-Oficial';
-type Tab = 'manual' | 'parametros' | 'historial';
+type Tab = string;
+
+/** Lo mínimo que necesita el espacio de trabajo de un agente. */
+export interface WorkspaceAgent {
+  key: string;
+  name: string;
+  role: string;
+  tagline: string;
+  status: 'probado' | 'escrito';
+  step?: number;
+}
+type AgentProfile = WorkspaceAgent;
+export interface ExtraTab {
+  id: string;
+  label: string;
+  icon: typeof History;
+  render: () => React.ReactNode;
+}
 const field =
   'w-full rounded-lg border border-border bg-surface px-3 text-sm outline-none transition-colors focus:border-accent focus:ring-2 focus:ring-accent/15';
 const fmtDate = (s: string) =>
@@ -63,44 +81,69 @@ export function AgentePage({ slug }: { slug: string }) {
           title="Agente no encontrado"
           description="Vuelve al equipo y elige uno."
           action={
-            <a href="#agentes" className="text-sm text-accent-text">
+            <a href="#oficina" className="text-sm text-accent-text">
               Ver agentes
             </a>
           }
         />
       </Card>
     );
-  return <Profile key={a.slug} a={a} />;
+  return <Profile key={a.slug} a={{ ...a, status: a.manual }} />;
 }
 
-function Profile({ a }: { a: AgentProfile }) {
+export function AgentWorkspace({
+  a,
+  extraTabs = [],
+  embedded = false,
+}: {
+  a: WorkspaceAgent;
+  extraTabs?: ExtraTab[];
+  embedded?: boolean;
+}) {
+  return <Profile a={a} extraTabs={extraTabs} embedded={embedded} />;
+}
+
+function Profile({
+  a,
+  extraTabs = [],
+  embedded = false,
+}: {
+  a: AgentProfile;
+  extraTabs?: ExtraTab[];
+  embedded?: boolean;
+}) {
   const m = useAgentManual(a.key);
   const [tab, setTab] = useState<Tab>('manual');
   const name = (id: string | null) => (id ? (m.people[id] ?? 'un socio') : '—');
   return (
     <>
-      <a
-        href="#agentes"
-        className="mb-4 inline-flex items-center gap-1.5 text-sm text-text-2 hover:text-text"
-      >
-        <ArrowLeft className="size-4" aria-hidden />
-        Agentes
-      </a>
-      <div className="mb-6 flex flex-wrap items-center gap-5">
-        <AgentAvatar agent={a.key} size={88} />
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{a.name}</h1>
-            <Badge tone={a.manual === 'probado' ? 'success' : 'warning'}>
-              {a.manual === 'probado' ? 'Probado en 6 rondas' : 'Escrito · falta probar'}
-            </Badge>
+      {embedded ? null : (
+        <>
+          <a
+            href="#oficina"
+            className="mb-4 inline-flex items-center gap-1.5 text-sm text-text-2 hover:text-text"
+          >
+            <ArrowLeft className="size-4" aria-hidden />
+            Agentes
+          </a>
+          <div className="mb-6 flex flex-wrap items-center gap-5">
+            {a.step ? <AgentAvatar agent={a.key as AgentName} size={88} /> : null}
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{a.name}</h1>
+                <Badge tone={a.status === 'probado' ? 'success' : 'warning'}>
+                  {a.status === 'probado' ? 'Probado en 6 rondas' : 'Escrito · falta probar'}
+                </Badge>
+              </div>
+              <p className="text-text-2">
+                {a.role}
+                {a.step ? ` · paso ${a.step} de la cadena` : ' · agente de apoyo'}
+              </p>
+              <p className="mt-1 text-sm text-text-3">{a.tagline}</p>
+            </div>
           </div>
-          <p className="text-text-2">
-            {a.role} · paso {a.step} de la cadena
-          </p>
-          <p className="mt-1 text-sm text-text-3">{a.tagline}</p>
-        </div>
-      </div>
+        </>
+      )}
 
       {m.pending ? (
         <PendingBanner
@@ -122,6 +165,7 @@ function Profile({ a }: { a: AgentProfile }) {
           [
             ['manual', 'Manual', ListChecks],
             ['parametros', 'Parámetros', SlidersHorizontal],
+            ...extraTabs.map((t) => [t.id, t.label, t.icon] as const),
             ['historial', 'Historial', History],
           ] as const
         ).map(([k, l, I]) => (
@@ -166,6 +210,8 @@ function Profile({ a }: { a: AgentProfile }) {
         )
       ) : tab === 'parametros' ? (
         <Params a={a} />
+      ) : extraTabs.find((t) => t.id === tab) ? (
+        extraTabs.find((t) => t.id === tab)?.render()
       ) : (
         <HistoryTab requests={m.requests} history={m.history} name={name} />
       )}
@@ -687,7 +733,7 @@ function PendingBanner({
 
 // ------------------------------------------------------------- parámetros
 function Params({ a }: { a: AgentProfile }) {
-  const defs = AGENT_PARAMS[a.key];
+  const defs = (AGENT_PARAMS as Record<string, Param[]>)[a.key] ?? [];
   const { values, save } = useAgentParams(a.key);
   const initial = useMemo<ParamValues>(
     () => Object.fromEntries(defs.map((d) => [d.id, (values ?? {})[d.id] ?? d.value])),

@@ -22,6 +22,7 @@ Producir las piezas del micro-test: **3 creatividades por conjunto de anuncios**
 ## Entradas
 
 - Brief y mapa del nicho aprobados (ángulos, ganchos observados, formatos ganadores).
+- **Conocimiento** (`knowledge`): anuncios de referencia que llevan semanas activos y aprendizajes de campañas anteriores (qué gancho tuvo mejor CTR).
 - Restricciones de tráfico del productor.
 - Parámetros: piezas por ángulo, formatos y si se incluye vídeo.
 
@@ -82,6 +83,7 @@ El `policy_checklist` general cubre al menos:
 ## Criterios de calidad
 
 - Cada pieza cambia una sola variable respecto a las demás.
+- Cita los referentes en los que se inspira cada gancho.
 - El gancho se entiende sin sonido.
 - Ninguna afirmación que el producto no pueda demostrar.
 

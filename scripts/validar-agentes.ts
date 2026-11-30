@@ -37,8 +37,10 @@ const SECTIONS = [
   'Criterios de calidad',
   'Prohibiciones|Reglas críticas',
 ];
-const AGENTS = ['cazador.md', 'inteligencia-ads.md', 'landing.md', 'creativos.md', 'pauta-meta.md'];
-const REQUIRED_FILES = ['_protocolo.md', ...AGENTS];
+// Los 5 de la cadena son obligatorios; cualquier otro .md (salvo protocolo y despachador) es un agente creado desde la Oficina
+const CORE = ['cazador.md', 'inteligencia-ads.md', 'landing.md', 'creativos.md', 'pauta-meta.md'];
+const REQUIRED_FILES = ['_protocolo.md', ...CORE];
+const isAgent = (f: string) => !f.startsWith('_') && f !== 'despachador.md';
 
 const errors: string[] = [];
 const files = new Set(readdirSync(DIR).filter((f) => f.endsWith('.md')));
@@ -50,7 +52,7 @@ for (const f of files) {
   for (const phrase of CRITICAL[f] ?? []) {
     if (!text.includes(phrase)) errors.push(`${f}: falta la regla crítica «${phrase}»`);
   }
-  if (AGENTS.includes(f)) {
+  if (isAgent(f)) {
     const headings = [...text.matchAll(/^#{2,3} (.+)$/gm)].map((m) => m[1] ?? '');
     for (const s of SECTIONS) {
       const options = s.split('|');

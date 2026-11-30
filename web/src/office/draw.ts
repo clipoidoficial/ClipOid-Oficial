@@ -3,7 +3,6 @@
  * El fondo se pinta una vez en un lienzo aparte; cada fotograma solo añade
  * pantallas encendidas y personajes.
  */
-import type { AgentName } from '@/lib/labels';
 import { DESKS, H, HALL_Y, INBOX, ROOMS, TILE, W, type Look, type Room } from './model';
 
 type Ctx = CanvasRenderingContext2D;
@@ -182,7 +181,8 @@ export function drawWorld(c: Ctx) {
   desk(c, 12 * TILE, 6.4 * TILE, 1);
   plant(c, 14 * TILE, 8.5 * TILE);
   desk(c, DESKS.inteligencia_ads.x, DESKS.inteligencia_ads.y, 2);
-  whiteboard(c, 26 * TILE, 3 * TILE);
+  desk(c, 28 * TILE, 6.4 * TILE, 1);
+  whiteboard(c, 24.5 * TILE, 2.4 * TILE);
   plant(c, 17 * TILE, 8.5 * TILE);
   inbox(c, INBOX.x, INBOX.y);
   shelf(c, 44 * TILE, 3 * TILE);
@@ -190,6 +190,7 @@ export function drawWorld(c: Ctx) {
   plant(c, 45 * TILE, 8.5 * TILE);
   desk(c, DESKS.landing.x, DESKS.landing.y, 1);
   desk(c, DESKS.creativos.x, DESKS.creativos.y, 2);
+  desk(c, 12 * TILE, 22.4 * TILE, 1);
   whiteboard(c, 3 * TILE, 19 * TILE);
   plant(c, 21.5 * TILE, 24.5 * TILE);
   desk(c, DESKS.pauta_meta.x, DESKS.pauta_meta.y, 3);
@@ -205,24 +206,20 @@ export function drawWorld(c: Ctx) {
   px(c, 15 * TILE, 13.2 * TILE, 30, 10, '#8b5a2b'); // banco
 }
 
-/** Pantallas encendidas de quien trabaja (parpadeo suave). */
-export function drawScreens(c: Ctx, working: Set<AgentName>, t: number) {
-  const monitors: Record<AgentName, number> = {
-    cazador: 2,
-    inteligencia_ads: 2,
-    landing: 1,
-    creativos: 2,
-    pauta_meta: 3,
-  };
-  working.forEach((a) => {
-    const d = DESKS[a];
-    const n = monitors[a];
+/** Pantallas encendidas de los escritorios con alguien trabajando (parpadeo suave). */
+export function drawScreens(
+  c: Ctx,
+  desks: { x: number; y: number; monitors: number }[],
+  t: number,
+) {
+  desks.forEach((dk) => {
+    const n = dk.monitors;
     for (let i = 0; i < n; i++) {
-      const mx = d.x - 6 * n + i * 13 - 1;
-      px(c, mx + 1, d.y - 26, 10, 7, '#0f2f2a');
+      const mx = dk.x - 6 * n + i * 13 - 1;
+      px(c, mx + 1, dk.y - 26, 10, 7, '#0f2f2a');
       for (let l = 0; l < 3; l++) {
         const len = 3 + ((Math.floor(t * 4) + l * 3 + i) % 6);
-        px(c, mx + 2, d.y - 25 + l * 2, len, 1, l === 1 ? '#facc15' : '#34d399');
+        px(c, mx + 2, dk.y - 25 + l * 2, len, 1, l === 1 ? '#facc15' : '#34d399');
       }
     }
   });

@@ -36,6 +36,14 @@ Usas **solo** las funciones SQL `agent_*` del conector de Supabase. No escribas 
 5. Si no puedes terminar, falla con `agent_fail_task(run_id, task_id, motivo)`. El motivo dice qué faltó y qué necesitas («Sin sesión de Hotmart en Chrome: iniciar sesión en el perfil de agentes»). Fallar a tiempo es mejor que entregar algo pobre.
 6. Los aprendizajes con evidencia van con `agent_add_learning` y las decisiones con `agent_add_decision`.
 
+## Tu conocimiento
+
+El contexto de cada tarea trae `knowledge`: **referentes** (ejemplos que funcionan, con enlace y por qué), **plantillas** aprobadas por los socios y **aprendizajes** con datos de campañas anteriores.
+
+- Léelo **antes** de empezar y úsalo: cita en tu entrega qué referentes seguiste.
+- Si una plantilla encaja, **parte de ella** en lugar de inventar desde cero.
+- Si descubres algo que funciona, regístralo con `agent_add_knowledge(run_id, agente_destino, 'referente' | 'aprendizaje', título, url, notas, evidencia)` para que lo aproveche el agente que lo necesita.
+
 ## Calidad mínima de toda entrega
 
 - Responde a la pregunta del negocio: **¿esto nos acerca a vender con CPA objetivo ≥ CPA realista?**

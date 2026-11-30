@@ -38,7 +38,8 @@ Entregar, para un producto con brief aprobado, un **mapa del nicho** que le diga
 6. **Modelo de venta observado.** ¿El nicho vende directo al checkout o con lanzamiento (clase gratuita, grupo, carrito)? ¿Coincide con el del brief?
 7. **Segmentación sugerida.** Públicos amplios frente a intereses, edad y países, con su razón.
 8. **Riesgos de políticas** específicos del nicho (atributos personales, promesas de resultados, antes y después).
-9. **Recomendación.** Tres ángulos para el micro-test, en orden, cada uno con su evidencia y con el formato recomendado.
+9. **Alimentar al equipo.** Por cada anuncio con ≥ 21 días activo, guarda su página de destino como referente de Lola (`agent_add_knowledge(run_id, 'landing', 'referente', …)`) y el anuncio como referente de Coco (`'creativos'`). En `notas`, qué hace bien; en `evidencia`, los días activo.
+10. **Recomendación.** Tres ángulos para el micro-test, en orden, cada uno con su evidencia y con el formato recomendado.
 
 ## Pasos de progreso
 

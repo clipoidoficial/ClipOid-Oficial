@@ -1,53 +1,100 @@
-import { Paintbrush, Radio, Sparkles, X } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  BookMarked,
+  ClipboardList,
+  Paintbrush,
+  Pencil,
+  Plus,
+  Radio,
+  Sparkles,
+  X,
+} from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { PageHeader } from '@/app/shell';
-import { agentHref } from '@/app/route';
+import { AgentKnowledge, TaskForm } from '@/components/agent-knowledge';
+import { NewAgentWizard } from '@/components/new-agent-wizard';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { agentByKey } from '@/data/agents';
-import type { AgentName } from '@/lib/labels';
+import { useAgents, type AgentInfo } from '@/data/agents-registry';
 import { isPreview } from '@/lib/supabase';
 import { cn } from '@/lib/utils';
-import { statusOf, useDemoOffice, useLiveOffice, useLooks, type OfficeState } from '@/office/data';
+import { useDemoOffice, useLiveOffice, useLooks, type OfficeState } from '@/office/data';
 import { drawCharacter, drawPortrait, drawScreens, drawWorld } from '@/office/draw';
-import { createSims, setStatus, update, type Sim } from '@/office/engine';
+import { setStatus, syncSims, update, type Sim } from '@/office/engine';
 import {
   ACCESSORIES,
   ACTIVITY_COLORS,
   ACTIVITY_LABELS,
-  AGENT_NAMES,
   AGENT_ORDER,
   H,
   HAIR_COLORS,
   HAIR_STYLES,
+  MONITORS,
   SHIRT_COLORS,
   SKIN_TONES,
   W,
+  lookFor,
   type ActivityKind,
   type Look,
+  type OfficeEvent,
 } from '@/office/model';
+import { AgentWorkspace } from './agente';
 
-const STATUS_TEXT = { libre: 'libre', trabajando: 'trabajando', entregando: 'entregando' } as const;
+interface Pos {
+  agent: string;
+  x: number;
+  y: number;
+  status: string;
+}
 
-export function OficinaPage() {
+export function OficinaPage({ initialSlug }: { initialSlug?: string }) {
   const [demo, setDemo] = useState(isPreview);
   const live = useLiveOffice(!demo);
   const sim = useDemoOffice(demo);
   const state = demo ? sim : live;
+  const { agents, add } = useAgents();
   const { looks, setLooks, save } = useLooks();
-  const [selected, setSelected] = useState<AgentName>('cazador');
-  const [editing, setEditing] = useState(false);
-  const [positions, setPositions] = useState<
-    { agent: AgentName; x: number; y: number; status: string }[]
-  >([]);
+  const [selected, setSelected] = useState<string>(
+    () => agents.find((a) => a.slug === initialSlug)?.key ?? 'cazador',
+  );
+  const [open, setOpen] = useState(Boolean(initialSlug));
+  const [wizard, setWizard] = useState(false);
+  const [positions, setPositions] = useState<Pos[]>([]);
+  const panelRef = useRef<HTMLElement>(null);
+  const names = useMemo(() => Object.fromEntries(agents.map((a) => [a.key, a.name])), [agents]);
+  const allLooks = useMemo(() => {
+    const out: Record<string, Look> = {};
+    agents.forEach((a) => {
+      const fromRow = a.look ? { [a.key]: a.look as unknown as Look } : {};
+      out[a.key] = lookFor(a.key, { ...fromRow, ...looks });
+    });
+    return out;
+  }, [agents, looks]);
+  const current = agents.find((a) => a.key === selected) ?? agents[0];
+  const lookOf = (k: string): Look => allLooks[k] ?? lookFor(k, {});
+
+  useEffect(() => {
+    if (!initialSlug) return;
+    const a = agents.find((x) => x.slug === initialSlug);
+    if (a) {
+      setSelected(a.key);
+      setOpen(true);
+    }
+  }, [initialSlug, agents]);
+
+  const openEditor = useCallback((key: string) => {
+    setSelected(key);
+    setOpen(true);
+    setTimeout(() => panelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+  }, []);
+  const statusOf = (k: string) => (state.working.has(k) ? 'trabajando' : 'libre');
 
   return (
     <>
       <PageHeader
         title="Oficina"
-        purpose="Tus agentes trabajando en tiempo real: quién está libre, quién trabaja y qué entrega."
+        purpose="Tu equipo de agentes: quién trabaja, qué entrega y cómo está configurado. Toca a un agente para editarlo."
         actions={
           <div
             role="radiogroup"
@@ -79,11 +126,16 @@ export function OficinaPage() {
         }
       />
 
-      <div className="grid items-start gap-4 xl:grid-cols-[1fr_280px]">
+      <div className="grid items-start gap-4 xl:grid-cols-[1fr_290px]">
         <div className="min-w-0 space-y-4">
           <div className="relative overflow-hidden rounded-xl border-2 border-[#2a2633] bg-[#1c1a24] shadow-md">
-            <OfficeCanvas looks={looks} state={state} onPositions={setPositions} />
-            {/* Nombres y bocadillos (HTML para que el texto sea nítido) */}
+            <OfficeCanvas
+              agents={agents}
+              looks={allLooks}
+              state={state}
+              onPositions={setPositions}
+              onPick={openEditor}
+            />
             <div className="pointer-events-none absolute inset-0" aria-hidden>
               {positions.map((p) => {
                 const bubble = p.status !== 'libre' ? state.bubbles[p.agent] : undefined;
@@ -106,7 +158,7 @@ export function OficinaPage() {
                           : 'bg-black/55 text-white',
                       )}
                     >
-                      {AGENT_NAMES[p.agent]}
+                      {names[p.agent] ?? p.agent}
                     </span>
                   </div>
                 );
@@ -118,32 +170,40 @@ export function OficinaPage() {
               </span>
             ) : null}
           </div>
-          <Timeline events={state.events} />
+          <Timeline events={state.events} agents={agents} />
         </div>
 
-        <aside className="space-y-4">
+        <aside>
           <Card className="overflow-hidden bg-[#1c1a24] text-white">
-            <div className="border-b border-white/10 px-4 py-3 font-mono text-xs font-bold tracking-wider">
-              AGENTES
+            <div className="flex items-center justify-between border-b border-white/10 px-4 py-3">
+              <span className="font-mono text-xs font-bold tracking-wider">
+                AGENTES · {agents.length}
+              </span>
+              <button
+                onClick={() => setWizard(true)}
+                className="inline-flex items-center gap-1 rounded border border-[#facc15]/60 px-2 py-0.5 font-mono text-[11px] text-[#facc15] hover:bg-[#facc15]/10"
+              >
+                <Plus className="size-3.5" aria-hidden />
+                Nuevo
+              </button>
             </div>
             <ul className="p-2">
-              {AGENT_ORDER.map((a) => {
-                const st = statusOf(a, state);
+              {agents.map((a) => {
+                const st = statusOf(a.key);
                 return (
-                  <li key={a}>
+                  <li key={a.key}>
                     <button
-                      onClick={() => setSelected(a)}
+                      onClick={() => setSelected(a.key)}
+                      onDoubleClick={() => openEditor(a.key)}
                       className={cn(
                         'flex w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-left font-mono text-xs hover:bg-white/5',
-                        selected === a && 'bg-white/10 ring-1 ring-white/20',
+                        selected === a.key && 'bg-white/10 ring-1 ring-white/20',
                       )}
                     >
-                      <Portrait look={looks[a]} size={28} />
-                      <span className="flex-1">
-                        <span className="block font-bold">{AGENT_NAMES[a]}</span>
-                        <span className="block text-[10px] text-white/55">
-                          {agentByKey(a)?.role}
-                        </span>
+                      <Portrait look={lookOf(a.key)} size={26} />
+                      <span className="min-w-0 flex-1">
+                        <span className="block font-bold">{a.name}</span>
+                        <span className="block truncate text-[10px] text-white/55">{a.role}</span>
                       </span>
                       <span
                         className={cn(
@@ -151,52 +211,43 @@ export function OficinaPage() {
                           st === 'trabajando' ? 'text-[#4ade80]' : 'text-white/55',
                         )}
                       >
-                        {STATUS_TEXT[st]}
+                        {st}
                       </span>
                     </button>
                   </li>
                 );
               })}
             </ul>
-            <div className="border-t border-white/10 px-4 py-3">
-              <p className="font-mono text-[11px] font-bold">{AGENT_NAMES[selected]}</p>
-              <ul className="mt-1.5 space-y-1 font-mono text-[10px] text-white/70">
-                {state.events
-                  .filter((e) => e.agent === selected)
-                  .slice(-4)
-                  .reverse()
-                  .map((e) => (
-                    <li key={e.id}>
-                      {new Date(e.at).toLocaleTimeString('es-CO', {
-                        hour: '2-digit',
-                        minute: '2-digit',
-                        second: '2-digit',
-                      })}{' '}
-                      · {e.message}
-                    </li>
-                  ))}
-                {!state.events.some((e) => e.agent === selected) ? (
-                  <li>Sin actividad reciente.</li>
-                ) : null}
-              </ul>
-              <div className="mt-3 flex gap-2">
-                <Button
-                  size="sm"
-                  variant="secondary"
-                  className="flex-1"
-                  onClick={() => setEditing(true)}
-                >
-                  <Paintbrush aria-hidden />
-                  Aspecto
-                </Button>
-                <Button size="sm" variant="secondary" className="flex-1" asChild>
-                  <a href={agentHref(agentByKey(selected)?.slug ?? '')}>Manual</a>
+            {current ? (
+              <div className="border-t border-white/10 px-4 py-3">
+                <p className="font-mono text-[11px] font-bold">{current.name}</p>
+                <ul className="mt-1.5 space-y-1 font-mono text-[10px] text-white/70">
+                  {state.events
+                    .filter((e) => e.agent === current.key)
+                    .slice(-3)
+                    .reverse()
+                    .map((e) => (
+                      <li key={e.id}>
+                        {new Date(e.at).toLocaleTimeString('es-CO', {
+                          hour: '2-digit',
+                          minute: '2-digit',
+                        })}{' '}
+                        · {e.message}
+                      </li>
+                    ))}
+                  {!state.events.some((e) => e.agent === current.key) ? (
+                    <li>Sin actividad reciente.</li>
+                  ) : null}
+                </ul>
+                <Button size="sm" className="mt-3 w-full" onClick={() => openEditor(current.key)}>
+                  <Pencil aria-hidden />
+                  Abrir ficha de {current.name}
                 </Button>
               </div>
-            </div>
+            ) : null}
           </Card>
           {!demo && !state.events.length ? (
-            <p className="px-1 text-xs text-text-3">
+            <p className="mt-3 px-1 text-xs text-text-3">
               Aún no hay actividad real: los agentes empezarán cuando se active su tarea programada.
               Pulsa «Demostración» para ver cómo se moverán.
             </p>
@@ -204,19 +255,105 @@ export function OficinaPage() {
         </aside>
       </div>
 
-      {editing ? (
-        <LookEditor
-          agent={selected}
-          look={looks[selected]}
-          onClose={() => setEditing(false)}
-          onChange={(l) => setLooks({ ...looks, [selected]: l })}
-          onSave={async (l) => {
-            const err = await save({ ...looks, [selected]: l });
-            if (err) toast.error(err);
-            else {
-              toast.success(`Aspecto de ${AGENT_NAMES[selected]} guardado`);
-              setEditing(false);
-            }
+      {open && current ? (
+        <section
+          ref={panelRef}
+          className="mt-6 scroll-mt-20 rounded-2xl border border-border bg-surface p-4 shadow-sm sm:p-6"
+          aria-label={`Ficha de ${current.name}`}
+        >
+          <div className="mb-4 flex flex-wrap items-center gap-4">
+            <div className="rounded-xl bg-[#1c1a24] p-2">
+              <Portrait look={lookOf(current.key)} size={44} />
+            </div>
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="text-xl font-semibold tracking-tight">{current.name}</h2>
+                <Badge tone={current.status === 'probado' ? 'success' : 'warning'}>
+                  {current.status === 'probado' ? 'Probado' : 'Escrito · falta probar'}
+                </Badge>
+                {!current.isCore ? <Badge>Agente de apoyo</Badge> : null}
+              </div>
+              <p className="text-sm text-text-2">
+                {current.role}
+                {current.tagline ? ` · ${current.tagline}` : ''}
+              </p>
+            </div>
+            <button
+              onClick={() => setOpen(false)}
+              aria-label="Cerrar ficha"
+              className="rounded-md p-1.5 text-text-3 hover:bg-surface-2"
+            >
+              <X className="size-5" />
+            </button>
+          </div>
+          <AgentWorkspace
+            key={current.key}
+            embedded
+            a={{
+              key: current.key,
+              name: current.name,
+              role: current.role,
+              tagline: current.tagline,
+              status: current.status,
+              ...(current.isCore
+                ? { step: (AGENT_ORDER as readonly string[]).indexOf(current.key) + 1 }
+                : {}),
+            }}
+            extraTabs={[
+              {
+                id: 'conocimiento',
+                label: 'Conocimiento',
+                icon: BookMarked,
+                render: () => <AgentKnowledge agentKey={current.key} agentName={current.name} />,
+              },
+              {
+                id: 'tarea',
+                label: 'Encargar tarea',
+                icon: ClipboardList,
+                render: () => <TaskForm agentKey={current.key} agentName={current.name} />,
+              },
+              {
+                id: 'aspecto',
+                label: 'Aspecto',
+                icon: Paintbrush,
+                render: () => (
+                  <LookEditor
+                    name={current.name}
+                    look={lookOf(current.key)}
+                    onChange={(l) => setLooks({ ...looks, [current.key]: l })}
+                    onSave={async (l) => {
+                      const err = await save({ ...looks, [current.key]: l });
+                      if (err) toast.error(err);
+                      else toast.success(`Aspecto de ${current.name} guardado`);
+                    }}
+                  />
+                ),
+              },
+            ]}
+          />
+        </section>
+      ) : null}
+
+      {wizard ? (
+        <NewAgentWizard
+          takenKeys={agents.map((a) => a.key)}
+          takenNames={agents.map((a) => a.name)}
+          onClose={() => setWizard(false)}
+          onCreated={(key, d) => {
+            setWizard(false);
+            setLooks({ ...looks, [key]: d.look });
+            add({
+              key,
+              slug: key.replace(/_/g, '-'),
+              name: d.name,
+              role: d.role,
+              tagline: d.tagline,
+              isCore: false,
+              status: 'escrito',
+              approval: d.approval,
+              look: null,
+            });
+            openEditor(key);
           }}
         />
       ) : null}
@@ -226,37 +363,49 @@ export function OficinaPage() {
 
 // ------------------------------------------------------------- lienzo
 function OfficeCanvas({
+  agents,
   looks,
   state,
   onPositions,
+  onPick,
 }: {
-  looks: Record<AgentName, Look>;
+  agents: AgentInfo[];
+  looks: Record<string, Look>;
   state: OfficeState;
-  onPositions: (p: { agent: AgentName; x: number; y: number; status: string }[]) => void;
+  onPositions: (p: Pos[]) => void;
+  onPick: (key: string) => void;
 }) {
   const ref = useRef<HTMLCanvasElement>(null);
-  const sims = useRef<Sim[]>(createSims());
+  const coreKeys = useMemo(() => agents.filter((a) => a.isCore).map((a) => a.key), [agents]);
+  const sims = useRef<Sim[]>([]);
   const lastDeliveries = useRef<Record<string, number>>({ ...state.deliveries });
   const looksRef = useRef(looks);
   const stateRef = useRef(state);
   looksRef.current = looks;
   stateRef.current = state;
 
-  // Traduce la actividad en movimiento
+  useEffect(() => {
+    sims.current = syncSims(
+      sims.current,
+      agents.map((a) => a.key),
+      coreKeys,
+    );
+  }, [agents, coreKeys]);
+
   useEffect(() => {
     for (const s of sims.current) {
-      const delivered = (state.deliveries[s.agent] ?? 0) > (lastDeliveries.current[s.agent] ?? 0);
-      if (delivered) {
+      const working = state.working.has(s.agent);
+      if ((state.deliveries[s.agent] ?? 0) > (lastDeliveries.current[s.agent] ?? 0)) {
         s.status = 'trabajando';
         setStatus(s, 'entregando');
-        s.resumeWork = state.working.has(s.agent);
+        s.resumeWork = working;
         continue;
       }
       if (s.status === 'entregando') {
-        s.resumeWork = state.working.has(s.agent);
+        s.resumeWork = working;
         continue;
       }
-      setStatus(s, state.working.has(s.agent) ? 'trabajando' : 'libre');
+      setStatus(s, working ? 'trabajando' : 'libre');
     }
     lastDeliveries.current = { ...state.deliveries };
   }, [state]);
@@ -280,16 +429,31 @@ function OfficeCanvas({
       update(sims.current, dt, reduce);
       c.imageSmoothingEnabled = false;
       c.drawImage(bg, 0, 0);
-      drawScreens(c, stateRef.current.working, now / 1000);
+      drawScreens(
+        c,
+        sims.current
+          .filter(
+            (s) =>
+              stateRef.current.working.has(s.agent) &&
+              s.desk &&
+              s.goal === 'desk' &&
+              !s.path.length,
+          )
+          .map((s) => ({
+            x: s.desk?.x ?? 0,
+            y: (s.desk?.y ?? 4) - 4,
+            monitors: MONITORS[s.agent] ?? 1,
+          })),
+        now / 1000,
+      );
       [...sims.current]
         .sort((a, b) => a.y - b.y)
         .forEach((s) => {
           const typing = s.goal === 'desk' && s.path.length === 0;
-          // Personajes a escala 1,7 para que se lean bien en cualquier pantalla
           c.save();
           c.translate(Math.round(s.x), Math.round(s.y));
           c.scale(1.7, 1.7);
-          drawCharacter(c, 0, 0, looksRef.current[s.agent], s.frame, s.facing, typing);
+          drawCharacter(c, 0, 0, lookFor(s.agent, looksRef.current), s.frame, s.facing, typing);
           c.restore();
         });
       acc += dt;
@@ -305,14 +469,27 @@ function OfficeCanvas({
     return () => cancelAnimationFrame(raf);
   }, [onPositions]);
 
+  // Tocar a un personaje abre su ficha
+  const pick = useCallback(
+    (e: React.MouseEvent<HTMLCanvasElement>) => {
+      const r = e.currentTarget.getBoundingClientRect();
+      const x = ((e.clientX - r.left) / r.width) * W;
+      const y = ((e.clientY - r.top) / r.height) * H;
+      const hit = sims.current.find((s) => Math.abs(s.x - x) < 14 && y > s.y - 38 && y < s.y + 4);
+      if (hit) onPick(hit.agent);
+    },
+    [onPick],
+  );
+
   return (
     <canvas
       ref={ref}
       width={W}
       height={H}
       role="img"
-      aria-label="Oficina virtual con los cinco agentes y su actividad"
-      className="block h-auto w-full [image-rendering:pixelated]"
+      onClick={pick}
+      aria-label="Oficina virtual con los agentes y su actividad. Toca a un agente para abrir su ficha."
+      className="block h-auto w-full cursor-pointer [image-rendering:pixelated]"
     />
   );
 }
@@ -342,11 +519,7 @@ const RANGES = [
   [120, '2h'],
 ] as const;
 
-function Timeline({
-  events,
-}: {
-  events: { id: string; at: number; agent: AgentName; kind: ActivityKind; message: string }[];
-}) {
+function Timeline({ events, agents }: { events: OfficeEvent[]; agents: AgentInfo[] }) {
   const [mins, setMins] = useState<number>(10);
   const [now, setNow] = useState(Date.now());
   useEffect(() => {
@@ -376,18 +549,18 @@ function Timeline({
           </div>
         </div>
         <div className="relative">
-          {AGENT_ORDER.map((a) => (
-            <div key={a} className="relative flex h-5 items-center border-b border-white/5">
-              <span className="w-10 shrink-0 font-mono text-[10px] text-white/55">
-                {AGENT_NAMES[a]}
+          {agents.map((a) => (
+            <div key={a.key} className="relative flex h-5 items-center border-b border-white/5">
+              <span className="w-12 shrink-0 truncate font-mono text-[10px] text-white/55">
+                {a.name}
               </span>
               <div className="relative h-full flex-1">
                 {visible
-                  .filter((e) => e.agent === a)
+                  .filter((e) => e.agent === a.key)
                   .map((e) => (
                     <span
                       key={e.id}
-                      title={`${AGENT_NAMES[a]} · ${e.message}`}
+                      title={`${a.name} · ${e.message}`}
                       className="absolute top-1 h-3 w-1.5 rounded-sm"
                       style={{
                         left: `${((e.at - from) / (mins * 60_000)) * 100}%`,
@@ -403,7 +576,7 @@ function Timeline({
               Sin actividad en este intervalo.
             </p>
           ) : null}
-          <div className="ml-10 mt-1 flex justify-between font-mono text-[10px] text-white/45">
+          <div className="ml-12 mt-1 flex justify-between font-mono text-[10px] text-white/45">
             <span>−{mins >= 60 ? `${mins / 60}h` : `${mins}m`}</span>
             <span>−{mins >= 60 ? `${mins / 120}h` : `${mins / 2}m`}</span>
             <span>ahora</span>
@@ -422,19 +595,17 @@ function Timeline({
   );
 }
 
-// ------------------------------------------------------------- editor de aspecto
+// ------------------------------------------------------------- aspecto
 function LookEditor({
-  agent,
+  name,
   look,
   onChange,
   onSave,
-  onClose,
 }: {
-  agent: AgentName;
+  name: string;
   look: Look;
   onChange: (l: Look) => void;
   onSave: (l: Look) => void;
-  onClose: () => void;
 }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
@@ -442,20 +613,8 @@ function LookEditor({
   }, [look]);
   const set = <K extends keyof Look>(k: K, v: Look[K]) => onChange({ ...look, [k]: v });
   return (
-    <Card className="mt-4 bg-[#1c1a24] text-white">
+    <Card className="bg-[#1c1a24] text-white">
       <CardContent>
-        <div className="mb-4 flex items-center justify-between">
-          <h2 className="font-mono text-xs font-bold tracking-wider">
-            EDITAR <span className="text-[#facc15]">{AGENT_NAMES[agent].toUpperCase()}</span>
-          </h2>
-          <button
-            onClick={onClose}
-            aria-label="Cerrar"
-            className="rounded border border-white/20 p-1 hover:bg-white/10"
-          >
-            <X className="size-4" />
-          </button>
-        </div>
         <div className="grid gap-6 sm:grid-cols-[140px_1fr]">
           <div className="flex items-center justify-center rounded-lg bg-white/5 p-3">
             <canvas
@@ -463,7 +622,7 @@ function LookEditor({
               width={96}
               height={144}
               className="h-36 w-24 [image-rendering:pixelated]"
-              aria-label={`Aspecto de ${AGENT_NAMES[agent]}`}
+              aria-label={`Aspecto de ${name}`}
             />
           </div>
           <div className="space-y-3 font-mono text-[11px]">
@@ -501,7 +660,6 @@ function LookEditor({
               <Button size="sm" onClick={() => onSave(look)}>
                 Guardar aspecto
               </Button>
-              <Badge className="ml-2 bg-white/10 text-white/70">Lo verán los dos socios</Badge>
             </div>
           </div>
         </div>
