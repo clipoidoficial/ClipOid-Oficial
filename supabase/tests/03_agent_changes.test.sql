@@ -48,7 +48,7 @@ select throws_like($$select propose_agent_change('pauta_meta', 'x', 'h1', 'motiv
 
 select tests.as_user('s1@test.local');
 select throws_like($$insert into agent_change_requests (agent, base_hash, proposed_content, reason, proposed_by)
-  values ('pauta_meta', 'h1', 'x', 'motivo largo', auth.uid())$$, '%se proponen y revisan desde el panel%',
+  values ('pauta_meta', 'h1', 'x', 'motivo largo', auth.uid())$$, '%permission denied%',
   'No se escribe la tabla directamente');
 select throws_like($$select propose_agent_change('pauta_meta', '# Max sin reglas', 'h1', 'quitar reglas')$$,
   '%quita reglas protegidas%', 'No se pueden quitar las reglas protegidas');
