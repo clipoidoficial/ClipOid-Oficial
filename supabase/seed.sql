@@ -5,8 +5,8 @@
 -- =============================================================================
 
 insert into public.settings (key, value, description) values
-('partner_emails', '["clipoid.oficial@gmail.com"]',
- 'Correos que obtienen rol socio al iniciar sesión por primera vez. TODO-SOCIOS: añadir el correo del segundo socio.'),
+('partner_emails', '["juanp31.inversiones@gmail.com", "aristyc7@gmail.com"]',
+ 'Correos personales de los socios: obtienen rol socio al iniciar sesión por primera vez. clipoid.oficial@gmail.com es la dueña de las cuentas, no un usuario del panel.'),
 
 ('economics', '{
   "hotmart_fee_pct": 0.099,

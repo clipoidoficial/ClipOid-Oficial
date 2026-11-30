@@ -58,7 +58,7 @@ select tests.as_user('socio1@test.local');
 insert into rounds (id, number, round_date, niche) values ('R91', 91, current_date, 'Prueba');
 insert into tasks (agent, title, round_id, status, priority) values ('cazador', 'Ronda 91', 'R91', 'lista', 80);
 
-select plan(54);
+select plan(56);
 
 -- ================================================================ CAZADOR
 select tests.as_agent();
@@ -94,6 +94,10 @@ select tests.put('p', agent_upsert_product(tests.get('run')::uuid, jsonb_build_o
 select is(tests.get('p'), 'R91-02', 'Segundo producto: R91-02 (nunca se reutiliza)');
 select is((select (economics_calc ->> 'target_cpa')::numeric from products where id = 'R91-02'), 96.14,
   'El sistema calcula el CPA objetivo desde settings');
+select ok((agent_product_gate(tests.get('run')::uuid, 'R91-01') -> 'missing_confirmed') ? 'guarantee',
+  'La puerta le dice al Cazador qué campos [C] faltan');
+select ok(jsonb_array_length(agent_task_context(tests.get('run')::uuid, tests.get('round_task')::uuid) -> 'open_products') = 2,
+  'El Cazador recibe sus productos pendientes en el contexto');
 
 select throws_like($$select agent_upsert_product(tests.get('run')::uuid,
   '{"round_id":"R91","name":"X","economics":{"price":{"value":1,"tag":"C"}}}')$$,

@@ -154,8 +154,32 @@ begin
     'settings', jsonb_build_object(
       'economics', public.setting('economics'),
       'gate', public.setting('gate'),
-      'micro_test', public.setting('micro_test'))
+      'micro_test', public.setting('micro_test')),
+    -- El Cazador necesita sus pendientes y lo aprendido
+    'open_products', case when t.agent = 'cazador' then coalesce((
+      select jsonb_agg(jsonb_build_object('id', p.id, 'name', p.name, 'status', p.status,
+               'priority', p.priority, 'next_step', p.next_step, 'links', p.links,
+               'economics', p.economics, 'economics_calc', p.economics_calc,
+               'gate', public.product_gate(p.id))
+             order by case p.priority when 'alta' then 1 when 'media' then 2 else 3 end, p.id)
+      from public.products p
+      where p.status in ('nuevo', 'en_investigacion', 'pendiente_informacion') and p.is_demo = t.is_demo), '[]') end,
+    'recent_learnings', case when t.agent = 'cazador' then coalesce((
+      select jsonb_agg(jsonb_build_object('on', l.learned_on, 'topic', l.topic, 'learning', l.learning)
+             order by l.learned_on desc)
+      from (select * from public.learnings where is_demo = t.is_demo
+            order by learned_on desc limit 20) l), '[]') end
   );
+end;
+$$;
+
+-- Puerta de un producto (economía + campos [C] que faltan), para el Cazador
+create or replace function public.agent_product_gate(p_run_id uuid, p_product_id text)
+returns jsonb
+language plpgsql security definer set search_path = '' as $$
+begin
+  perform public._agent_enter(p_run_id, 'cazador');
+  return public.product_gate(p_product_id);
 end;
 $$;
 

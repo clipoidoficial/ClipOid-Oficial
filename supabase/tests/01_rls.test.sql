@@ -38,8 +38,8 @@ begin
   return v;
 end $$;
 
-update settings set value = '["clipoid.oficial@gmail.com", "socio2@test.local"]' where key = 'partner_emails';
-select tests.new_user('clipoid.oficial@gmail.com');
+update settings set value = value || '["socio2@test.local"]' where key = 'partner_emails';
+select tests.new_user('juanp31.inversiones@gmail.com');
 select tests.new_user('socio2@test.local');
 select tests.new_user('observador@test.local');
 insert into rounds (id, number, round_date) values ('R90', 90, current_date);
@@ -47,8 +47,8 @@ insert into rounds (id, number, round_date) values ('R90', 90, current_date);
 select plan(20);
 
 -- ---------------------------------------------------------------- perfiles
-select is((select role::text from profiles where email = 'clipoid.oficial@gmail.com'), 'socio',
-  'El correo de la empresa entra como socio');
+select is((select role::text from profiles where email = 'juanp31.inversiones@gmail.com'), 'socio',
+  'Un correo de la lista de socios entra como socio');
 select is((select role::text from profiles where email = 'observador@test.local'), 'observador',
   'Un correo fuera de la lista entra como observador');
 
@@ -77,7 +77,7 @@ select isnt((select value from settings where key = 'dispatcher'), '1'::jsonb,
   'El observador no edita ajustes');
 
 -- ---------------------------------------------------------------- socio
-select tests.as_user('clipoid.oficial@gmail.com');
+select tests.as_user('juanp31.inversiones@gmail.com');
 select lives_ok(
   $$insert into products (id, round_id, name, platform) values ('R90-01', 'R90', 'Producto de prueba', 'hotmart')$$,
   'El socio crea productos');
