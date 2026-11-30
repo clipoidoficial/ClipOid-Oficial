@@ -164,6 +164,11 @@ function Reglas() {
                 v="Desactivada"
                 note="Basta un socio para cualquier presupuesto"
               />
+              <Row
+                k="Cambios en los manuales"
+                v="Los aplica quien los hace"
+                note="Las reglas protegidas no se pueden quitar; todo queda en el historial"
+              />
               <Row k="Tareas por ejecución de agentes" v="Máximo 3" />
               <Row k="Socios" v="juanp31.inversiones@ · aristyc7@" />
             </dl>

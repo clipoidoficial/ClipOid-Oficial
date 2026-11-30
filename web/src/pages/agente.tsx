@@ -1,6 +1,8 @@
 import DOMPurify from 'dompurify';
 import {
+  AlertTriangle,
   ArrowLeft,
+  CheckCircle2,
   Check,
   ExternalLink,
   GitPullRequest,
@@ -24,6 +26,7 @@ import { Dialog } from '@/components/ui/dialog';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Skeleton } from '@/components/ui/skeleton';
 import { AGENT_PARAMS, type Param } from '@/data/agent-params';
+import { guideFor } from '@/data/manual-guide';
 import { agentBySlug, type AgentProfile } from '@/data/agents';
 import {
   CRITICAL,
@@ -101,6 +104,7 @@ function Profile({ a }: { a: AgentProfile }) {
 
       {m.pending ? (
         <PendingBanner
+          selfApproval={m.selfApproval}
           req={m.pending}
           me={m.me}
           name={name}
@@ -149,6 +153,7 @@ function Profile({ a }: { a: AgentProfile }) {
             content={m.config.content}
             baseHash={m.config.content_hash}
             locked={Boolean(m.pending)}
+            selfApproval={m.selfApproval}
             onSent={m.reload}
           />
         ) : (
@@ -179,12 +184,14 @@ function Manual({
   content,
   baseHash,
   locked,
+  selfApproval,
   onSent,
 }: {
   a: AgentProfile;
   content: string;
   baseHash: string;
   locked: boolean;
+  selfApproval: boolean;
   onSent: () => void;
 }) {
   const original = useMemo(() => splitSections(content), [content]);
@@ -197,6 +204,12 @@ function Manual({
   const changed = sections.map((s, i) => s.body !== original.sections[i]?.body);
   const nChanged = changed.filter(Boolean).length;
   const missing = critical.filter((c) => !draft.includes(c));
+  // Lista de calidad: una comprobación por sección que tenga guía
+  const quality = sections
+    .map((s) => ({ s, g: guideFor(s.title) }))
+    .filter((x) => x.g?.check)
+    .map(({ s, g }) => ({ label: g?.check?.label ?? '', ok: g?.check?.test(s.body) ?? true }));
+  const qualityOk = quality.filter((q) => q.ok).length;
 
   return (
     <div className="grid items-start gap-6 xl:grid-cols-[220px_1fr]">
@@ -225,8 +238,10 @@ function Manual({
         {!editing ? (
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-surface-2/60 px-4 py-3 text-sm">
             <span className="text-text-2">
-              Este es el manual que usa {a.name}. Los cambios los aprueba el otro socio antes de
-              aplicarse.
+              Este es el manual que usa {a.name}.{' '}
+              {selfApproval
+                ? 'Al guardar un cambio, el agente lo usa desde su siguiente ejecución.'
+                : 'Los cambios los aprueba el otro socio antes de aplicarse.'}
             </span>
             <Button
               size="sm"
@@ -238,8 +253,58 @@ function Manual({
               Editar manual
             </Button>
           </div>
-        ) : null}
+        ) : (
+          <Card className="border-accent/40">
+            <CardContent>
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                <h2 className="text-md font-semibold">Calidad del manual</h2>
+                <Badge tone={qualityOk === quality.length ? 'success' : 'warning'}>
+                  {qualityOk} de {quality.length} en orden
+                </Badge>
+              </div>
+              <ul className="grid gap-1.5 sm:grid-cols-2">
+                {quality.map((q) => (
+                  <li key={q.label} className="flex items-start gap-2 text-sm">
+                    {q.ok ? (
+                      <CheckCircle2
+                        className="mt-0.5 size-4 shrink-0 text-success-text"
+                        aria-label="Bien"
+                      />
+                    ) : (
+                      <AlertTriangle
+                        className="mt-0.5 size-4 shrink-0 text-warning-text"
+                        aria-label="Revisar"
+                      />
+                    )}
+                    <span className={q.ok ? 'text-text-2' : 'text-text'}>{q.label}</span>
+                  </li>
+                ))}
+                <li className="flex items-start gap-2 text-sm">
+                  {missing.length ? (
+                    <AlertTriangle
+                      className="mt-0.5 size-4 shrink-0 text-danger-text"
+                      aria-label="Falta"
+                    />
+                  ) : (
+                    <CheckCircle2
+                      className="mt-0.5 size-4 shrink-0 text-success-text"
+                      aria-label="Bien"
+                    />
+                  )}
+                  <span className={missing.length ? 'text-danger-text' : 'text-text-2'}>
+                    Las reglas protegidas siguen intactas
+                  </span>
+                </li>
+              </ul>
+              <p className="mt-3 text-xs text-text-3">
+                Cada sección explica qué poner y trae un ejemplo. Escribe en frases cortas: el
+                agente sigue el manual al pie de la letra.
+              </p>
+            </CardContent>
+          </Card>
+        )}
         {sections.map((s, i) => {
+          const guide = guideFor(s.title);
           const protectedHere = critical.filter((c) => original.sections[i]?.body.includes(c));
           return (
             <Card
@@ -258,6 +323,19 @@ function Manual({
                   ) : null}
                   {changed[i] ? <Badge tone="accent">Modificada</Badge> : null}
                 </div>
+                {editing && guide ? (
+                  <div className="mb-3 rounded-lg bg-info-soft px-3 py-2.5 text-sm text-info-text">
+                    <p>{guide.what}</p>
+                    <details className="mt-1.5">
+                      <summary className="cursor-pointer text-xs font-medium">
+                        Ver un ejemplo
+                      </summary>
+                      <pre className="mt-2 whitespace-pre-wrap rounded-md bg-surface p-2.5 font-mono text-[12px] text-text-2">
+                        {guide.example}
+                      </pre>
+                    </details>
+                  </div>
+                ) : null}
                 {editing ? (
                   <textarea
                     aria-label={`Contenido de ${s.title}`}
@@ -307,7 +385,7 @@ function Manual({
             </Button>
             <Button disabled={!nChanged || missing.length > 0} onClick={() => setReview(true)}>
               <GitPullRequest aria-hidden />
-              Revisar y enviar
+              {selfApproval ? 'Revisar y guardar' : 'Revisar y enviar'}
             </Button>
           </div>
         </div>
@@ -321,6 +399,7 @@ function Manual({
         after={draft}
         baseHash={baseHash}
         changedTitles={sections.filter((_, i) => changed[i]).map((s) => s.title)}
+        selfApproval={selfApproval}
         onSent={() => {
           setReview(false);
           setEditing(false);
@@ -369,6 +448,7 @@ function ProposeDialog({
   after,
   baseHash,
   changedTitles,
+  selfApproval,
   onSent,
 }: {
   open: boolean;
@@ -378,17 +458,22 @@ function ProposeDialog({
   after: string;
   baseHash: string;
   changedTitles: string[];
+  selfApproval: boolean;
   onSent: () => void;
 }) {
   const [why, setWhy] = useState('');
   const [busy, setBusy] = useState(false);
-  const send = async () => {
+  const send = async (apply: boolean) => {
     if (isPreview || !supabase) {
-      toast('Vista previa: en el panel real se enviaría a revisión.');
+      toast(
+        apply
+          ? 'Vista previa: en el panel real se aplicaría al instante.'
+          : 'Vista previa: en el panel real se enviaría a revisión.',
+      );
       return onSent();
     }
     setBusy(true);
-    const { error } = await supabase.rpc('propose_agent_change', {
+    const { data: id, error } = await supabase.rpc('propose_agent_change', {
       p_agent: a.key,
       p_content: after,
       p_base_hash: baseHash,
@@ -398,11 +483,29 @@ function ProposeDialog({
         text: `Sección: ${t.replace(/[`*]/g, '')}`,
       })),
     });
+    if (error) {
+      setBusy(false);
+      return toast.error('No se pudo guardar', { description: error.message });
+    }
+    if (apply) {
+      const r = await supabase.rpc('review_agent_change', {
+        p_id: id as string,
+        p_decision: 'aprobada',
+        p_comment: null,
+      });
+      if (r.error) {
+        setBusy(false);
+        return toast.error('Se guardó como propuesta pero no se pudo aplicar', {
+          description: r.error.message,
+        });
+      }
+    }
     setBusy(false);
-    if (error) return toast.error('No se pudo enviar', { description: error.message });
     setWhy('');
-    toast.success('Cambio enviado a revisión', {
-      description: 'Tu socio lo verá en la ficha del agente.',
+    toast.success(apply ? 'Cambio aplicado' : 'Cambio enviado a tu socio', {
+      description: apply
+        ? `${a.name} lo usa desde su siguiente ejecución. GitHub guardará la copia.`
+        : 'Lo verá en la ficha del agente para aprobarlo.',
     });
     onSent();
   };
@@ -410,8 +513,8 @@ function ProposeDialog({
     <Dialog
       open={open}
       onOpenChange={onOpenChange}
-      title={`Enviar cambio en ${a.name}`}
-      description={`Secciones: ${changedTitles.map((t) => t.replace(/[`*]/g, '')).join(' · ')}. Tu socio verá exactamente estas líneas.`}
+      title={`Cambios en el manual de ${a.name}`}
+      description={`Secciones: ${changedTitles.map((t) => t.replace(/[`*]/g, '')).join(' · ')}. En rojo lo que quitas; en verde lo que añades.`}
     >
       <DiffView before={before} after={after} />
       <label className="mt-4 block">
@@ -424,19 +527,25 @@ function ProposeDialog({
           className={cn(field, 'h-10')}
         />
       </label>
-      <div className="mt-5 grid grid-cols-2 gap-3">
-        <Button variant="secondary" size="lg" onClick={() => onOpenChange(false)}>
+      <div className="mt-5 flex flex-wrap justify-end gap-3">
+        <Button variant="ghost" onClick={() => onOpenChange(false)}>
           Seguir editando
         </Button>
         <Button
-          size="lg"
+          variant={selfApproval ? 'secondary' : 'primary'}
           loading={busy}
           disabled={why.trim().length < 5}
-          onClick={() => void send()}
+          onClick={() => void send(false)}
         >
           <GitPullRequest aria-hidden />
-          Enviar a revisión
+          Enviar a mi socio
         </Button>
+        {selfApproval ? (
+          <Button loading={busy} disabled={why.trim().length < 5} onClick={() => void send(true)}>
+            <Check aria-hidden />
+            Guardar y aplicar
+          </Button>
+        ) : null}
       </div>
     </Dialog>
   );
@@ -448,8 +557,10 @@ function PendingBanner({
   me,
   name,
   current,
+  selfApproval,
   onDone,
 }: {
+  selfApproval: boolean;
   req: ChangeRequest;
   me: string | null;
   name: (id: string | null) => string;
@@ -473,7 +584,7 @@ function PendingBanner({
     setOpen(false);
     toast.success(
       decision === 'aprobada'
-        ? 'Cambio aprobado: se publicará en la próxima sincronización'
+        ? 'Cambio aplicado: el agente lo usa desde su siguiente ejecución'
         : decision === 'rechazada'
           ? 'Cambio rechazado'
           : 'Cambio retirado',
@@ -551,12 +662,22 @@ function PendingBanner({
         ) : !approved && mine ? (
           <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
             <p className="text-sm text-text-2">
-              Lo aprueba tu socio. Puedes retirarlo si ya no lo necesitas.
+              {selfApproval
+                ? 'Puedes aplicarlo tú mismo o esperar a que lo revise tu socio.'
+                : 'Lo aprueba tu socio. Puedes retirarlo si ya no lo necesitas.'}
             </p>
-            <Button variant="secondary" loading={busy} onClick={() => void decide('retirada')}>
-              <Undo2 aria-hidden />
-              Retirar
-            </Button>
+            <div className="flex gap-2">
+              <Button variant="secondary" loading={busy} onClick={() => void decide('retirada')}>
+                <Undo2 aria-hidden />
+                Retirar
+              </Button>
+              {selfApproval ? (
+                <Button loading={busy} onClick={() => void decide('aprobada')}>
+                  <Check aria-hidden />
+                  Aplicar
+                </Button>
+              ) : null}
+            </div>
           </div>
         ) : null}
       </Dialog>

@@ -38,7 +38,7 @@ select tests.as_service();
 insert into agent_configs (agent, content, content_hash, commit_sha, author) values
   ('pauta_meta', '# Max' || E'\nNUNCA activar campañas ni gastar presupuesto\nToda campaña se especifica en estado PAUSED', 'h1', 'c1', 'a');
 
-select plan(13);
+select plan(16);
 
 select ok((select value ? 'cazador' from settings where key = 'agent_params'), 'Los parámetros de agentes están en Supabase');
 
@@ -60,19 +60,31 @@ select tests.put('req', propose_agent_change('pauta_meta',
 select is((select status from agent_change_requests where id = tests.get('req')::uuid), 'pendiente', 'La propuesta queda pendiente');
 select throws_like($$select propose_agent_change('pauta_meta', E'NUNCA activar campañas ni gastar presupuesto Toda campaña se especifica en estado PAUSED', 'h1', 'segundo cambio')$$,
   '%Ya hay un cambio pendiente%', 'Un solo cambio pendiente por agente');
+-- Modo «lo aprueba el otro socio»
+select tests.as_service();
+update settings set value = '{"self_approval": false}' where key = 'manual_changes';
+select tests.as_user('s1@test.local');
 select throws_like($$select review_agent_change(tests.get('req')::uuid, 'aprobada')$$,
-  '%lo aprueba el otro socio%', 'Nadie aprueba su propio cambio');
+  '%lo aprueba el otro socio%', 'Con autoaprobación desactivada, nadie aprueba su propio cambio');
 
 select tests.as_user('s2@test.local');
 select throws_like($$select review_agent_change(tests.get('req')::uuid, 'rechazada')$$, '%exige un comentario%',
   'Rechazar exige comentario');
 select lives_ok($$select review_agent_change(tests.get('req')::uuid, 'aprobada', 'Bien')$$, 'El otro socio aprueba');
-select is((select status from agent_change_requests where id = tests.get('req')::uuid), 'aprobada', 'Queda aprobada para publicar');
+select is((select status from agent_change_requests where id = tests.get('req')::uuid), 'aprobada', 'Queda aprobada');
+select ok((select content like '# Max v2%' and commit_sha = 'panel' from agent_configs where agent = 'pauta_meta'),
+  'Al aprobar, el agente usa el manual nuevo al instante');
 
--- GitHub (con la clave de servicio) marca la publicación
+-- Modo «autoaprobación» (decisión de los socios)
 select tests.as_service();
-update agent_change_requests set status = 'publicada', commit_sha = 'abc', published_at = now() where id = tests.get('req')::uuid;
-select is((select commit_sha from agent_change_requests where id = tests.get('req')::uuid), 'abc', 'El servidor registra el commit publicado');
+update settings set value = '{"self_approval": true}' where key = 'manual_changes';
+select tests.as_user('s1@test.local');
+select tests.put('req2', propose_agent_change('pauta_meta',
+  E'# Max v3\nNUNCA activar campañas ni gastar presupuesto\nToda campaña se especifica en estado PAUSED',
+  (select content_hash from agent_configs where agent = 'pauta_meta'), 'Segundo ajuste del manual'));
+select lives_ok($$select review_agent_change(tests.get('req2')::uuid, 'aprobada')$$, 'Con autoaprobación, quien propone puede aprobar');
+select ok((select content like '# Max v3%' from agent_configs where agent = 'pauta_meta'), 'Y se aplica al instante');
+select ok((select count(*) from agent_config_history where agent = 'pauta_meta') >= 3, 'Cada versión queda en el historial');
 
 reset role;
 select ok((select count(*) from events where table_name = 'agent_change_requests') >= 3, 'Todo queda en la auditoría');

@@ -54,6 +54,7 @@ export function useAgentManual(agent: AgentName) {
   const [people, setPeople] = useState<Record<string, string>>({});
   const [me, setMe] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [selfApproval, setSelfApproval] = useState(true);
 
   const load = useCallback(async () => {
     if (isPreview) {
@@ -105,6 +106,14 @@ export function useAgentManual(agent: AgentName) {
       ),
     );
     setMe(u.data.user?.id ?? null);
+    const mc = await supabase
+      .from('settings')
+      .select('value')
+      .eq('key', 'manual_changes')
+      .maybeSingle();
+    setSelfApproval(
+      Boolean((mc.data?.value as { self_approval?: boolean } | undefined)?.self_approval ?? true),
+    );
     setLoading(false);
   }, [agent]);
 
@@ -130,8 +139,8 @@ export function useAgentManual(agent: AgentName) {
     };
   }, [agent, load]);
 
-  const pending = requests.find((r) => r.status === 'pendiente' || r.status === 'aprobada') ?? null;
-  return { config, requests, pending, history, people, me, loading, reload: load };
+  const pending = requests.find((r) => r.status === 'pendiente') ?? null;
+  return { config, requests, pending, history, people, me, loading, selfApproval, reload: load };
 }
 
 // ------------------------------------------------------------- secciones
