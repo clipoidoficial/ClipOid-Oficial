@@ -1,6 +1,6 @@
 import { computeEconomics, type EconomicsSettings, type SaleModel } from '@clipoid/economics';
 import { CheckCircle2, Table2, XCircle } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   Bar,
   BarChart,
@@ -43,6 +43,7 @@ export function EconomicsWaterfall({
   settings: EconomicsSettings;
 }) {
   const [asTable, setAsTable] = useState(false);
+  const narrow = useNarrow();
   const r = computeEconomics({ price, commissionPct, refundRate, saleModel }, settings);
 
   const rows = useMemo<Row[]>(() => {
@@ -217,8 +218,10 @@ export function EconomicsWaterfall({
                 tickLine={false}
                 axisLine={{ stroke: cssColor('border') }}
                 interval={0}
-                tick={{ fill: cssColor('chart-axis'), fontSize: 11 }}
-                height={36}
+                tick={{ fill: cssColor('chart-axis'), fontSize: narrow ? 10 : 11 }}
+                angle={narrow ? -40 : 0}
+                textAnchor={narrow ? 'end' : 'middle'}
+                height={narrow ? 56 : 36}
               />
               <YAxis
                 tickLine={false}
@@ -288,4 +291,17 @@ export function EconomicsWaterfall({
       ) : null}
     </div>
   );
+}
+
+/** Pantallas estrechas: etiquetas inclinadas para que no se pisen. */
+function useNarrow(): boolean {
+  const q = '(max-width: 640px)';
+  const [narrow, setNarrow] = useState(() => window.matchMedia(q).matches);
+  useEffect(() => {
+    const m = window.matchMedia(q);
+    const on = () => setNarrow(m.matches);
+    m.addEventListener('change', on);
+    return () => m.removeEventListener('change', on);
+  }, []);
+  return narrow;
 }

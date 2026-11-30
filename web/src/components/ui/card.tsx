@@ -2,7 +2,10 @@ import type { HTMLAttributes } from 'react';
 import { cn } from '@/lib/utils';
 
 export const Card = ({ className, ...p }: HTMLAttributes<HTMLDivElement>) => (
-  <div className={cn('rounded-xl border border-border bg-surface shadow-xs', className)} {...p} />
+  <div
+    className={cn('min-w-0 rounded-xl border border-border bg-surface shadow-xs', className)}
+    {...p}
+  />
 );
 export const CardHeader = ({ className, ...p }: HTMLAttributes<HTMLDivElement>) => (
   <div className={cn('flex items-start justify-between gap-4 p-5 pb-0', className)} {...p} />

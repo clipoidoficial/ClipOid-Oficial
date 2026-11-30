@@ -20,7 +20,7 @@ export function Kpi({
   spark?: number[];
 }) {
   return (
-    <Card className="flex flex-col gap-3 p-5">
+    <Card className="flex flex-col gap-2 p-4 sm:gap-3 sm:p-5">
       <div className="flex items-center justify-between text-sm text-text-2">
         <span>{label}</span>
         {icon ? (
@@ -30,7 +30,7 @@ export function Kpi({
         ) : null}
       </div>
       <div className="flex items-end justify-between gap-3">
-        <div className="tabular whitespace-nowrap text-3xl font-semibold tracking-tight text-text">
+        <div className="tabular whitespace-nowrap text-xl sm:text-3xl font-semibold tracking-tight text-text">
           {value}
         </div>
         {spark ? <Sparkline points={spark} /> : null}

@@ -1,23 +1,30 @@
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { Toaster } from 'sonner';
+import { Shell } from './app/shell';
+import { useRoute } from './app/route';
 import { TooltipProvider } from './components/ui/tooltip';
-import { DesignReference } from './pages/design-reference';
+import { AgentesPage } from './pages/agentes';
+import { AjustesPage } from './pages/ajustes';
+import { AprobacionesPage } from './pages/aprobaciones';
+import { CampanasPage } from './pages/campanas';
+import { InicioPage } from './pages/inicio';
+import { ProductoPage, ProductosPage } from './pages/productos';
 
 export function App() {
+  const { page, param } = useRoute();
   return (
     <TooltipProvider>
-      {import.meta.env.MODE === 'single' ? (
-        <DesignReference />
-      ) : (
-        <BrowserRouter>
-          <Routes>
-            <Route path="/diseno" element={<DesignReference />} />
-            <Route path="*" element={<Navigate to="/diseno" replace />} />
-          </Routes>
-        </BrowserRouter>
-      )}
+      <Shell current={page}>
+        {page === 'inicio' && <InicioPage />}
+        {page === 'aprobaciones' && <AprobacionesPage />}
+        {page === 'productos' && <ProductosPage />}
+        {page === 'producto' && <ProductoPage id={param ?? ''} />}
+        {page === 'agentes' && <AgentesPage />}
+        {page === 'campanas' && <CampanasPage />}
+        {page === 'ajustes' && <AjustesPage />}
+      </Shell>
       <Toaster
         position="bottom-center"
+        offset={88}
         toastOptions={{
           className: '!bg-surface !text-text !border-border !shadow-lg !rounded-xl',
           descriptionClassName: '!text-text-2',
