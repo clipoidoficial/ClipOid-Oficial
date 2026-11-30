@@ -1,5 +1,6 @@
 import {
   BookMarked,
+  ListChecks,
   ClipboardList,
   Paintbrush,
   Pencil,
@@ -12,6 +13,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { PageHeader } from '@/app/shell';
 import { AgentKnowledge, TaskForm } from '@/components/agent-knowledge';
+import { AgentReadiness, useReadinessMap } from '@/components/agent-readiness';
 import { NewAgentWizard } from '@/components/new-agent-wizard';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -88,6 +90,7 @@ export function OficinaPage({ initialSlug }: { initialSlug?: string }) {
     setOpen(true);
     setTimeout(() => panelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
   }, []);
+  const ready = useReadinessMap(agents.map((a) => a.key));
   const statusOf = (k: string) => (state.working.has(k) ? 'trabajando' : 'libre');
 
   return (
@@ -205,13 +208,25 @@ export function OficinaPage({ initialSlug }: { initialSlug?: string }) {
                         <span className="block font-bold">{a.name}</span>
                         <span className="block truncate text-[10px] text-white/55">{a.role}</span>
                       </span>
-                      <span
-                        className={cn(
-                          'text-[10px]',
-                          st === 'trabajando' ? 'text-[#4ade80]' : 'text-white/55',
-                        )}
-                      >
-                        {st}
+                      <span className="flex flex-col items-end gap-0.5">
+                        <span
+                          className={cn(
+                            'text-[10px]',
+                            st === 'trabajando' ? 'text-[#4ade80]' : 'text-white/55',
+                          )}
+                        >
+                          {st}
+                        </span>
+                        {a.key in ready ? (
+                          <span
+                            className={cn(
+                              'text-[9px]',
+                              ready[a.key] ? 'text-[#4ade80]' : 'text-[#fbbf24]',
+                            )}
+                          >
+                            {ready[a.key] ? '● listo' : '○ preparando'}
+                          </span>
+                        ) : null}
                       </span>
                     </button>
                   </li>
@@ -300,6 +315,14 @@ export function OficinaPage({ initialSlug }: { initialSlug?: string }) {
                 : {}),
             }}
             extraTabs={[
+              {
+                id: 'preparacion',
+                label: 'Preparación',
+                icon: ListChecks,
+                render: (goTo) => (
+                  <AgentReadiness agentKey={current.key} agentName={current.name} onGoTo={goTo} />
+                ),
+              },
               {
                 id: 'conocimiento',
                 label: 'Conocimiento',
