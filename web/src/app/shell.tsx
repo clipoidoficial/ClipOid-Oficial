@@ -1,4 +1,4 @@
-import { Building2, Home, Inbox, Megaphone, Package, Settings } from 'lucide-react';
+import { BookOpen, Building2, Home, Inbox, Megaphone, Package, Settings } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { toast } from 'sonner';
@@ -7,6 +7,8 @@ import { ThemeToggle } from '@/components/ui/theme-toggle';
 import { AGENT_PROFILES } from '@/data/agents';
 import { cn } from '@/lib/utils';
 import { useData } from '@/data/store';
+import { useInbox } from '@/data/inbox';
+import { isPreview } from '@/lib/supabase';
 import { agentHref, productHref, type Page } from './route';
 
 interface NavItem {
@@ -19,15 +21,20 @@ interface NavItem {
 
 export const NAV: NavItem[] = [
   { page: 'inicio', label: 'Inicio', short: 'Inicio', icon: Home },
-  { page: 'aprobaciones', label: 'Aprobaciones', short: 'Bandeja', icon: Inbox, count: 0 },
+  { page: 'aprobaciones', label: 'Aprobaciones', short: 'Bandeja', icon: Inbox },
   { page: 'oficina', label: 'Oficina', short: 'Oficina', icon: Building2 },
   { page: 'productos', label: 'Productos', short: 'Productos', icon: Package },
   { page: 'campanas', label: 'Campañas', short: 'Campañas', icon: Megaphone },
   { page: 'ajustes', label: 'Ajustes', short: 'Ajustes', icon: Settings },
 ];
+// Secundarias: van abajo en el menú lateral y fuera de la barra móvil
+const SECONDARY: Page[] = ['guia', 'ajustes'];
+const GUIDE: NavItem = { page: 'guia', label: 'Guía', short: 'Guía', icon: BookOpen };
 
 export function Shell({ current, children }: { current: Page; children: ReactNode }) {
   const { products } = useData();
+  const { items: inbox } = useInbox();
+  const counts: Partial<Record<Page, number>> = { aprobaciones: inbox.length };
   const active =
     current === 'producto'
       ? 'productos'
@@ -49,7 +56,7 @@ export function Shell({ current, children }: { current: Page; children: ReactNod
           </span>
         </a>
         <nav aria-label="Principal" className="space-y-0.5">
-          {NAV.map((n) => (
+          {NAV.filter((n) => !SECONDARY.includes(n.page)).map((n) => (
             <a
               key={n.page}
               href={`#${n.page}`}
@@ -62,17 +69,34 @@ export function Shell({ current, children }: { current: Page; children: ReactNod
             >
               <n.icon className="size-4" aria-hidden />
               <span className="flex-1">{n.label}</span>
-              {n.count != null ? (
-                <span className="tabular rounded-full bg-surface-3 px-1.5 text-xs text-text-2">
-                  {n.count}
+              {counts[n.page] ? (
+                <span className="tabular rounded-full bg-warning px-1.5 text-xs font-medium text-white">
+                  {counts[n.page]}
                 </span>
               ) : null}
             </a>
           ))}
         </nav>
-        <div className="mt-auto space-y-3 px-1">
+        <nav aria-label="Secundaria" className="mt-auto space-y-0.5 border-t border-border pt-3">
+          {[GUIDE, ...NAV.filter((n) => n.page === 'ajustes')].map((n) => (
+            <a
+              key={n.page}
+              href={`#${n.page}`}
+              aria-current={active === n.page ? 'page' : undefined}
+              className={cn(
+                'flex h-9 items-center gap-3 rounded-lg px-2.5 text-sm text-text-2 transition-colors duration-fast hover:bg-surface-2 hover:text-text',
+                active === n.page &&
+                  'bg-accent-soft font-medium text-accent-text hover:bg-accent-soft hover:text-accent-text',
+              )}
+            >
+              <n.icon className="size-4" aria-hidden />
+              {n.label}
+            </a>
+          ))}
+        </nav>
+        <div className="mt-3 space-y-2 px-1">
           <ThemeToggle />
-          <p className="text-xs text-text-3">Vista previa · fase 2</p>
+          {isPreview ? <p className="text-xs text-text-3">Vista previa con datos DEMO</p> : null}
         </div>
       </aside>
 
@@ -94,6 +118,12 @@ export function Shell({ current, children }: { current: Page; children: ReactNod
                     label: `${p.id} · ${p.name}`,
                     onSelect: go(productHref(p.id)),
                   })),
+                {
+                  id: 'guia',
+                  group: 'Entregas',
+                  label: 'Guía: cómo funciona',
+                  onSelect: go('guia'),
+                },
                 ...AGENT_PROFILES.map((a) => ({
                   id: a.slug,
                   group: 'Agentes' as const,
@@ -125,7 +155,7 @@ export function Shell({ current, children }: { current: Page; children: ReactNod
         aria-label="Principal"
         className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-border bg-surface/95 pb-[env(safe-area-inset-bottom,0px)] backdrop-blur lg:hidden"
       >
-        {NAV.filter((n) => n.page !== 'ajustes').map((n) => (
+        {NAV.filter((n) => !SECONDARY.includes(n.page)).map((n) => (
           <a
             key={n.page}
             href={`#${n.page}`}

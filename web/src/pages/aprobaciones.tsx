@@ -1,11 +1,9 @@
 import { Monitor, Play, Send, UserRound } from 'lucide-react';
 import { useState } from 'react';
-import { PageHeader } from '@/app/shell';
 import { AgentAvatar } from '@/components/agent-avatar';
 import { ApprovalCard, PhoneFrame, type PolicyItem } from '@/components/approval-card';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { EmptyState } from '@/components/ui/empty-state';
 import type { AgentName } from '@/lib/labels';
 import { cn, formatUsd } from '@/lib/utils';
 
@@ -90,21 +88,11 @@ const KINDS: Kind[] = [
 const EXAMPLES = ['brief', 'mapa', 'landing', 'creativos', 'campana'] as const;
 type Example = (typeof EXAMPLES)[number];
 
-export function AprobacionesPage() {
+/** Guía: qué tendrás que aprobar y cómo se ve en el móvil (ejemplos). */
+export function ApprovalsGuide() {
   const [ex, setEx] = useState<Example>('brief');
   return (
     <>
-      <PageHeader
-        title="Aprobaciones"
-        purpose="Todo lo que los agentes entregan pasa por aquí. Nada avanza sin tu sí, y si dices no, el agente recibe tu comentario."
-      />
-      <Card className="mb-8">
-        <EmptyState
-          title="Bandeja al día"
-          description="No hay entregas esperando tu decisión. Te avisaremos por Telegram y por correo cuando llegue la próxima."
-        />
-      </Card>
-
       <h2 className="text-lg font-semibold tracking-tight">Qué tendrás que aprobar</h2>
       <p className="mb-4 mt-1 text-sm text-text-2">
         Siete tipos de entrega y una acción, en el orden en que llegan.

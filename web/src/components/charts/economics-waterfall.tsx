@@ -149,7 +149,7 @@ export function EconomicsWaterfall({
           ) : (
             <XCircle className="size-4" aria-hidden />
           )}
-          {passes ? 'Pasa la puerta económica' : 'No pasa la puerta económica'}
+          {passes ? 'Los números dan' : 'Los números no dan'}
         </Badge>
         <span className="tabular text-sm text-text-2">
           CPA objetivo <strong className="text-text">{formatUsd(r.targetCpa)}</strong> frente a

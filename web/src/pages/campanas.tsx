@@ -1,14 +1,12 @@
 import { AlertOctagon, Pause, Play, Rocket } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
-import { PageHeader } from '@/app/shell';
 import { Funnel } from '@/components/charts/funnel';
 import { MetricChart } from '@/components/charts/metric-chart';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Dialog } from '@/components/ui/dialog';
-import { EmptyState } from '@/components/ui/empty-state';
 import { formatPct, formatUsd } from '@/lib/utils';
 
 const DAYS = Array.from({ length: 10 }, (_, i) => `${i + 1} dic`);
@@ -18,23 +16,12 @@ const CUM = SPEND.reduce<number[]>((a, v) => [...a, (a.at(-1) ?? 0) + v], []);
 const BE = 90.01;
 const Ejemplo = () => <Badge className="h-5 px-2 text-[11px] uppercase">Ejemplo</Badge>;
 
-export function CampanasPage() {
+/** Guía: cómo funcionarán las campañas (datos ficticios). */
+export function CampaignsGuide() {
   return (
     <>
-      <PageHeader
-        title="Campañas"
-        purpose="Cuánto se gasta, qué resultados da y cuándo hay que parar. El gasto solo se activa aquí, con confirmación."
-      />
-      <Card className="mb-10">
-        <EmptyState
-          title="Aún no hay campañas"
-          description="La primera aparecerá cuando apruebes la especificación del agente Pauta Meta para un producto."
-        />
-      </Card>
-
-      <h2 className="text-lg font-semibold tracking-tight">Así funcionará</h2>
-      <p className="mb-4 mt-1 text-sm text-text-2">
-        Ejemplo con datos ficticios, para que veas cada pieza.
+      <p className="mb-4 text-sm text-text-2">
+        Ejemplo con datos ficticios, para que veas cada pieza antes de la primera campaña.
       </p>
       <div className="space-y-4">
         <Activation />
