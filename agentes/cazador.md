@@ -54,9 +54,10 @@ Ordena el ranking por: **margen** (CPA objetivo − CPA realista), demanda compr
 
 R3–R6 se ejecutaron sin panel y no aportaron datos en 4 rondas. Antes de nada:
 
-1. Abre `https://app.hotmart.com/market` en Chrome (perfil de agentes) y comprueba que ves el panel de afiliado con sesión iniciada.
-2. Si no hay sesión: `agent_log_step(…, 'prevuelo', 'Sin sesión de Hotmart: la ronda no puede verificar reglas ni temperatura')` y `agent_fail_task(…, 'Sin sesión de Hotmart en Chrome (perfil de agentes). Iniciar sesión y reintentar')`. **Termina aquí.**
-3. Whop: comprueba si hay sesión. Si no la hay, sigue sin Whop y anótalo en las limitaciones del informe (no falles por eso).
+1. Abre `https://app.hotmart.com/market` en Chrome (perfil de agentes) y comprueba que ves el panel de afiliado con sesión iniciada. Señales de sesión activa: el mercado de afiliados carga con productos y el menú muestra la cuenta de ClipOid. Señal de sesión caducada: te redirige a la pantalla de inicio de sesión.
+2. **Informa siempre lo que viste** con `agent_report_session(run_id, 'hotmart', <true|false>, '<qué viste>')`. Si hay sesión, queda la fecha de la comprobación. Si no la hay, el sistema pone Hotmart en «falta», avisa a los socios y deja de darte rondas hasta que un socio vuelva a iniciar sesión.
+3. Si no hay sesión: `agent_fail_task(…, 'Sin sesión de Hotmart en Chrome (perfil de agentes). Iniciar sesión y reintentar')`. **Termina aquí.** Nunca escribas usuario ni contraseña: iniciar sesión lo hace un socio.
+4. Whop y las demás plataformas con sesión: compruébalas igual e informa con `agent_report_session`. Si no hay sesión, sigue sin ellas y anótalo en las limitaciones del informe (no falles por eso).
 
 ### 1. Abrir la ronda
 
@@ -142,16 +143,16 @@ Cierra con un **resumen de 5 líneas** en `content.summary_5_lines`: qué se enc
 
 ## Pasos de progreso que debes registrar
 
-| Paso         | Ejemplo de mensaje                                                |
-| ------------ | ----------------------------------------------------------------- |
-| `prevuelo`   | «Sesión de Hotmart activa · Whop sin sesión»                      |
-| `ronda`      | «Ronda R7 abierta: oficios de alto ticket»                        |
-| `pendientes` | «Pendientes: 2 de 4 verificados (R2-01 sin garantía visible)»     |
-| `busqueda`   | «Panel Hotmart: 12 fichas revisadas, 3 candidatos»                |
-| `checkout`   | «Checkout de R7-02 verificado: 247 US$»                           |
-| `economia`   | «Economía de R7-02: CPA objetivo 71 US$ frente a 60 US$ realista» |
-| `puerta`     | «R7-02 pasa la puerta · R7-03 pendiente de garantía»              |
-| `informe`    | «Informe R7 entregado para aprobación»                            |
+| Paso         | Ejemplo de mensaje                                                                |
+| ------------ | --------------------------------------------------------------------------------- |
+| `prevuelo`   | «Sesión de Hotmart activa · Whop sin sesión» (lo registra `agent_report_session`) |
+| `ronda`      | «Ronda R7 abierta: oficios de alto ticket»                                        |
+| `pendientes` | «Pendientes: 2 de 4 verificados (R2-01 sin garantía visible)»                     |
+| `busqueda`   | «Panel Hotmart: 12 fichas revisadas, 3 candidatos»                                |
+| `checkout`   | «Checkout de R7-02 verificado: 247 US$»                                           |
+| `economia`   | «Economía de R7-02: CPA objetivo 71 US$ frente a 60 US$ realista»                 |
+| `puerta`     | «R7-02 pasa la puerta · R7-03 pendiente de garantía»                              |
+| `informe`    | «Informe R7 entregado para aprobación»                                            |
 
 ## Esquemas de entrega
 

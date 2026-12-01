@@ -33,6 +33,8 @@ export interface Tool {
   status: ToolStatus;
   account_label: string | null;
   checked_at: string | null;
+  note?: string | null;
+  session_verified_at?: string | null;
   category?: 'herramienta' | 'plataforma';
   url?: string | null;
   market?: string | null;
@@ -223,7 +225,7 @@ const PREVIEW_MAP: Record<string, [string, boolean][]> = {
     ['busqueda_web', true],
     ['chrome_agentes', true],
     ['hotmart', true],
-    ['whop', true],
+    ['whop', false],
     ['clickbank', false],
     ['digistore24', false],
     ['partnerstack', false],
@@ -726,6 +728,18 @@ function ToolCard({
             </p>
             {t.tool.status === 'conectada' && t.tool.account_label ? (
               <p className="mt-1 text-xs text-text-3">Cuenta: {t.tool.account_label}</p>
+            ) : null}
+            {t.tool.kind === 'sesion' && t.tool.session_verified_at ? (
+              <p className="mt-1 text-xs text-text-3">
+                Sesión comprobada por el agente:{' '}
+                {new Date(t.tool.session_verified_at).toLocaleString('es-CO', {
+                  dateStyle: 'medium',
+                  timeStyle: 'short',
+                })}
+              </p>
+            ) : null}
+            {t.tool.kind === 'sesion' && t.tool.status === 'falta' && t.tool.note ? (
+              <p className="mt-1 text-xs text-warning-text">{t.tool.note}</p>
             ) : null}
           </div>
           <div className="flex items-center gap-1">
