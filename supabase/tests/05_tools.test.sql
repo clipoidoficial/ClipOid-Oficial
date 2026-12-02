@@ -36,7 +36,7 @@ insert into agent_configs (agent, content, content_hash, commit_sha, author)
 values ('inteligencia_ads', '# Iris', 'h1', 'abc', 'test') on conflict (agent) do update set content_hash = 'h1';
 
 reset role;
-select plan(20);
+select plan(21);
 
 select ok((select count(*) from tools) >= 10, 'El catálogo de herramientas viene cargado');
 select is((agent_readiness('inteligencia_ads') ->> 'ready')::boolean, false, 'Iris no está lista sin revisión de un socio');
@@ -93,6 +93,16 @@ select is((select (economics_calc ->> 'net_commission')::numeric from products w
   'Con la comisión por venta comprobada del panel, sí se calcula');
 select is((select count(*)::int from agent_tools at join tools t on t.key = at.tool
   where at.agent = 'cazador' and t.category = 'plataforma'), 6, 'Hugo tiene 6 plataformas asignadas');
+
+-- Lo que registra el despachador mientras trabaja una tarea se firma con el agente de la tarea
+reset role;
+update settings set value = value || '{"require_ready": false}' where key = 'dispatcher';
+select tests.as_service();
+create temp table run2 as select agent_start_run() as id;
+select agent_claim_task((select id from run2), (select id from tasks where title = 'Ronda'), 'hc');
+select agent_add_learning((select id from run2), 'Nicho', 'Aprendizaje de prueba', 'Fuente de prueba');
+select is((select source_label from learnings where learning = 'Aprendizaje de prueba'), 'agente:cazador',
+  'El aprendizaje queda firmado por Hugo, no por el despachador');
 
 select * from finish();
 rollback;

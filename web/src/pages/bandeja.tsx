@@ -4,7 +4,9 @@ import {
   CheckCircle2,
   ExternalLink,
   FileText,
+  History,
   Inbox,
+  Search,
   MessageSquareWarning,
   Monitor,
   X,
@@ -20,7 +22,15 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { useAgents } from '@/data/agents-registry';
-import { DELIVERABLE_LABEL, PANEL_ONLY, useInbox, type InboxItem } from '@/data/inbox';
+import {
+  DELIVERABLE_LABEL,
+  PANEL_ONLY,
+  useHistory,
+  useInbox,
+  type DeliverableType,
+  type HistoryItem,
+  type InboxItem,
+} from '@/data/inbox';
 import { AGENTS, type AgentName } from '@/lib/labels';
 import { cn } from '@/lib/utils';
 
@@ -43,8 +53,62 @@ function Face({ agent, size }: { agent: string; size: number }) {
   );
 }
 
+const when = (iso: string) =>
+  new Date(iso).toLocaleString('es-CO', { dateStyle: 'medium', timeStyle: 'short' });
+
 export function AprobacionesPage() {
-  const { items, loading, decide } = useInbox();
+  const inbox = useInbox();
+  const [tab, setTab] = useState<'pendientes' | 'historial'>(() =>
+    window.location.hash === '#aprobaciones-historial' ? 'historial' : 'pendientes',
+  );
+  return (
+    <>
+      <PageHeader
+        title="Aprobaciones"
+        purpose="Lo que entregan los agentes: lo que espera tu decisión y todo lo que ya se decidió, con quién y cuándo."
+      />
+      <div
+        role="tablist"
+        aria-label="Aprobaciones"
+        className="mb-6 flex gap-1 border-b border-border"
+      >
+        {(
+          [
+            ['pendientes', 'Pendientes', Inbox, inbox.items.length],
+            ['historial', 'Historial', History, null],
+          ] as const
+        ).map(([k, l, I, n]) => (
+          <button
+            key={k}
+            role="tab"
+            aria-selected={tab === k}
+            onClick={() => setTab(k)}
+            className={cn(
+              '-mb-px inline-flex items-center gap-2 border-b-2 border-transparent px-3 py-2.5 text-sm text-text-2 hover:text-text',
+              tab === k && 'border-accent font-medium text-text',
+            )}
+          >
+            <I className="size-4" aria-hidden />
+            {l}
+            {n ? <Badge tone="warning">{n}</Badge> : null}
+          </button>
+        ))}
+      </div>
+      {tab === 'pendientes' ? (
+        <PendingView {...inbox} onEmpty={() => setTab('historial')} />
+      ) : (
+        <HistoryView />
+      )}
+    </>
+  );
+}
+
+function PendingView({
+  items,
+  loading,
+  decide,
+  onEmpty,
+}: ReturnType<typeof useInbox> & { onEmpty: () => void }) {
   const { agents } = useAgents();
   const [selected, setSelected] = useState<string | null>(null);
   const current = useMemo(
@@ -55,11 +119,6 @@ export function AprobacionesPage() {
 
   return (
     <>
-      <PageHeader
-        title="Aprobaciones"
-        purpose="Las entregas de los agentes que esperan tu decisión. Nada avanza sin tu sí; si rechazas, el agente recibe tu comentario."
-      />
-
       {!loading && items.length === 0 ? (
         <Card>
           <div className="flex flex-col items-center px-6 py-16 text-center">
@@ -71,9 +130,14 @@ export function AprobacionesPage() {
               No hay entregas esperando tu decisión. Cuando un agente entregue algo, aparecerá aquí
               al instante.
             </p>
-            <a href="#guia-aprobaciones" className="mt-4 text-sm text-accent-text hover:underline">
-              Qué tendrás que aprobar →
-            </a>
+            <div className="mt-4 flex gap-4 text-sm">
+              <button onClick={onEmpty} className="text-accent-text hover:underline">
+                Ver el historial
+              </button>
+              <a href="#guia-aprobaciones" className="text-accent-text hover:underline">
+                Qué tendrás que aprobar
+              </a>
+            </div>
           </div>
         </Card>
       ) : (
@@ -150,10 +214,12 @@ function Detail({
   item,
   agentName,
   onDecide,
+  history,
 }: {
   item: InboxItem;
   agentName: string;
-  onDecide: (d: 'aprobada' | 'rechazada', comment?: string) => Promise<void>;
+  onDecide?: (d: 'aprobada' | 'rechazada', comment?: string) => Promise<void>;
+  history?: HistoryItem;
 }) {
   const [rejecting, setRejecting] = useState(false);
   const [comment, setComment] = useState('');
@@ -166,7 +232,7 @@ function Detail({
 
   const run = async (d: 'aprobada' | 'rechazada') => {
     setBusy(true);
-    await onDecide(d, d === 'rechazada' ? comment : undefined);
+    await onDecide?.(d, d === 'rechazada' ? comment : undefined);
     setBusy(false);
   };
 
@@ -204,6 +270,9 @@ function Detail({
             </Badge>
           ) : null}
         </div>
+
+        {/* Decisión ya tomada (historial) */}
+        {history ? <DecisionBanner h={history} /> : null}
 
         {/* Lo que se pidió en rechazos anteriores */}
         {item.rejections.length ? (
@@ -300,63 +369,260 @@ function Detail({
         </section>
 
         {/* Decisión */}
-        <section className="sticky bottom-16 -mx-5 rounded-b-xl border-t border-border bg-surface px-5 pb-1 pt-4 lg:bottom-0">
-          {Number.isFinite(budget) ? (
-            <p className="mb-3 text-sm text-text-2">
-              Al aprobar se crea la campaña <strong>en pausa</strong> con un presupuesto total de{' '}
-              <strong className="tabular">{budget.toLocaleString('es-CO')} US$</strong>. Activar el
-              gasto es un paso aparte en Campañas.
-            </p>
-          ) : null}
-          {fails ? (
-            <p className="mb-3 text-sm text-danger-text">
-              La revisión del agente marca {fails}{' '}
-              {fails === 1 ? 'regla que no cumple' : 'reglas que no cumplen'}. Revísalas antes de
-              aprobar.
-            </p>
-          ) : null}
-          {rejecting ? (
-            <div className="space-y-2">
-              <label className="block text-sm">
-                <span className="mb-1 block font-medium">¿Qué debe cambiar {agentName}?</span>
-                <textarea
-                  value={comment}
-                  onChange={(e) => setComment(e.target.value)}
-                  rows={3}
-                  autoFocus
-                  placeholder="Sé concreto: el agente lo recibe como instrucción para la nueva versión."
-                  className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm"
-                />
-              </label>
-              <div className="flex justify-end gap-2">
-                <Button variant="ghost" onClick={() => setRejecting(false)}>
-                  Cancelar
-                </Button>
-                <Button
-                  variant="reject"
-                  loading={busy}
-                  disabled={comment.trim().length < 5}
-                  onClick={() => void run('rechazada')}
-                >
+        {history ? null : (
+          <section className="sticky bottom-16 -mx-5 rounded-b-xl border-t border-border bg-surface px-5 pb-1 pt-4 lg:bottom-0">
+            {Number.isFinite(budget) ? (
+              <p className="mb-3 text-sm text-text-2">
+                Al aprobar se crea la campaña <strong>en pausa</strong> con un presupuesto total de{' '}
+                <strong className="tabular">{budget.toLocaleString('es-CO')} US$</strong>. Activar
+                el gasto es un paso aparte en Campañas.
+              </p>
+            ) : null}
+            {fails ? (
+              <p className="mb-3 text-sm text-danger-text">
+                La revisión del agente marca {fails}{' '}
+                {fails === 1 ? 'regla que no cumple' : 'reglas que no cumplen'}. Revísalas antes de
+                aprobar.
+              </p>
+            ) : null}
+            {rejecting ? (
+              <div className="space-y-2">
+                <label className="block text-sm">
+                  <span className="mb-1 block font-medium">¿Qué debe cambiar {agentName}?</span>
+                  <textarea
+                    value={comment}
+                    onChange={(e) => setComment(e.target.value)}
+                    rows={3}
+                    autoFocus
+                    placeholder="Sé concreto: el agente lo recibe como instrucción para la nueva versión."
+                    className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm"
+                  />
+                </label>
+                <div className="flex justify-end gap-2">
+                  <Button variant="ghost" onClick={() => setRejecting(false)}>
+                    Cancelar
+                  </Button>
+                  <Button
+                    variant="reject"
+                    loading={busy}
+                    disabled={comment.trim().length < 5}
+                    onClick={() => void run('rechazada')}
+                  >
+                    <X aria-hidden />
+                    Rechazar con este comentario
+                  </Button>
+                </div>
+              </div>
+            ) : (
+              <div className="flex flex-wrap justify-end gap-2">
+                <Button variant="reject" onClick={() => setRejecting(true)}>
                   <X aria-hidden />
-                  Rechazar con este comentario
+                  Rechazar
+                </Button>
+                <Button variant="approve" loading={busy} onClick={() => void run('aprobada')}>
+                  <Check aria-hidden />
+                  Aprobar
                 </Button>
               </div>
-            </div>
-          ) : (
-            <div className="flex flex-wrap justify-end gap-2">
-              <Button variant="reject" onClick={() => setRejecting(true)}>
-                <X aria-hidden />
-                Rechazar
-              </Button>
-              <Button variant="approve" loading={busy} onClick={() => void run('aprobada')}>
-                <Check aria-hidden />
-                Aprobar
-              </Button>
-            </div>
-          )}
-        </section>
+            )}
+          </section>
+        )}
       </CardContent>
     </Card>
+  );
+}
+
+function DecisionBanner({ h }: { h: HistoryItem }) {
+  const d = h.decision;
+  if (h.status === 'cancelada')
+    return (
+      <div className="rounded-xl border border-border bg-surface-2 px-4 py-3 text-sm text-text-2">
+        Cancelada sin decisión{h.decided_at ? ` · ${when(h.decided_at)}` : ''}.
+      </div>
+    );
+  const ok = h.status === 'aprobada';
+  return (
+    <div
+      className={cn(
+        'flex items-start gap-3 rounded-xl border px-4 py-3 text-sm',
+        ok ? 'border-success/40 bg-success-soft/50' : 'border-danger/40 bg-danger-soft/50',
+      )}
+    >
+      {ok ? (
+        <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-success-text" aria-hidden />
+      ) : (
+        <XCircle className="mt-0.5 size-5 shrink-0 text-danger-text" aria-hidden />
+      )}
+      <div>
+        <p className={cn('font-medium', ok ? 'text-success-text' : 'text-danger-text')}>
+          {ok ? 'Aprobada' : 'Rechazada'}
+          {d ? ` por ${d.by}` : ''}
+          {d ? ` · ${when(d.at)}` : h.decided_at ? ` · ${when(h.decided_at)}` : ''}
+          {d?.channel === 'telegram' ? ' · desde Telegram' : ''}
+        </p>
+        {d?.comment ? <p className="mt-0.5 text-text-2">«{d.comment}»</p> : null}
+      </div>
+    </div>
+  );
+}
+
+type Verdict = 'todas' | 'aprobada' | 'rechazada';
+function HistoryView() {
+  const { items, loading } = useHistory();
+  const { agents } = useAgents();
+  const [agent, setAgent] = useState('todos');
+  const [type, setType] = useState<'todos' | DeliverableType>('todos');
+  const [verdict, setVerdict] = useState<Verdict>('todas');
+  const [q, setQ] = useState('');
+  const [selected, setSelected] = useState<string | null>(null);
+  const nameOf = (k: string) => agents.find((a) => a.key === k)?.name ?? k;
+  const list = useMemo(() => {
+    const needle = q.trim().toLowerCase();
+    return items.filter(
+      (i) =>
+        (agent === 'todos' || i.agent === agent) &&
+        (type === 'todos' || i.type === type) &&
+        (verdict === 'todas' || i.status === verdict) &&
+        (!needle ||
+          [i.title, i.product_id, i.product_name, i.task_title, i.content_md]
+            .filter(Boolean)
+            .some((t) => (t as string).toLowerCase().includes(needle))),
+    );
+  }, [items, agent, type, verdict, q]);
+  const current = list.find((i) => i.id === selected) ?? list[0] ?? null;
+  const types = [...new Set(items.map((i) => i.type))];
+  const select = 'h-9 rounded-md border border-border bg-surface px-2 text-sm';
+
+  if (!loading && items.length === 0)
+    return (
+      <Card>
+        <div className="px-6 py-16 text-center">
+          <p className="font-medium text-text">Aún no hay decisiones</p>
+          <p className="mt-1 text-sm text-text-2">
+            Aquí quedará todo lo que apruebes o rechaces, con su contenido completo.
+          </p>
+        </div>
+      </Card>
+    );
+
+  return (
+    <>
+      <div className="mb-4 flex flex-wrap items-center gap-2">
+        <label className="relative min-w-56 flex-1">
+          <Search
+            className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-text-3"
+            aria-hidden
+          />
+          <input
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder="Buscar por producto, ronda o texto del informe"
+            aria-label="Buscar en el historial"
+            className="h-9 w-full rounded-md border border-border bg-surface pl-8 pr-3 text-sm"
+          />
+        </label>
+        <select
+          value={agent}
+          onChange={(e) => setAgent(e.target.value)}
+          className={select}
+          aria-label="Agente"
+        >
+          <option value="todos">Todos los agentes</option>
+          {agents.map((a) => (
+            <option key={a.key} value={a.key}>
+              {a.name}
+            </option>
+          ))}
+        </select>
+        <select
+          value={type}
+          onChange={(e) => setType(e.target.value as typeof type)}
+          className={select}
+          aria-label="Tipo de entrega"
+        >
+          <option value="todos">Todos los tipos</option>
+          {types.map((t) => (
+            <option key={t} value={t}>
+              {DELIVERABLE_LABEL[t]}
+            </option>
+          ))}
+        </select>
+        <select
+          value={verdict}
+          onChange={(e) => setVerdict(e.target.value as Verdict)}
+          className={select}
+          aria-label="Decisión"
+        >
+          <option value="todas">Aprobadas y rechazadas</option>
+          <option value="aprobada">Solo aprobadas</option>
+          <option value="rechazada">Solo rechazadas</option>
+        </select>
+      </div>
+
+      <div className="grid items-start gap-6 lg:grid-cols-[340px_1fr]">
+        <Card className="overflow-hidden lg:sticky lg:top-20">
+          <div className="flex items-center justify-between border-b border-border px-4 py-3 text-sm">
+            <span className="font-medium">Decisiones</span>
+            <span className="text-text-3">{list.length}</span>
+          </div>
+          <ul className="max-h-[70vh] divide-y divide-border overflow-y-auto">
+            {list.map((i) => (
+              <li key={i.id}>
+                <button
+                  onClick={() => setSelected(i.id)}
+                  aria-current={current?.id === i.id}
+                  className={cn(
+                    'flex w-full items-start gap-3 px-4 py-3 text-left hover:bg-surface-2',
+                    current?.id === i.id && 'bg-accent-soft/60 hover:bg-accent-soft/60',
+                  )}
+                >
+                  <Face agent={i.agent} size={36} />
+                  <span className="min-w-0 flex-1">
+                    <span className="flex items-center gap-2">
+                      <span className="truncate text-sm font-medium text-text">
+                        {i.title ?? DELIVERABLE_LABEL[i.type]}
+                      </span>
+                      {i.is_demo ? <Badge tone="info">DEMO</Badge> : null}
+                    </span>
+                    <span className="block truncate text-xs text-text-2">
+                      {DELIVERABLE_LABEL[i.type]} · {nameOf(i.agent)}
+                    </span>
+                    <span className="mt-0.5 flex items-center gap-1.5 text-xs">
+                      <Badge
+                        tone={
+                          i.status === 'aprobada'
+                            ? 'success'
+                            : i.status === 'rechazada'
+                              ? 'danger'
+                              : 'neutral'
+                        }
+                      >
+                        {i.status === 'aprobada'
+                          ? 'Aprobada'
+                          : i.status === 'rechazada'
+                            ? 'Rechazada'
+                            : 'Cancelada'}
+                      </Badge>
+                      <span className="text-text-3">{i.decided_at ? when(i.decided_at) : ''}</span>
+                    </span>
+                  </span>
+                </button>
+              </li>
+            ))}
+            {list.length === 0 ? (
+              <li className="px-4 py-6 text-sm text-text-3">Nada coincide con los filtros.</li>
+            ) : null}
+          </ul>
+        </Card>
+        {current ? (
+          <Detail
+            key={current.id}
+            item={current}
+            agentName={nameOf(current.agent)}
+            history={current}
+          />
+        ) : null}
+      </div>
+    </>
   );
 }
