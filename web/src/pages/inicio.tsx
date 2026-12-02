@@ -156,6 +156,9 @@ export function InicioPage() {
         <Card>
           <CardHeader>
             <CardTitle>Últimas decisiones</CardTitle>
+            <a href="#aprobaciones-historial" className="text-sm text-accent-text hover:underline">
+              Historial completo
+            </a>
           </CardHeader>
           <CardContent className="p-0 pt-2">
             <ul className="divide-y divide-border">

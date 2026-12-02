@@ -21,6 +21,7 @@ function parse(hash: string): { page: Page; param?: string } {
   if (h.startsWith('producto-')) return { page: 'producto', param: h.slice(9).toUpperCase() };
   if (h.startsWith('agente-')) return { page: 'agente', param: h.slice(7) };
   if (h.startsWith('guia-')) return { page: 'guia', param: h.slice(5) };
+  if (h === 'aprobaciones-historial') return { page: 'aprobaciones', param: 'historial' };
   const known: Page[] = [
     'inicio',
     'aprobaciones',

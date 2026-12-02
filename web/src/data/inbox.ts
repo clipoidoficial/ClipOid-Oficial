@@ -179,3 +179,127 @@ export function useInbox() {
 
   return { items, loading, decide, reload: load };
 }
+
+// ---------------------------------------------------------------------------
+// Historial: todo lo que ya se decidió, con quién, cuándo y por qué
+export interface Decision {
+  decision: 'aprobada' | 'rechazada';
+  comment: string | null;
+  channel: 'panel' | 'telegram';
+  at: string;
+  by: string;
+}
+export interface HistoryItem extends InboxItem {
+  status: 'aprobada' | 'rechazada' | 'cancelada';
+  decided_at: string | null;
+  decision: Decision | null;
+}
+
+const PREVIEW_HISTORY: HistoryItem[] = [
+  {
+    ...(PREVIEW[0] as InboxItem),
+    id: 'demo-h1',
+    type: 'informe_ronda',
+    title: 'R0 · Informe de ronda de ejemplo',
+    product_id: null,
+    product_name: null,
+    task_title: 'Ronda de prueba',
+    content_md:
+      '## Resumen\nRonda de ejemplo: 5 productos revisados, ninguno pasa la puerta.\n\n## Recomendación\nCambiar de nicho en la próxima ronda.',
+    policy_checklist: null,
+    status: 'aprobada',
+    decided_at: new Date(Date.now() - 26 * 3600_000).toISOString(),
+    decision: {
+      decision: 'aprobada',
+      comment: null,
+      channel: 'panel',
+      at: new Date(Date.now() - 26 * 3600_000).toISOString(),
+      by: 'Socio (DEMO)',
+    },
+  },
+  {
+    ...(PREVIEW[1] as InboxItem),
+    id: 'demo-h2',
+    version: 1,
+    rejections: [],
+    status: 'rechazada',
+    decided_at: new Date(Date.now() - 50 * 3600_000).toISOString(),
+    decision: {
+      decision: 'rechazada',
+      comment: 'Faltan anuncios de TikTok.',
+      channel: 'panel',
+      at: new Date(Date.now() - 50 * 3600_000).toISOString(),
+      by: 'Socio (DEMO)',
+    },
+  },
+];
+
+interface HistoryRow extends Row {
+  status: HistoryItem['status'];
+  decided_at: string | null;
+  approvals: {
+    decision: Decision['decision'];
+    comment: string | null;
+    channel: Decision['channel'];
+    created_at: string;
+    approver: { full_name: string | null; email: string } | null;
+  }[];
+}
+
+export function useHistory(limit = 200) {
+  const [items, setItems] = useState<HistoryItem[]>(isPreview ? PREVIEW_HISTORY : []);
+  const [loading, setLoading] = useState(!isPreview);
+  const load = useCallback(async () => {
+    if (isPreview || !supabase) return;
+    const { data } = await supabase
+      .from('deliverables')
+      .select(
+        'id,type,version,title,content,content_md,files,policy_checklist,created_at,decided_at,status,product_id,is_demo,task_id,task:tasks(agent,title),product:products(name),approvals(decision,comment,channel,created_at,approver:profiles(full_name,email))',
+      )
+      .in('status', ['aprobada', 'rechazada', 'cancelada'])
+      .order('decided_at', { ascending: false, nullsFirst: false })
+      .limit(limit);
+    setItems(
+      ((data ?? []) as unknown as HistoryRow[]).map((r) => {
+        const a = [...(r.approvals ?? [])].sort((x, y) =>
+          y.created_at.localeCompare(x.created_at),
+        )[0];
+        return {
+          ...r,
+          files: Array.isArray(r.files) ? r.files : [],
+          agent: r.task?.agent ?? '',
+          task_title: r.task?.title ?? '',
+          product_name: r.product?.name ?? null,
+          rejections: [],
+          decision: a
+            ? {
+                decision: a.decision,
+                comment: a.comment,
+                channel: a.channel,
+                at: a.created_at,
+                by: a.approver?.full_name || a.approver?.email || 'un socio',
+              }
+            : null,
+        };
+      }),
+    );
+    setLoading(false);
+  }, [limit]);
+  useEffect(() => {
+    void load();
+    if (isPreview || !supabase) return;
+    const client = supabase;
+    const ch = client
+      .channel(`historial-${Math.random().toString(36).slice(2)}`)
+      .on(
+        'postgres_changes',
+        { event: 'UPDATE', schema: 'public', table: 'deliverables' },
+        () => void load(),
+      )
+      .subscribe();
+    return () => {
+      void client.removeChannel(ch);
+    };
+  }, [load]);
+  return { items, loading, reload: load };
+}
