@@ -35,7 +35,7 @@ insert into public.settings (key, value, description) values
     "full_commission_no_producer_installments": true,
     "affiliation_max_wait_months": 1,
     "ads_allowed": ["meta", "tiktok"],
-    "excluded_niches": ["ganar dinero online", "trading", "citas", "salud o cuerpo con riesgo de políticas"]
+    "excluded_niches": ["ganar dinero online", "trading", "apuestas", "citas", "salud o cuerpo con riesgo de políticas", "reventa"]
   }
 }', 'Puerta del Cazador: economía que pasa + campos comprobados [C]. Criterios del modelo del Gerente (09/11/2026). TODO-SOCIOS: confirmar la lista de campos obligatorios en [C].'),
 
