@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { PageHeader } from '@/app/shell';
+import { CpaMemory } from '@/components/cpa-memory';
 import { Badge, EvidenceBadge, StatusBadge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -81,6 +82,7 @@ function Reglas() {
   const { economics: S } = useData();
   return (
     <div className="grid items-start gap-6 lg:grid-cols-2">
+      <CpaMemory />
       <Card>
         <CardHeader>
           <div>
@@ -103,14 +105,17 @@ function Reglas() {
             />
             <Row k="CPA objetivo" v={`${formatPct(S.target_cpa_ratio, 0)} del break-even`} />
             <Row
-              k="CPA realista · directa ticket bajo"
+              k="Supuesto inicial (Latinoamérica) · directa ticket bajo"
               v={formatUsd(S.realistic_cpa_usd.directa_ticket_bajo)}
             />
             <Row
-              k="CPA realista · directa ticket alto"
+              k="Supuesto inicial (Latinoamérica) · directa ticket alto"
               v={formatUsd(S.realistic_cpa_usd.directa_ticket_alto)}
             />
-            <Row k="CPA realista · lanzamiento" v={formatUsd(S.realistic_cpa_usd.lanzamiento)} />
+            <Row
+              k="Supuesto inicial (Latinoamérica) · lanzamiento"
+              v={formatUsd(S.realistic_cpa_usd.lanzamiento)}
+            />
           </dl>
         </CardContent>
       </Card>
@@ -141,9 +146,10 @@ function Reglas() {
               ))}
             </div>
             <p className="text-text-2">
-              Criterios del modelo: ticket ≥ 150 US$ · demanda mínima por plataforma (Hotmart:
-              temperatura · ClickBank: gravity · Whop: calificación) · reseñas de menos de 12 meses
-              · comisión completa · afiliación en 1 mes como máximo · Meta/TikTok permitidos.
+              Criterios del modelo: ganancia por venta ≥ 35 US$ · demanda mínima por plataforma
+              (Hotmart: temperatura · ClickBank: gravity · Whop: calificación) · reseñas de menos de
+              12 meses · comisión completa · afiliación en 1 mes como máximo · Meta/TikTok
+              permitidos.
             </p>
           </CardContent>
         </Card>

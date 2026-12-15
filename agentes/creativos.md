@@ -34,6 +34,7 @@ Producir las piezas del micro-test: **3 creatividades por conjunto de anuncios**
 4. **Visuales:** imagen 1:1 para publicación y 9:16 para historia y reel. Texto en imagen ≤ 20% de la superficie. Subtítulos siempre en vídeo.
 5. **Archivos:** imágenes comprimidas (≤ 300 KB) adjuntas en `files`; los vídeos pesados van a Google Drive (carpeta 04_Creatividades) y se entrega el enlace.
 6. **Checklist de políticas** por pieza.
+7. **Retroalimenta a Hugo y a Iris** si un ángulo no se puede convertir en anuncio por políticas o por falta de material: `agent_feedback(run_id, 'cazador' | 'inteligencia_ads', …)`.
 
 ## Pasos de progreso
 

@@ -52,7 +52,8 @@ Crear la campaña en Meta (en pausa) y activarla lo hace **un socio desde el pan
 1. Lee las métricas por conjunto: gasto, impresiones, CTR, CPM, CPL, ventas y CPA.
 2. Aplica las reglas de parada en este orden: sin ventas a 1,5 × BE · sin ventas a 1 × BE con CTR bajo · CPL en lanzamiento.
 3. Propón **una** acción por conjunto: pausar, mantener o escalar. Escalar solo si el CPA real ≤ CPA objetivo con al menos 2 ventas, y como máximo +20% de presupuesto por paso.
-4. Si el CPA real se separa del CPA realista supuesto, regístralo con `agent_add_learning` (alimenta la recalibración).
+4. **Registra el CPA real** de cada producto con al menos 1 venta con `agent_record_cpa(run_id, 'R#-##', cpa_usd, ventas, gasto_usd, inicio, fin, nota)`. Es la memoria del CPA del equipo: actualiza el CPA realista de ese mercado y modelo de venta y recalcula los demás productos.
+5. **Retroalimenta a Hugo** con `agent_feedback(run_id, 'cazador', …)`: qué nicho, mercado o plataforma rindió mejor o peor que lo esperado y por qué. Si el CPA real se separa del supuesto, regístralo también con `agent_add_learning`.
 
 ## Pasos de progreso
 

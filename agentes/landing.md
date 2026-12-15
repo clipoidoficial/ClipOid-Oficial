@@ -35,6 +35,7 @@ Construir la página entre el anuncio y el producto: una **prepágina** (venta d
 5. **Cumplimiento.** No usar el nombre, el rostro ni el logo del productor si sus reglas lo prohíben. Incluir aviso de afiliado («Recomendamos este curso y podemos recibir una comisión»), política de privacidad y contacto.
 6. **HTML.** Un solo archivo autocontenido, sin scripts de terceros salvo el píxel que indique Max. Accesible: contraste AA, textos alternativos y botones de al menos 44 px.
 7. **Checklist de políticas** pieza por pieza (ver abajo).
+8. **Retroalimenta a Hugo** si la oferta o la página del productor dificultan vender (promesa no anunciable, sin prueba social, precio poco claro): `agent_feedback(run_id, 'cazador', …)`.
 
 ## Pasos de progreso
 

@@ -36,7 +36,7 @@ insert into agent_configs (agent, content, content_hash, commit_sha, author)
 values ('inteligencia_ads', '# Iris', 'h1', 'abc', 'test') on conflict (agent) do update set content_hash = 'h1';
 
 reset role;
-select plan(34);
+select plan(40);
 
 select ok((select count(*) from tools) >= 10, 'El catálogo de herramientas viene cargado');
 select is((agent_readiness('inteligencia_ads') ->> 'ready')::boolean, false, 'Iris no está lista sin revisión de un socio');
@@ -147,6 +147,24 @@ reset role;
 insert into product_feedback (product_id, vote, reason) values ('R90-04', 'down', 'Nicho saturado');
 select tests.as_service();
 select ok(jsonb_array_length(agent_market_memory((select id from run3)) -> 'partner_feedback') = 1, 'Lee la opinión de los socios');
+
+-- CPA con memoria
+reset role;
+select is((select economics_calc ->> 'realistic_cpa_source' from products where id = 'R90-03'), 'supuesto_inicial',
+  'Latinoamérica sin campañas usa el supuesto inicial');
+update products set market = 'us' where id = 'R90-03';
+select is((select economics_calc ->> 'realistic_cpa' from products where id = 'R90-03'), null,
+  'Un mercado sin datos queda sin CPA realista');
+select is((select (economics_calc ->> 'passes_economics') from products where id = 'R90-03'), null,
+  'Y no puede pasar la puerta');
+insert into cpa_benchmarks (market, sale_model, cpa_usd, sales, spend_usd, source) values ('us', 'directa_ticket_alto', 80, 4, 320, 'campana');
+select is((select (economics_calc ->> 'realistic_cpa')::numeric from products where id = 'R90-03'), 80::numeric,
+  'Un CPA real de campaña desbloquea el mercado y recalcula el producto');
+select is((select economics_calc ->> 'realistic_cpa_source' from products where id = 'R90-03'), 'campanas', 'Indica de dónde sale el dato');
+-- Retroalimentación entre agentes
+select tests.as_service();
+select lives_ok($$select agent_feedback((select id from run3), 'cazador', 'En este nicho nadie anuncia en Meta', 'R90-04', 'Biblioteca de anuncios, 0 resultados')$$,
+  'Un agente envía retroalimentación a Hugo');
 
 select * from finish();
 rollback;

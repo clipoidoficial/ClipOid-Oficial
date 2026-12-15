@@ -1,4 +1,12 @@
-import { BookMarked, ExternalLink, FlaskConical, LayoutTemplate, Plus, Send } from 'lucide-react';
+import {
+  BookMarked,
+  MessagesSquare,
+  ExternalLink,
+  FlaskConical,
+  LayoutTemplate,
+  Plus,
+  Send,
+} from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
@@ -10,9 +18,18 @@ import { isPreview, supabase } from '@/lib/supabase';
 import { cn } from '@/lib/utils';
 
 type Kind = 'referente' | 'plantilla' | 'aprendizaje';
+const AGENT_NAMES: Record<string, string> = {
+  cazador: 'Hugo',
+  inteligencia_ads: 'Iris',
+  landing: 'Lola',
+  creativos: 'Coco',
+  pauta_meta: 'Max',
+};
 interface Item {
   id: string;
-  kind: Kind;
+  kind: Kind | 'feedback';
+  from_agent?: string | null;
+  product_id?: string | null;
   title: string;
   url: string | null;
   notes: string | null;
@@ -232,7 +249,8 @@ export function AgentKnowledge({ agentKey, agentName }: { agentKey: string; agen
         <div className="grid gap-3 md:grid-cols-2">
           {items.map((it) => {
             const meta = KINDS.find((x) => x.id === it.kind);
-            const Icon = meta?.icon ?? BookMarked;
+            const Icon = it.kind === 'feedback' ? MessagesSquare : (meta?.icon ?? BookMarked);
+            const from = it.from_agent ? (AGENT_NAMES[it.from_agent] ?? it.from_agent) : null;
             return (
               <Card key={it.id}>
                 <CardContent className="space-y-2">
@@ -248,7 +266,7 @@ export function AgentKnowledge({ agentKey, agentName }: { agentKey: string; agen
                             : 'info'
                       }
                     >
-                      {meta?.label}
+                      {it.kind === 'feedback' ? `De ${from ?? 'un agente'}` : meta?.label}
                     </Badge>
                   </div>
                   {it.notes ? <p className="text-sm text-text-2">{it.notes}</p> : null}
@@ -265,8 +283,13 @@ export function AgentKnowledge({ agentKey, agentName }: { agentKey: string; agen
                         <ExternalLink className="size-3" aria-hidden />
                       </a>
                     ) : null}
+                    {it.product_id ? <span>{it.product_id}</span> : null}
                     <span>
-                      {it.source === 'agente' ? 'Lo encontró un agente' : 'Lo añadió un socio'}
+                      {it.kind === 'feedback'
+                        ? `Retroalimentación de ${from ?? 'un agente'}`
+                        : it.source === 'agente'
+                          ? 'Lo encontró un agente'
+                          : 'Lo añadió un socio'}
                     </span>
                     <button
                       onClick={() => void archive(it.id)}
