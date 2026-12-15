@@ -58,20 +58,6 @@ export const AGENT_PARAMS: Record<AgentName, Param[]> = {
       value: ['Español', 'Inglés'],
     },
     {
-      id: 'hotmart',
-      label: 'Buscar en Hotmart',
-      help: 'Requiere sesión en el Chrome de agentes',
-      kind: 'toggle',
-      value: true,
-    },
-    {
-      id: 'whop',
-      label: 'Buscar en Whop',
-      help: 'Solo si hay sesión; si no, se anota como limitación',
-      kind: 'toggle',
-      value: true,
-    },
-    {
       id: 'nichos',
       label: 'Nichos prioritarios',
       help: 'Vacío = búsqueda abierta en todas las categorías',
