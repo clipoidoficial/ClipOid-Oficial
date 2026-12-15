@@ -17,6 +17,7 @@ import { toast } from 'sonner';
 import { PageHeader } from '@/app/shell';
 import { productHref } from '@/app/route';
 import { AgentAvatar } from '@/components/agent-avatar';
+import { IrisReport, VERDICT, decisionOf, type NicheMap } from '@/components/iris-report';
 import { Markdown } from '@/components/markdown';
 import { RoundReport } from '@/components/round-report';
 import { Badge } from '@/components/ui/badge';
@@ -230,6 +231,7 @@ function Detail({
   const panelOnly = PANEL_ONLY.includes(item.type);
   const budget = item.type === 'spec_campana' ? Number(item.content.total_budget_usd ?? NaN) : NaN;
   const fails = (item.policy_checklist ?? []).filter((p) => p.status === 'falla').length;
+  const verdict = item.type === 'mapa_nicho' ? decisionOf(item.content) : undefined;
 
   const run = async (d: 'aprobada' | 'rechazada') => {
     setBusy(true);
@@ -326,6 +328,12 @@ function Detail({
         {/* Contenido */}
         {item.type === 'informe_ronda' ? (
           <RoundReport content={item.content as never} markdown={item.content_md} />
+        ) : item.type === 'mapa_nicho' && verdict ? (
+          <IrisReport
+            content={item.content as NicheMap}
+            markdown={item.content_md}
+            productId={item.product_id}
+          />
         ) : (
           <section>
             <h3 className="mb-2 text-sm font-semibold text-text">Entrega</h3>
@@ -383,6 +391,20 @@ function Detail({
                 el gasto es un paso aparte en Campañas.
               </p>
             ) : null}
+            {verdict ? (
+              <p
+                className={cn(
+                  'mb-3 text-sm',
+                  verdict === 'descartar'
+                    ? 'font-medium text-danger-text'
+                    : verdict === 'devolver_a_hugo'
+                      ? 'text-warning-text'
+                      : 'text-text-2',
+                )}
+              >
+                {VERDICT[verdict].effect}
+              </p>
+            ) : null}
             {fails ? (
               <p className="mb-3 text-sm text-danger-text">
                 La revisión del agente marca {fails}{' '}
@@ -426,7 +448,7 @@ function Detail({
                 </Button>
                 <Button variant="approve" loading={busy} onClick={() => void run('aprobada')}>
                   <Check aria-hidden />
-                  Aprobar
+                  {verdict ? VERDICT[verdict].approve : 'Aprobar'}
                 </Button>
               </div>
             )}

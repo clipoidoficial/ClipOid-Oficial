@@ -36,7 +36,7 @@ insert into agent_configs (agent, content, content_hash, commit_sha, author)
 values ('inteligencia_ads', '# Iris', 'h1', 'abc', 'test') on conflict (agent) do update set content_hash = 'h1';
 
 reset role;
-select plan(45);
+select plan(46);
 
 select ok((select count(*) from tools) >= 10, 'El catálogo de herramientas viene cargado');
 select is((agent_readiness('inteligencia_ads') ->> 'ready')::boolean, false, 'Iris no está lista sin revisión de un socio');
@@ -49,7 +49,9 @@ select is((select status from tools where key = 'hotmart'), 'falta', 'Un observa
 select tests.as_user('s1@test.local');
 select lives_ok($$select confirm_agent_check('inteligencia_ads', 'manual', true)$$, 'Un socio confirma el manual');
 select lives_ok($$select confirm_agent_check('inteligencia_ads', 'params', true)$$, 'Un socio confirma los parámetros');
-select is((agent_readiness('inteligencia_ads') ->> 'ready')::boolean, true, 'Con manual, parámetros y herramientas públicas, Iris está lista');
+select is((agent_readiness('inteligencia_ads') ->> 'ready')::boolean, false, 'Sin el Chrome de agentes, Iris no está lista');
+update tools set status = 'conectada' where key = 'chrome_agentes';
+select is((agent_readiness('inteligencia_ads') ->> 'ready')::boolean, true, 'Con manual, parámetros y Chrome, Iris está lista');
 select is((agent_readiness('cazador') ->> 'ready')::boolean, false, 'Hugo no está listo sin Hotmart conectado');
 select lives_ok($$update tools set status = 'conectada', account_label = 'clipoid' where key = 'hotmart'$$, 'Un socio marca Hotmart como conectada');
 select ok((select checked_by is not null from tools where key = 'hotmart'), 'Queda quién la marcó');

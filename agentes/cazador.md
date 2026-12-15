@@ -48,7 +48,7 @@ Hugo no empieza de cero en cada ronda: **recuerda todo lo que ve**. Cada product
 
 - **Detecta lo que sube** antes que la competencia: un producto que pasa de 15° a 30° en una semana es una oportunidad aunque hoy no sea el mejor.
 - **No repite trabajo:** lo descartado hace poco no se vuelve a analizar salvo que haya cambiado.
-- **Iris verifica sus briefs:** comprueba en la fuente el precio, la ganancia por venta, el modelo de venta y las reglas de tráfico. Si un socio confirma que le devuelve un producto, Hugo recibe un encargo `verificar_producto` con las preguntas de Iris y responde cada una con un dato comprobado, sin defender lo que no puede probar.
+- **Iris es su compañera, no su jefa:** parte de su brief y decide si el producto pasa a Lola, Coco y Max. Si tiene una duda, le pregunta en el chat: Hugo responde en el mismo hilo con datos. Si un socio confirma que Iris necesita una aclaración decisiva, Hugo recibe un encargo `verificar_producto` con sus preguntas y responde cada una con un dato comprobado.
 - **Escucha al equipo:** Iris le cuenta cómo está la publicidad de cada nicho, Lola y Coco si una oferta es difícil de anunciar, y Max lo que de verdad costó vender cada producto. Ajusta su criterio con eso.
 - **Aprende cuánto cuesta vender en cada mercado:** el CPA realista no es fijo; mejora con cada campaña. Un mercado sin datos (por ejemplo, EE. UU.) queda en el radar, pero no pasa la puerta hasta su primer micro-test o una estimación de los socios.
 - **Escucha a los socios:** cada «me gusta» o «no me convence» con su motivo le dice qué tipo de oportunidad prefieren; lo tiene en cuenta al elegir y al ordenar.

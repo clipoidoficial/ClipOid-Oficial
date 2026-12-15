@@ -161,7 +161,7 @@ select tests.as_agent();
 select tests.put('run', agent_start_run());
 select tests.put('ads', (select id::text from tasks where product_id = 'R91-02' and agent = 'inteligencia_ads'));
 select agent_claim_task(tests.get('run')::uuid, tests.get('ads')::uuid, 'hash-inteligencia_ads');
-select tests.put('mapa1', agent_submit_deliverable(tests.get('run')::uuid, tests.get('ads')::uuid, 'mapa_nicho', 'Mapa v1', '{}')::text);
+select tests.put('mapa1', agent_submit_deliverable(tests.get('run')::uuid, tests.get('ads')::uuid, 'mapa_nicho', 'Mapa v1', '{"verdict":{"decision":"avanzar","reasons":["x"]},"ads_analyzed":15,"recommendation":[{"priority":1,"angle":"a"}],"handoff":{"lola":{},"coco":{},"max":{}}}')::text);
 
 select tests.as_user('socio2@test.local');
 insert into approvals (deliverable_id, decision, comment) values (tests.get('mapa1')::uuid, 'rechazada', 'Faltan los ganchos de la competencia');
@@ -173,7 +173,7 @@ select tests.as_agent();
 select agent_claim_task(tests.get('run')::uuid, tests.get('ads')::uuid, 'hash-inteligencia_ads');
 select ok((agent_task_context(tests.get('run')::uuid, tests.get('ads')::uuid) -> 'previous_rejections') @> '[{"version":1}]',
   'El contexto del agente incluye el rechazo anterior');
-select tests.put('mapa2', agent_submit_deliverable(tests.get('run')::uuid, tests.get('ads')::uuid, 'mapa_nicho', 'Mapa v2', '{}')::text);
+select tests.put('mapa2', agent_submit_deliverable(tests.get('run')::uuid, tests.get('ads')::uuid, 'mapa_nicho', 'Mapa v2', '{"verdict":{"decision":"avanzar","reasons":["x"]},"ads_analyzed":15,"recommendation":[{"priority":1,"angle":"a"}],"handoff":{"lola":{},"coco":{},"max":{}}}')::text);
 select is((select version from deliverables where id = tests.get('mapa2')::uuid), 2, 'La nueva entrega es la v2');
 
 select tests.as_user('socio2@test.local');

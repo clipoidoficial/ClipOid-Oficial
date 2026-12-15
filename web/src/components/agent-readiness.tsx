@@ -233,6 +233,7 @@ const PREVIEW_MAP: Record<string, [string, boolean][]> = {
   ],
   inteligencia_ads: [
     ['busqueda_web', true],
+    ['chrome_agentes', true],
     ['meta_ads_library', true],
     ['tiktok_creative_center', false],
   ],
