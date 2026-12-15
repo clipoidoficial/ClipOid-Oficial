@@ -50,7 +50,8 @@ En el perfil **ClipOid Agentes**:
 1. En el panel: **Oficina → Hugo → Encargar tarea**. Ejemplo: «Ronda de prueba: verifica la sesión de Hotmart y revisa como máximo 5 productos del nicho X».
 2. En la app de Claude: pestaña **Code** → elige la carpeta local **ClipOid-Oficial**.
 3. Comprueba Chrome escribiendo: `Abre app.hotmart.com/market en Chrome y dime qué ves, sin hacer clic en nada.` Si describe el mercado de afiliados, la conexión funciona.
-4. Lanza el turno pegando las **instrucciones del despachador** (abajo).
+4. Lanza el turno escribiendo solo **`/despachador`** y Enter. (Si la app no reconoce el comando, pega las instrucciones de abajo.)
+   - La sesión debe ser **local** (en la barra de abajo, tu carpeta; nunca «Nube»): en la nube no hay Chrome y Hugo devuelve la ronda a la cola.
 5. Cuando pida permiso para `scripts/sql.sh` o para usar Chrome, elige **permitir siempre** (así la tarea programada no se queda esperando).
 6. Al terminar, comprueba:
    - Panel → Oficina → Hugo → Preparación → Hotmart muestra «Sesión comprobada por el agente: …».
@@ -59,7 +60,7 @@ En el perfil **ClipOid Agentes**:
 ## Parte C · Dejarlo programado
 
 1. App de Claude → pestaña **Code** → **Scheduled** (barra lateral, o en _More_) → **New task** → **Set up manually**.
-2. **Name:** `Despachador ClipOid`. **Instrucciones:** las de abajo.
+2. **Name:** `Despachador ClipOid`. **Instrucciones:** `/despachador` (o, si no lo acepta, el texto de abajo).
 3. **Advanced settings → General →** activa **Only on this computer**.
 4. **Local folder:** `Documentos\ClipOid-Oficial`.
 5. **Trigger → Custom**: `17 8,13,18 * * *` (8:17, 13:17 y 18:17, hora local). Ajusta a tu gusto.
@@ -69,7 +70,7 @@ En el perfil **ClipOid Agentes**:
 
 Para que corra: el ordenador encendido (sin suspender), la app de Claude abierta y la ventana de Chrome del perfil ClipOid Agentes abierta. Si se salta un turno, la app hace uno de recuperación al volver.
 
-## Instrucciones del despachador (copiar tal cual)
+## Instrucciones del despachador (solo si `/despachador` no funciona)
 
 ```text
 Eres el despachador de ClipOid. Lee agentes/despachador.md y ejecuta un turno completo siguiendo esas instrucciones al pie de la letra. Usa scripts/sql.sh para hablar con la base. Para Hotmart y las demás plataformas usa Chrome (perfil ClipOid Agentes) solo para mirar: nunca inicies sesión, te afilies ni aceptes términos. No modifiques archivos del repositorio. Antes de empezar, actualiza la copia con: git pull --ff-only
