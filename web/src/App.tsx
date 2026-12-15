@@ -8,6 +8,7 @@ import { AjustesPage } from './pages/ajustes';
 import { AprobacionesPage } from './pages/bandeja';
 import { CampanasPage } from './pages/campanas-live';
 import { GuiaPage } from './pages/guia';
+import { ChatPage } from './pages/chat';
 import { InicioPage } from './pages/inicio';
 import { OficinaPage } from './pages/oficina';
 import { ProductoPage, ProductosPage } from './pages/productos';
@@ -28,6 +29,7 @@ export function App() {
             {page === 'campanas' && <CampanasPage />}
             {page === 'ajustes' && <AjustesPage />}
             {page === 'guia' && <GuiaPage initialTab={param} />}
+            {page === 'chat' && <ChatPage />}
           </Shell>
         </DataProvider>
       </AuthGate>
