@@ -36,7 +36,7 @@ insert into agent_configs (agent, content, content_hash, commit_sha, author)
 values ('inteligencia_ads', '# Iris', 'h1', 'abc', 'test') on conflict (agent) do update set content_hash = 'h1';
 
 reset role;
-select plan(40);
+select plan(41);
 
 select ok((select count(*) from tools) >= 10, 'El catálogo de herramientas viene cargado');
 select is((agent_readiness('inteligencia_ads') ->> 'ready')::boolean, false, 'Iris no está lista sin revisión de un socio');
@@ -165,6 +165,13 @@ select is((select economics_calc ->> 'realistic_cpa_source' from products where 
 select tests.as_service();
 select lives_ok($$select agent_feedback((select id from run3), 'cazador', 'En este nicho nadie anuncia en Meta', 'R90-04', 'Biblioteca de anuncios, 0 resultados')$$,
   'Un agente envía retroalimentación a Hugo');
+
+-- El piloto no espera por lo que espera a los socios
+reset role;
+alter table tasks disable trigger tasks_status_guard;
+update tasks set status = 'esperando_aprobacion', created_at = now() - interval '5 days' where agent = 'cazador';
+alter table tasks enable trigger tasks_status_guard;
+select isnt(auto_hugo_round(), null, 'Lo que espera la decisión de un socio no frena a Hugo');
 
 select * from finish();
 rollback;

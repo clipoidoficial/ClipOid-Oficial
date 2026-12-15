@@ -244,8 +244,9 @@ export function ProductoPage({ id }: { id: string }) {
       <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
           <p className="tabular text-sm text-text-3">
-            {p.id} · ronda {p.round_id}
-            {p.platform ? ` · ${p.platform}` : ''}
+            Ronda {p.round_id.replace(/^R/, '')}
+            {p.platform ? ` · ${p.platform.charAt(0).toUpperCase()}${p.platform.slice(1)}` : ''}
+            <span className="opacity-60"> · código {p.id}</span>
           </p>
           <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{p.name}</h1>
           <p className="mt-1 text-sm text-text-2">

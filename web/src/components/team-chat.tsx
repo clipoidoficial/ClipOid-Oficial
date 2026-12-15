@@ -6,6 +6,7 @@ import { CornerDownRight, MessagesSquare, Send } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import { productHref } from '@/app/route';
+import { useData } from '@/data/store';
 import { isPreview, supabase } from '@/lib/supabase';
 import { cn } from '@/lib/utils';
 
@@ -86,6 +87,8 @@ const DEMO: Msg[] = [
 ];
 
 export function TeamChat({ agents }: { agents: { key: string; name: string }[] }) {
+  const { products } = useData();
+  const productName = (id: string) => products.find((x) => x.id === id)?.name ?? id;
   const names = useMemo(() => Object.fromEntries(agents.map((a) => [a.key, a.name])), [agents]);
   const [msgs, setMsgs] = useState<Msg[]>(isPreview ? DEMO : []);
   const [to, setTo] = useState('cazador');
@@ -187,7 +190,7 @@ export function TeamChat({ agents }: { agents: { key: string; name: string }[] }
               <>
                 {' · '}
                 <a href={productHref(m.product_id)} className="text-accent-text hover:underline">
-                  {m.product_id}
+                  {productName(m.product_id)}
                 </a>
               </>
             ) : null}

@@ -7,6 +7,7 @@ import {
   Clock,
   ExternalLink,
   Link2Off,
+  MessageCircle,
   Send,
   UserRound,
   XCircle,
@@ -17,7 +18,13 @@ import { cn } from '@/lib/utils';
 import { isPreview, supabase } from '@/lib/supabase';
 
 export type AffiliationStatus =
-  'sin_afiliar' | 'pendiente_socio' | 'solicitada' | 'afiliado' | 'rechazada' | 'no_requiere';
+  | 'sin_afiliar'
+  | 'pendiente_socio'
+  | 'requiere_grupo'
+  | 'solicitada'
+  | 'afiliado'
+  | 'rechazada'
+  | 'no_requiere';
 
 export const AFFILIATION: Record<
   AffiliationStatus,
@@ -32,7 +39,7 @@ export const AFFILIATION: Record<
   no_requiere: {
     label: 'No requiere afiliación',
     help: 'La plataforma da el enlace sin afiliarse (p. ej. ClickBank)',
-    cls: 'bg-info-soft text-info-text border-info/40',
+    cls: 'bg-success-soft/60 text-success-text border-success/30',
     icon: Link2Off,
   },
   solicitada: {
@@ -40,6 +47,12 @@ export const AFFILIATION: Record<
     help: 'Esperando la aprobación del productor',
     cls: 'bg-accent-soft text-accent-text border-accent/40',
     icon: Send,
+  },
+  requiere_grupo: {
+    label: 'Requiere grupo',
+    help: 'El productor exige unirse a un grupo de Telegram o WhatsApp: decide un socio',
+    cls: 'bg-info-soft text-info-text border-info/40',
+    icon: MessageCircle,
   },
   pendiente_socio: {
     label: 'Pendiente de un socio',
