@@ -1,5 +1,6 @@
 import {
   BookMarked,
+  TrendingUp,
   Wrench,
   ListChecks,
   ClipboardList,
@@ -16,6 +17,7 @@ import { PageHeader } from '@/app/shell';
 import { AgentKnowledge } from '@/components/agent-knowledge';
 import { TaskAssign } from '@/components/task-assign';
 import { AgentReadiness, useReadinessMap } from '@/components/agent-readiness';
+import { AgentScorecard } from '@/components/agent-scorecard';
 import { NewAgentWizard } from '@/components/new-agent-wizard';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -375,6 +377,12 @@ export function OficinaPage({ initialSlug }: { initialSlug?: string }) {
                       view="tools"
                     />
                   ),
+                },
+                {
+                  id: 'rendimiento',
+                  label: 'Rendimiento',
+                  icon: TrendingUp,
+                  render: () => <AgentScorecard agentKey={current.key} agentName={current.name} />,
                 },
                 {
                   id: 'conocimiento',
