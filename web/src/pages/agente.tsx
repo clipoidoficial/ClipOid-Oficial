@@ -25,7 +25,7 @@ import { Dialog } from '@/components/ui/dialog';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Skeleton } from '@/components/ui/skeleton';
 import { AGENT_PARAMS, type Param } from '@/data/agent-params';
-import { guideFor } from '@/data/manual-guide';
+import { guideFor, isTechnicalSection } from '@/data/manual-guide';
 import { agentBySlug } from '@/data/agents';
 import type { AgentName } from '@/lib/labels';
 import {
@@ -253,6 +253,7 @@ function Manual({
   const missing = critical.filter((c) => !draft.includes(c));
   // Lista de calidad: una comprobación por sección que tenga guía
   const quality = sections
+    .filter((s) => !isTechnicalSection(s.title))
     .map((s) => ({ s, g: guideFor(s.title) }))
     .filter((x) => x.g?.check)
     .map(({ s, g }) => ({ label: g?.check?.label ?? '', ok: g?.check?.test(s.body) ?? true }));
@@ -275,7 +276,7 @@ function Manual({
                   changed[i] && 'font-medium text-accent-text',
                 )}
               >
-                {s.title.replace(/[`*]/g, '')}
+                {isTechnicalSection(s.title) ? '⚙ Técnico (sistema)' : s.title.replace(/[`*]/g, '')}
               </a>
             </li>
           ))}
@@ -351,6 +352,33 @@ function Manual({
           </Card>
         )}
         {sections.map((s, i) => {
+          if (isTechnicalSection(s.title))
+            return (
+              <Card
+                key={s.title}
+                id={`sec-${i}`}
+                className="scroll-mt-20 border-dashed bg-surface-2/40"
+              >
+                <CardContent>
+                  <details>
+                    <summary className="flex cursor-pointer list-none flex-wrap items-center gap-2">
+                      <Lock className="size-4 text-text-3" aria-hidden />
+                      <span className="text-md font-semibold">Funcionamiento técnico</span>
+                      <Badge>Lo mantiene el sistema</Badge>
+                      <span className="ml-auto text-xs text-accent-text">Ver detalles</span>
+                    </summary>
+                    <p className="mt-3 text-sm text-text-2">
+                      Traduce lo de arriba a las funciones de la base de datos y a los formatos de
+                      entrega. No necesitas editarlo: cuando cambias cómo piensa {a.name}, el
+                      sistema se ocupa de esta parte.
+                    </p>
+                    <div className="mt-3 border-t border-border pt-3 opacity-80">
+                      <Markdown text={s.body} />
+                    </div>
+                  </details>
+                </CardContent>
+              </Card>
+            );
           const guide = guideFor(s.title);
           const protectedHere = critical.filter((c) => original.sections[i]?.body.includes(c));
           return (
@@ -394,7 +422,7 @@ function Manual({
                       )
                     }
                     rows={Math.min(28, Math.max(5, s.body.split('\n').length + 1))}
-                    className={cn(field, 'py-3 font-mono text-[13px] leading-relaxed')}
+                    className={cn(field, 'py-3 text-sm leading-relaxed')}
                   />
                 ) : (
                   <Markdown text={s.body} />
@@ -819,7 +847,9 @@ function ParamRow({
   return (
     <li
       className={cn(
-        'grid gap-3 px-5 py-4 sm:grid-cols-[1fr_auto] sm:items-center',
+        d.kind === 'chips'
+          ? 'grid gap-3 px-5 py-4'
+          : 'grid gap-3 px-5 py-4 sm:grid-cols-[1fr_auto] sm:items-center',
         dirty && 'bg-accent-soft/50',
       )}
     >
@@ -827,7 +857,7 @@ function ParamRow({
         <p className="text-sm font-medium">{d.label}</p>
         <p className="text-xs text-text-3">{d.help}</p>
       </div>
-      <div className="sm:justify-self-end">
+      <div className={d.kind === 'chips' ? '' : 'sm:justify-self-end'}>
         {d.kind === 'number' ? (
           <input
             type="number"
