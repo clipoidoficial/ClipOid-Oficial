@@ -179,7 +179,7 @@ export function OficinaPage({ initialSlug }: { initialSlug?: string }) {
             ) : null}
           </div>
           <Timeline events={state.events} agents={agents} />
-          <TeamChat agents={agents.map((x) => ({ key: x.key, name: x.name }))} />
+          <TeamChat compact agents={agents.map((x) => ({ key: x.key, name: x.name }))} />
         </div>
 
         <aside>

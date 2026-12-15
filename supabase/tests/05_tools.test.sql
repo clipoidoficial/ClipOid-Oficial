@@ -36,7 +36,7 @@ insert into agent_configs (agent, content, content_hash, commit_sha, author)
 values ('inteligencia_ads', '# Iris', 'h1', 'abc', 'test') on conflict (agent) do update set content_hash = 'h1';
 
 reset role;
-select plan(41);
+select plan(45);
 
 select ok((select count(*) from tools) >= 10, 'El catálogo de herramientas viene cargado');
 select is((agent_readiness('inteligencia_ads') ->> 'ready')::boolean, false, 'Iris no está lista sin revisión de un socio');
@@ -172,6 +172,16 @@ alter table tasks disable trigger tasks_status_guard;
 update tasks set status = 'esperando_aprobacion', created_at = now() - interval '5 days' where agent = 'cazador';
 alter table tasks enable trigger tasks_status_guard;
 select isnt(auto_hugo_round(), null, 'Lo que espera la decisión de un socio no frena a Hugo');
+
+-- Chat del equipo
+select ok((select count(*) from team_messages where kind = 'trabajando') >= 1, 'Avisa cuando un agente empieza a trabajar');
+select ok(exists (select 1 from team_messages where kind = 'mensaje' and from_agent = 'cazador' and to_agent = 'cazador'),
+  'Los mensajes entre agentes llegan al chat');
+select tests.as_user('s1@test.local');
+select lives_ok($$insert into team_messages (to_agent, body) values ('cazador', 'Prioriza oficios en inglés')$$, 'Un socio escribe en el chat');
+reset role;
+select ok(exists (select 1 from agent_knowledge where agent = 'cazador' and source = 'socio' and notes = 'Prioriza oficios en inglés' and message_id is not null),
+  'Y el agente lo recibe en su conocimiento para responder');
 
 select * from finish();
 rollback;

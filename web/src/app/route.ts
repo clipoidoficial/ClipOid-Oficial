@@ -14,7 +14,8 @@ export type Page =
   | 'oficina'
   | 'campanas'
   | 'ajustes'
-  | 'guia';
+  | 'guia'
+  | 'chat';
 
 function parse(hash: string): { page: Page; param?: string } {
   const h = hash.replace(/^#/, '') || 'inicio';
@@ -31,6 +32,7 @@ function parse(hash: string): { page: Page; param?: string } {
     'campanas',
     'ajustes',
     'guia',
+    'chat',
   ];
   return { page: (known as string[]).includes(h) ? (h as Page) : 'inicio' };
 }

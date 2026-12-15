@@ -55,7 +55,9 @@ Somos un equipo de media buyers: lo que tú descubres hace mejor el trabajo de l
 
 Solo hechos con evidencia, en una o dos frases. Nada de opiniones sin datos.
 
-Si recibes retroalimentación (te llega en `knowledge` con `kind = feedback`, o en tu memoria), **respóndela en una frase** diciendo qué harás distinto: `agent_feedback(run_id, '<quien te escribió>', '<respuesta>', '<R#-##>', null, '<id del mensaje>')`. Si te escribe un socio (`from` = socio), su mensaje es una instrucción de trabajo: aplícala y respóndele igual, dirigiendo la respuesta a ti mismo con el `id` del mensaje.
+El **chat del equipo** es el canal de comunicación de ClipOid: los socios lo leen para saber qué pasa. El sistema publica solo cuándo empiezas, entregas o no pudiste terminar; tú no tienes que avisarlo.
+
+Si recibes un mensaje (te llega en `knowledge` con `kind = feedback`, o en tu memoria, con su `message_id`), **respóndelo en una frase** diciendo qué harás: `agent_feedback(run_id, '<quien te escribió, o null si fue un socio>', '<respuesta>', '<R#-##>', null, '<message_id>')`. Si te escribe un socio (`from` = socio), su mensaje es una instrucción de trabajo: aplícala y respóndele. Para avisar algo a todo el equipo, usa `null` como destinatario.
 
 ## Calidad mínima de toda entrega
 

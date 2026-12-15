@@ -1,4 +1,13 @@
-import { BookOpen, Building2, Home, Inbox, Megaphone, Package, Settings } from 'lucide-react';
+import {
+  BookOpen,
+  Building2,
+  Home,
+  Inbox,
+  Megaphone,
+  MessagesSquare,
+  Package,
+  Settings,
+} from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { toast } from 'sonner';
@@ -8,6 +17,7 @@ import { AGENT_PROFILES } from '@/data/agents';
 import { cn } from '@/lib/utils';
 import { useData } from '@/data/store';
 import { useInbox } from '@/data/inbox';
+import { useChatUnread } from '@/components/team-chat';
 import { isPreview } from '@/lib/supabase';
 import { agentHref, productHref, type Page } from './route';
 
@@ -22,6 +32,7 @@ interface NavItem {
 export const NAV: NavItem[] = [
   { page: 'inicio', label: 'Inicio', short: 'Inicio', icon: Home },
   { page: 'aprobaciones', label: 'Aprobaciones', short: 'Bandeja', icon: Inbox },
+  { page: 'chat', label: 'Chat', short: 'Chat', icon: MessagesSquare },
   { page: 'oficina', label: 'Oficina', short: 'Oficina', icon: Building2 },
   { page: 'productos', label: 'Productos', short: 'Productos', icon: Package },
   { page: 'campanas', label: 'Campañas', short: 'Campañas', icon: Megaphone },
@@ -34,7 +45,8 @@ const GUIDE: NavItem = { page: 'guia', label: 'Guía', short: 'Guía', icon: Boo
 export function Shell({ current, children }: { current: Page; children: ReactNode }) {
   const { products } = useData();
   const { items: inbox } = useInbox();
-  const counts: Partial<Record<Page, number>> = { aprobaciones: inbox.length };
+  const unread = useChatUnread();
+  const counts: Partial<Record<Page, number>> = { aprobaciones: inbox.length, chat: unread };
   const active =
     current === 'producto'
       ? 'productos'
@@ -153,7 +165,7 @@ export function Shell({ current, children }: { current: Page; children: ReactNod
       {/* Barra inferior (móvil) */}
       <nav
         aria-label="Principal"
-        className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-border bg-surface/95 pb-[env(safe-area-inset-bottom,0px)] backdrop-blur lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-6 border-t border-border bg-surface/95 pb-[env(safe-area-inset-bottom,0px)] backdrop-blur lg:hidden"
       >
         {NAV.filter((n) => !SECONDARY.includes(n.page)).map((n) => (
           <a
