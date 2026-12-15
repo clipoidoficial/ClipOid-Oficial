@@ -36,7 +36,7 @@ insert into agent_configs (agent, content, content_hash, commit_sha, author)
 values ('inteligencia_ads', '# Iris', 'h1', 'abc', 'test') on conflict (agent) do update set content_hash = 'h1';
 
 reset role;
-select plan(29);
+select plan(34);
 
 select ok((select count(*) from tools) >= 10, 'El catálogo de herramientas viene cargado');
 select is((agent_readiness('inteligencia_ads') ->> 'ready')::boolean, false, 'Iris no está lista sin revisión de un socio');
@@ -133,6 +133,20 @@ update settings set value = jsonb_set(value, '{cazador,afiliacion_1_clic}', 'fal
 select tests.as_service();
 select throws_like($$select agent_set_affiliation((select id from run3), 'R90-04', 'afiliado', null, 'x')$$, '%desactivada%',
   'Con el parámetro apagado, no puede afiliarse');
+
+-- Memoria del mercado
+select is(agent_watch((select id from run3), '[{"platform": "hotmart", "external_id": "111", "name": "Curso A", "signals": {"temperature": 20}}]'), 1,
+  'Hugo guarda lo que revisó');
+update market_snapshots set seen_at = now() - interval '3 days' where watch_id = (select id from market_watch where external_id = '111');
+update market_watch set last_seen = now() - interval '3 days' where external_id = '111';
+select agent_watch((select id from run3), '[{"platform": "hotmart", "external_id": "111", "name": "Curso A", "signals": {"temperature": 30}}]');
+select is((select times_seen from market_watch where external_id = '111'), 2, 'Cuenta las veces que lo vio');
+select is((select trend_pct from market_radar where external_id = '111'), 50.0::numeric, 'Detecta que la temperatura subió un 50 %');
+select ok(jsonb_array_length(agent_market_memory((select id from run3)) -> 'rising') = 1, 'Lo que sube aparece en su memoria');
+reset role;
+insert into product_feedback (product_id, vote, reason) values ('R90-04', 'down', 'Nicho saturado');
+select tests.as_service();
+select ok(jsonb_array_length(agent_market_memory((select id from run3)) -> 'partner_feedback') = 1, 'Lee la opinión de los socios');
 
 select * from finish();
 rollback;

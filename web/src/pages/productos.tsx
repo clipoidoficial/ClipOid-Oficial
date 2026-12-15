@@ -18,6 +18,7 @@ import { EvidenceBadge, StatusBadge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { EmptyState } from '@/components/ui/empty-state';
 import { AffiliationBadge, AffiliationControl } from '@/components/affiliation';
+import { MarketRadar, ProductFeedback } from '@/components/market-radar';
 import type { EconomicsSettings } from '@clipoid/economics';
 import { ECON_FIELDS, fieldText, type EconField, type EconKey, type Product } from '@/data/model';
 import { useData } from '@/data/store';
@@ -78,7 +79,7 @@ const CALC: Partial<
   target_cpa: 'targetCpa',
 };
 
-type Filter = 'activos' | 'descartados' | 'todos';
+type Filter = 'activos' | 'descartados' | 'todos' | 'radar';
 
 export function ProductosPage() {
   const [filter, setFilter] = useState<Filter>('activos');
@@ -92,6 +93,13 @@ export function ProductosPage() {
     activos: PRODUCTS.filter((p) => p.status !== 'descartado').length,
     descartados: PRODUCTS.filter((p) => p.status === 'descartado').length,
     todos: PRODUCTS.length,
+    radar: null,
+  };
+  const LABEL: Record<Filter, string> = {
+    activos: 'Activos',
+    descartados: 'Descartados',
+    todos: 'Todos',
+    radar: 'Radar del mercado',
   };
   return (
     <>
@@ -104,87 +112,92 @@ export function ProductosPage() {
         aria-label="Filtro"
         className="mb-4 inline-flex rounded-lg border border-border bg-surface-2 p-0.5"
       >
-        {(['activos', 'descartados', 'todos'] as const).map((f) => (
+        {(['activos', 'descartados', 'todos', 'radar'] as const).map((f) => (
           <button
             key={f}
             role="tab"
             aria-selected={filter === f}
             onClick={() => setFilter(f)}
             className={cn(
-              'rounded-md px-3 py-1.5 text-sm capitalize text-text-2',
+              'rounded-md px-3 py-1.5 text-sm text-text-2',
               filter === f && 'bg-surface font-medium text-text shadow-xs',
             )}
           >
-            {f} <span className="tabular text-text-3">{counts[f]}</span>
+            {LABEL[f]}{' '}
+            {counts[f] != null ? <span className="tabular text-text-3">{counts[f]}</span> : null}
           </button>
         ))}
       </div>
-      <Card className="overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[720px] text-sm">
-            <thead className="border-b border-border bg-surface-2 text-left text-xs text-text-3">
-              <tr>
-                <th className="px-5 py-2.5 font-medium">Producto</th>
-                <th className="px-3 py-2.5 font-medium">Estado</th>
-                <th className="px-3 py-2.5 font-medium">Afiliación</th>
-                <th className="px-3 py-2.5 text-right font-medium">Precio</th>
-                <th className="px-3 py-2.5 text-right font-medium">CPA objetivo / realista</th>
-                <th className="px-5 py-2.5 text-right font-medium">Datos comprobados</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border">
-              {list.map((p) => {
-                const e = econ(p, economics);
-                return (
-                  <tr
-                    key={p.id}
-                    className="cursor-pointer hover:bg-surface-2"
-                    onClick={() => {
-                      window.location.hash = productHref(p.id);
-                    }}
-                  >
-                    <td className="px-5 py-3">
-                      <a href={productHref(p.id)} className="font-medium hover:underline">
-                        {p.name}
-                      </a>
-                      <p className="tabular text-xs text-text-3">
-                        {p.id} · {p.niche ?? 'Nicho sin registrar'}
-                      </p>
-                    </td>
-                    <td className="px-3 py-3">
-                      <StatusBadge status={p.status} kind="product" />
-                    </td>
-                    <td className="px-3 py-3">
-                      <AffiliationBadge status={p.affiliation_status} />
-                    </td>
-                    <td className="tabular px-3 py-3 text-right">
-                      {typeof p.economics.price?.value === 'number' ? (
-                        formatUsd(p.economics.price.value)
-                      ) : (
-                        <span className="text-text-3">—</span>
-                      )}
-                    </td>
-                    <td className="tabular px-3 py-3 text-right">
-                      {e.computable && e.realisticCpa != null ? (
-                        <span
-                          className={e.passesEconomics ? 'text-success-text' : 'text-danger-text'}
-                        >
-                          {formatUsd(e.targetCpa)} / {formatUsd(e.realisticCpa)}
-                        </span>
-                      ) : (
-                        <span className="text-text-3">—</span>
-                      )}
-                    </td>
-                    <td className="tabular px-5 py-3 text-right text-text-2">
-                      {confirmed(p)} de 10
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      </Card>
+      {filter === 'radar' ? (
+        <MarketRadar />
+      ) : (
+        <Card className="overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[720px] text-sm">
+              <thead className="border-b border-border bg-surface-2 text-left text-xs text-text-3">
+                <tr>
+                  <th className="px-5 py-2.5 font-medium">Producto</th>
+                  <th className="px-3 py-2.5 font-medium">Estado</th>
+                  <th className="px-3 py-2.5 font-medium">Afiliación</th>
+                  <th className="px-3 py-2.5 text-right font-medium">Precio</th>
+                  <th className="px-3 py-2.5 text-right font-medium">CPA objetivo / realista</th>
+                  <th className="px-5 py-2.5 text-right font-medium">Datos comprobados</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {list.map((p) => {
+                  const e = econ(p, economics);
+                  return (
+                    <tr
+                      key={p.id}
+                      className="cursor-pointer hover:bg-surface-2"
+                      onClick={() => {
+                        window.location.hash = productHref(p.id);
+                      }}
+                    >
+                      <td className="px-5 py-3">
+                        <a href={productHref(p.id)} className="font-medium hover:underline">
+                          {p.name}
+                        </a>
+                        <p className="tabular text-xs text-text-3">
+                          {p.id} · {p.niche ?? 'Nicho sin registrar'}
+                        </p>
+                      </td>
+                      <td className="px-3 py-3">
+                        <StatusBadge status={p.status} kind="product" />
+                      </td>
+                      <td className="px-3 py-3">
+                        <AffiliationBadge status={p.affiliation_status} />
+                      </td>
+                      <td className="tabular px-3 py-3 text-right">
+                        {typeof p.economics.price?.value === 'number' ? (
+                          formatUsd(p.economics.price.value)
+                        ) : (
+                          <span className="text-text-3">—</span>
+                        )}
+                      </td>
+                      <td className="tabular px-3 py-3 text-right">
+                        {e.computable && e.realisticCpa != null ? (
+                          <span
+                            className={e.passesEconomics ? 'text-success-text' : 'text-danger-text'}
+                          >
+                            {formatUsd(e.targetCpa)} / {formatUsd(e.realisticCpa)}
+                          </span>
+                        ) : (
+                          <span className="text-text-3">—</span>
+                        )}
+                      </td>
+                      <td className="tabular px-5 py-3 text-right text-text-2">
+                        {confirmed(p)} de 10
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </Card>
+      )}
     </>
   );
 }
@@ -436,6 +449,7 @@ export function ProductoPage({ id }: { id: string }) {
               affiliatedAt={p.affiliated_at}
             />
           ) : null}
+          {p.status !== 'descartado' ? <ProductFeedback productId={p.id} /> : null}
           {p.market_signals?.temperature != null || p.links?.length ? (
             <Card>
               <CardContent className="space-y-3">

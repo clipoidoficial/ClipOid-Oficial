@@ -18,6 +18,7 @@ import { useEffect, useState } from 'react';
 import { productHref } from '@/app/route';
 import { AffiliationBadge, type AffiliationStatus } from '@/components/affiliation';
 import { Markdown } from '@/components/markdown';
+import { ProductFeedback } from '@/components/market-radar';
 import { ToolLogo } from '@/components/tool-logo';
 import { Badge } from '@/components/ui/badge';
 import { isPreview, supabase } from '@/lib/supabase';
@@ -461,6 +462,10 @@ function OpportunityCard({
           {p.next_step}
         </p>
       ) : null}
+
+      <div className="mt-3 border-t border-border pt-3">
+        <ProductFeedback productId={c.id} compact />
+      </div>
 
       <div className="mt-3 flex flex-wrap gap-3 text-sm">
         <a href={productHref(c.id)} className="font-medium text-accent-text hover:underline">
