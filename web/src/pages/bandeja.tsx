@@ -18,6 +18,7 @@ import { PageHeader } from '@/app/shell';
 import { productHref } from '@/app/route';
 import { AgentAvatar } from '@/components/agent-avatar';
 import { Markdown } from '@/components/markdown';
+import { RoundReport } from '@/components/round-report';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -323,50 +324,54 @@ function Detail({
         ) : null}
 
         {/* Contenido */}
-        <section>
-          <h3 className="mb-2 text-sm font-semibold text-text">Entrega</h3>
-          {item.content_md ? (
-            <div className="rounded-xl border border-border px-5 py-4">
-              <Markdown text={item.content_md} />
-            </div>
-          ) : (
-            <p className="text-sm text-text-3">El agente no incluyó un resumen escrito.</p>
-          )}
-          {item.files.length ? (
-            <ul className="mt-3 flex flex-wrap gap-2">
-              {item.files.map((f, i) =>
-                f.url ? (
-                  <li key={i}>
-                    <a
-                      href={f.url}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-md border border-border px-2.5 py-1 text-sm hover:bg-surface-2"
-                    >
-                      <FileText className="size-4" aria-hidden />
-                      {f.name ?? `Archivo ${i + 1}`}
-                    </a>
-                  </li>
-                ) : null,
-              )}
-            </ul>
-          ) : null}
-          {Object.keys(item.content).length ? (
-            <div className="mt-3">
-              <button
-                onClick={() => setRaw((r) => !r)}
-                className="text-xs text-text-3 hover:text-text"
-              >
-                {raw ? 'Ocultar datos completos' : 'Ver datos completos'}
-              </button>
-              {raw ? (
-                <pre className="mt-2 max-h-80 overflow-auto rounded-lg bg-surface-2 p-3 text-xs">
-                  {JSON.stringify(item.content, null, 2)}
-                </pre>
-              ) : null}
-            </div>
-          ) : null}
-        </section>
+        {item.type === 'informe_ronda' ? (
+          <RoundReport content={item.content as never} markdown={item.content_md} />
+        ) : (
+          <section>
+            <h3 className="mb-2 text-sm font-semibold text-text">Entrega</h3>
+            {item.content_md ? (
+              <div className="rounded-xl border border-border px-5 py-4">
+                <Markdown text={item.content_md} />
+              </div>
+            ) : (
+              <p className="text-sm text-text-3">El agente no incluyó un resumen escrito.</p>
+            )}
+            {item.files.length ? (
+              <ul className="mt-3 flex flex-wrap gap-2">
+                {item.files.map((f, i) =>
+                  f.url ? (
+                    <li key={i}>
+                      <a
+                        href={f.url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1.5 rounded-md border border-border px-2.5 py-1 text-sm hover:bg-surface-2"
+                      >
+                        <FileText className="size-4" aria-hidden />
+                        {f.name ?? `Archivo ${i + 1}`}
+                      </a>
+                    </li>
+                  ) : null,
+                )}
+              </ul>
+            ) : null}
+            {Object.keys(item.content).length ? (
+              <div className="mt-3">
+                <button
+                  onClick={() => setRaw((r) => !r)}
+                  className="text-xs text-text-3 hover:text-text"
+                >
+                  {raw ? 'Ocultar datos completos' : 'Ver datos completos'}
+                </button>
+                {raw ? (
+                  <pre className="mt-2 max-h-80 overflow-auto rounded-lg bg-surface-2 p-3 text-xs">
+                    {JSON.stringify(item.content, null, 2)}
+                  </pre>
+                ) : null}
+              </div>
+            ) : null}
+          </section>
+        )}
 
         {/* Decisión */}
         {history ? null : (

@@ -52,7 +52,7 @@ Un experto sabe si está acertando. En cada ronda, Hugo:
 
 ## Qué te entrega
 
-- **Informe de la ronda:** dónde buscó y por qué repartió así, la tabla comparativa, los candidatos con su economía y cómo se anunciarían, los descartes con motivo, el top 3 para anuncios (o «ninguno» y por qué), la siguiente acción con responsable, su recomendación y su **autoevaluación**. Cierra con un resumen de 5 líneas.
+- **Informe de la ronda:** un titular con lo más importante; por cada candidato, **por qué es una oportunidad**, sus señales, cómo se vendería en un anuncio y sus riesgos; dónde buscó y por qué repartió así, la tabla comparativa, los candidatos con su economía y cómo se anunciarían, los descartes con motivo, el top 3 para anuncios (o «ninguno» y por qué), la siguiente acción con responsable, su recomendación y su **autoevaluación**. Cierra con un resumen de 5 líneas.
 - **Brief de cada producto que pasa la puerta:** qué es, para quién, por qué ahora, sus números, las reglas de anuncios del productor, los riesgos y sus primeras ideas de ángulo. Al aprobarlo, empieza a trabajar el resto del equipo.
 
 Una ronda sin candidatos también es un buen resultado si explica por qué y propone por dónde seguir.
@@ -160,7 +160,16 @@ Del contexto que devuelve `agent_claim_task`:
   "thesis": "…",
   "limitations": ["Whop sin sesión"],
   "reviewed": 25,
-  "candidates": ["R8-01", "R8-02"],
+  "headline": "Una frase con lo más importante: «ClickBank tiene la mejor oferta de la ronda: 48 US$ por venta y gravity 52»",
+  "candidates": [
+    {
+      "id": "R8-01",
+      "why": "Por qué es una oportunidad, en 1–2 frases con cifras",
+      "signals": "Hotmart 81° · 4,9★ (96)",
+      "ad_angle": "Cómo se vendería en un anuncio, en una frase",
+      "risks": ["Riesgo principal"]
+    }
+  ],
   "passed_gate": ["R8-02"],
   "discarded": [
     { "id": "R8-03", "reason": "…" },
