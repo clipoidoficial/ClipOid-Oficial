@@ -14,7 +14,11 @@ Del contexto que devuelve `agent_claim_task`:
 - `open_products`: productos en NUEVO, EN INVESTIGACIÓN o PENDIENTE DE INFORMACIÓN, con su economía, su puerta (`gate.missing_confirmed`) y su próximo paso. **Son tus pendientes.**
 - `recent_learnings`: lo aprendido en rondas anteriores. No repitas errores ya registrados.
 - `settings.gate.model_criteria`: criterios del modelo. `settings.economics`: parámetros de las fórmulas.
-- `task.extra_instructions`: lo que pidió un socio (nicho, prioridades o un rechazo previo). Manda sobre los parámetros.
+- `task.extra_instructions`: lo que pidió un socio (nicho, prioridades o un rechazo previo). Manda sobre los parámetros. Si empieza por `Encargo:`, es uno de estos:
+  - `ronda_abierta`: ronda completa sin nicho fijo, en los `Idiomas:` indicados.
+  - `ronda_nicho`: ronda completa en el `Nicho:` indicado; tu tesis lo confirma o lo descarta.
+  - `verificar_producto`: solo el `Producto:` indicado. Completa sus datos de la puerta y, si la pasa, entrega su brief; si no, entrega un informe corto con lo que falta. Sin búsqueda nueva.
+  - `analizar_enlace`: solo el producto del `Enlace:`. Identifica plataforma y oferta, calcula su economía y aplica la puerta. Si merece seguimiento, regístralo como producto. Entrega un informe corto con el veredicto. Sin búsqueda nueva.
 - `params`: lo que los socios ajustan en Oficina → Hugo → Parámetros, sin tocar este manual:
   - `fichas`: máximo de productos que miras por ronda.
   - `idiomas`: idiomas de las ofertas que buscas.

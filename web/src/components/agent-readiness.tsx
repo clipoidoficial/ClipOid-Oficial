@@ -18,6 +18,7 @@ import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { ToolLogo } from '@/components/tool-logo';
 import { isPreview, supabase } from '@/lib/supabase';
 import { cn } from '@/lib/utils';
 
@@ -336,11 +337,15 @@ export function AgentReadiness({
   agentKey,
   agentName,
   onGoTo,
+  view = 'checklist',
 }: {
   agentKey: string;
   agentName: string;
   onGoTo?: (tab: string) => void;
+  /** checklist = pestaña Preparación · tools = pestaña Herramientas */
+  view?: 'checklist' | 'tools';
 }) {
+  const [openTool, setOpenTool] = useState<string | null>(null);
   const [tools, setTools] = useState<AgentTool[]>([]);
   const [catalog, setCatalog] = useState<Tool[]>([]);
   const [readiness, setReadiness] = useState<Readiness | null>(null);
@@ -525,6 +530,111 @@ export function AgentReadiness({
     toast.success(`${agentName} buscará también en ${p.name.trim()}`);
   };
 
+  if (view === 'tools') {
+    const reqTools = tools.filter((t) => t.required);
+    const reqOk = reqTools.filter((t) => ['conectada', 'no_aplica'].includes(t.tool.status)).length;
+    const grid = (list: AgentTool[], withFees: boolean) => (
+      <>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {list.map((t) => (
+            <ToolTile
+              key={t.tool.key}
+              t={t}
+              selected={openTool === t.tool.key}
+              feesVerified={withFees ? fees.includes(t.tool.key) : undefined}
+              onClick={() => setOpenTool((k) => (k === t.tool.key ? null : t.tool.key))}
+            />
+          ))}
+        </div>
+        {list.some((t) => t.tool.key === openTool)
+          ? list
+              .filter((t) => t.tool.key === openTool)
+              .map((t) => (
+                <ToolCard
+                  key={t.tool.key}
+                  t={t}
+                  expanded
+                  feesVerified={withFees ? fees.includes(t.tool.key) : undefined}
+                  onStatus={(st, acc) => void setToolStatus(t.tool.key, st, acc)}
+                  onRemove={() => {
+                    setOpenTool(null);
+                    void removeTool(t.tool.key);
+                  }}
+                />
+              ))
+          : null}
+      </>
+    );
+    return (
+      <div className="space-y-8">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h3 className="text-lg font-semibold tracking-tight text-text">
+              Herramientas necesarias
+            </h3>
+            <p className="mt-0.5 text-sm text-text-2">
+              Lo que {agentName} usa para trabajar. Toca una para ver cómo conectarla.
+            </p>
+          </div>
+          {reqTools.length ? (
+            <Badge
+              tone={reqOk === reqTools.length ? 'success' : 'warning'}
+              className="h-7 px-3 text-sm"
+            >
+              {reqOk} de {reqTools.length} obligatorias conectadas
+            </Badge>
+          ) : null}
+        </div>
+
+        {platforms.length || agentKey === 'cazador' ? (
+          <section className="space-y-3">
+            <div>
+              <h4 className="text-sm font-semibold uppercase tracking-wide text-text-3">
+                Plataformas de productos
+              </h4>
+              <p className="mt-0.5 text-sm text-text-2">
+                Compara los productos de todas en una sola tabla: gana el mejor, venga de donde
+                venga.
+              </p>
+            </div>
+            {grid(platforms, true)}
+            <div className="flex flex-wrap items-center gap-3">
+              {unused.some(isPlatform) ? (
+                <AddTool
+                  label="Añadir del catálogo:"
+                  tools={unused.filter(isPlatform)}
+                  onAdd={(k, req) => void addTool(k, req)}
+                />
+              ) : null}
+              <NewPlatform onCreate={(p) => void createPlatform(p)} />
+            </div>
+          </section>
+        ) : null}
+
+        <section className="space-y-3">
+          <h4 className="text-sm font-semibold uppercase tracking-wide text-text-3">
+            Herramientas de trabajo
+          </h4>
+          {grid(others, false)}
+          {unused.some((t) => !isPlatform(t)) ? (
+            <AddTool
+              label="Añadir herramienta:"
+              tools={unused.filter((t) => !isPlatform(t))}
+              onAdd={(k, req) => void addTool(k, req)}
+            />
+          ) : null}
+        </section>
+
+        {agentKey === 'pauta_meta' ? <AdAccounts onCount={setAccountsCount} /> : null}
+
+        <p className="text-xs text-text-3">
+          Las herramientas son compartidas: si conectas Hotmart para Hugo, queda conectada para
+          todos los agentes que la usen. Nunca se guardan contraseñas aquí, solo qué cuenta se usó.
+        </p>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-5">
       {/* Resumen */}
@@ -605,6 +715,10 @@ export function AgentReadiness({
                     {c.ok ? 'Quitar revisión' : 'Confirmo que está bien'}
                   </Button>
                 </div>
+              ) : c.id === 'tools' && onGoTo ? (
+                <Button size="sm" variant="ghost" onClick={() => onGoTo('herramientas')}>
+                  Ver herramientas
+                </Button>
               ) : c.id === 'knowledge' && !c.ok && onGoTo ? (
                 <Button size="sm" variant="ghost" onClick={() => onGoTo('conocimiento')}>
                   Añadir
@@ -618,63 +732,73 @@ export function AgentReadiness({
         Si alguien cambia el manual o los parámetros, la revisión se borra sola y hay que volver a
         confirmarla.
       </p>
-
-      {/* Plataformas */}
-      {platforms.length || agentKey === 'cazador' ? (
-        <section className="space-y-3">
-          <h3 className="text-md font-semibold text-text">Dónde busca {agentName}</h3>
-          <p className="text-sm text-text-2">
-            {agentName} revisa todas estas plataformas y compara los productos en una sola tabla:
-            gana el mejor, venga de donde venga. Sin sesión iniciada solo ve las páginas públicas.
-            Una plataforma sin tarifas verificadas necesita el dato de comisión por venta de su
-            panel para que el producto pueda pasar el filtro.
-          </p>
-          {platforms.map((t) => (
-            <ToolCard
-              key={t.tool.key}
-              t={t}
-              feesVerified={fees.includes(t.tool.key)}
-              onStatus={(s, acc) => void setToolStatus(t.tool.key, s, acc)}
-              onRemove={() => void removeTool(t.tool.key)}
-            />
-          ))}
-          {unused.some(isPlatform) ? (
-            <AddTool
-              label="Añadir plataforma del catálogo:"
-              tools={unused.filter(isPlatform)}
-              onAdd={(k, req) => void addTool(k, req)}
-            />
-          ) : null}
-          <NewPlatform onCreate={(p) => void createPlatform(p)} />
-        </section>
-      ) : null}
-
-      {/* Herramientas */}
-      <section className="space-y-3">
-        <h3 className="text-md font-semibold text-text">Herramientas de {agentName}</h3>
-        {others.map((t) => (
-          <ToolCard
-            key={t.tool.key}
-            t={t}
-            onStatus={(s, acc) => void setToolStatus(t.tool.key, s, acc)}
-            onRemove={() => void removeTool(t.tool.key)}
-          />
-        ))}
-        {unused.some((t) => !isPlatform(t)) ? (
-          <AddTool
-            label="Añadir herramienta:"
-            tools={unused.filter((t) => !isPlatform(t))}
-            onAdd={(k, req) => void addTool(k, req)}
-          />
-        ) : null}
-        <p className="text-xs text-text-3">
-          Las herramientas son compartidas: si conectas Hotmart para Hugo, queda conectada para
-          todos los agentes que la usen.
-        </p>
-      </section>
-
-      {agentKey === 'pauta_meta' ? <AdAccounts onCount={setAccountsCount} /> : null}
     </div>
+  );
+}
+
+function ToolTile({
+  t,
+  selected,
+  feesVerified,
+  onClick,
+}: {
+  t: AgentTool;
+  selected: boolean;
+  feesVerified?: boolean;
+  onClick: () => void;
+}) {
+  const ok = t.tool.status === 'conectada' || t.tool.status === 'no_aplica';
+  const s = STATUS[t.tool.status];
+  return (
+    <button
+      onClick={onClick}
+      aria-expanded={selected}
+      className={cn(
+        'flex items-center gap-3 rounded-2xl border bg-surface p-4 text-left shadow-xs transition-all hover:-translate-y-0.5 hover:shadow-sm',
+        selected ? 'border-accent ring-2 ring-accent/20' : 'border-border',
+      )}
+    >
+      <ToolLogo toolKey={t.tool.key} name={t.tool.name} size={48} />
+      <span className="min-w-0 flex-1">
+        <span className="block truncate font-medium text-text">
+          {t.tool.name.replace(/ \(.*\)$/, '')}
+        </span>
+        <span className="mt-1 flex flex-wrap items-center gap-1.5">
+          <span
+            className={cn(
+              'inline-flex items-center gap-1 text-xs font-medium',
+              ok
+                ? 'text-success-text'
+                : t.tool.status === 'en_construccion'
+                  ? 'text-info-text'
+                  : 'text-warning-text',
+            )}
+          >
+            <span
+              className={cn(
+                'size-1.5 rounded-full',
+                ok
+                  ? 'bg-success-text'
+                  : t.tool.status === 'en_construccion'
+                    ? 'bg-info-text'
+                    : 'bg-warning-text',
+              )}
+            />
+            {s.label}
+          </span>
+          <span className="text-xs text-text-3">· {t.required ? 'Obligatoria' : 'Opcional'}</span>
+        </span>
+        {feesVerified !== undefined ? (
+          <span className="mt-0.5 block text-[11px] text-text-3">
+            {feesVerified ? 'Tarifas verificadas' : 'Tarifas sin verificar'}
+          </span>
+        ) : t.tool.account_label && ok ? (
+          <span className="mt-0.5 block truncate text-[11px] text-text-3">
+            {t.tool.account_label}
+          </span>
+        ) : null}
+      </span>
+    </button>
   );
 }
 
@@ -683,13 +807,15 @@ function ToolCard({
   feesVerified,
   onStatus,
   onRemove,
+  expanded,
 }: {
   t: AgentTool;
   feesVerified?: boolean;
   onStatus: (s: ToolStatus, account: string | null) => void;
   onRemove: () => void;
+  expanded?: boolean;
 }) {
-  const [open, setOpen] = useState(t.required && t.tool.status === 'falta');
+  const [open, setOpen] = useState(expanded ?? (t.required && t.tool.status === 'falta'));
   const [account, setAccount] = useState(t.tool.account_label ?? t.tool.account_hint ?? '');
   const s = STATUS[t.tool.status];
   const actionable = ['sesion', 'conector', 'secreto'].includes(t.tool.kind);

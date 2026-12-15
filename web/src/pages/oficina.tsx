@@ -1,5 +1,6 @@
 import {
   BookMarked,
+  Wrench,
   ListChecks,
   ClipboardList,
   Paintbrush,
@@ -12,7 +13,8 @@ import {
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { PageHeader } from '@/app/shell';
-import { AgentKnowledge, TaskForm } from '@/components/agent-knowledge';
+import { AgentKnowledge } from '@/components/agent-knowledge';
+import { TaskAssign } from '@/components/task-assign';
 import { AgentReadiness, useReadinessMap } from '@/components/agent-readiness';
 import { NewAgentWizard } from '@/components/new-agent-wizard';
 import { Badge } from '@/components/ui/badge';
@@ -324,7 +326,7 @@ export function OficinaPage({ initialSlug }: { initialSlug?: string }) {
             </button>
           ) : null}
           {mode === 'tarea' ? (
-            <TaskForm agentKey={current.key} agentName={current.name} />
+            <TaskAssign agentKey={current.key} agentName={current.name} />
           ) : mode === 'aspecto' ? (
             <LookEditor
               name={current.name}
@@ -361,6 +363,19 @@ export function OficinaPage({ initialSlug }: { initialSlug?: string }) {
                 },
               ]}
               extraTabs={[
+                {
+                  id: 'herramientas',
+                  label: 'Herramientas',
+                  icon: Wrench,
+                  render: (goTo) => (
+                    <AgentReadiness
+                      agentKey={current.key}
+                      agentName={current.name}
+                      onGoTo={goTo}
+                      view="tools"
+                    />
+                  ),
+                },
                 {
                   id: 'conocimiento',
                   label: 'Conocimiento',
