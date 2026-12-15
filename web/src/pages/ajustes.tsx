@@ -141,8 +141,9 @@ function Reglas() {
               ))}
             </div>
             <p className="text-text-2">
-              Criterios del modelo: ticket ≥ 150 US$ · temperatura ≥ 15° · reseñas de menos de 12
-              meses · comisión completa · afiliación en 1 mes como máximo · Meta/TikTok permitidos.
+              Criterios del modelo: ticket ≥ 150 US$ · demanda mínima por plataforma (Hotmart:
+              temperatura · ClickBank: gravity · Whop: calificación) · reseñas de menos de 12 meses
+              · comisión completa · afiliación en 1 mes como máximo · Meta/TikTok permitidos.
             </p>
           </CardContent>
         </Card>

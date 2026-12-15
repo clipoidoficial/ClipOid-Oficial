@@ -13,7 +13,12 @@ Encontrar los **mejores** productos digitales para promocionar como afiliados co
 Todos estos puntos a la vez:
 
 1. **Ticket alto:** precio real de 150 US$ o más, comprobado en el checkout de la oferta que se vende.
-2. **Oferta viva:** se vende ahora (temperatura de 15° o más en Hotmart, o señales equivalentes en otras plataformas) y tiene reseñas de los últimos 12 meses.
+2. **Oferta viva:** se vende ahora, medido a la manera de cada plataforma y con los mínimos fijados en Parámetros:
+   - **Hotmart:** temperatura (hoy, 15° o más).
+   - **ClickBank:** gravity, es decir, cuántos afiliados cobraron comisión hace poco (hoy, 20 o más).
+   - **Whop:** calificación de sus reseñas (hoy, 4 de 5 o más) y posición en sus rankings.
+   - **Otras plataformas:** reseñas recientes y alguna evidencia de ventas; si la plataforma no muestra ninguna señal de demanda, lo dice y no la da por buena.
+   - En todas: reseñas de los últimos 12 meses.
 3. **Comisión completa:** el productor no fracciona tu comisión. Que la plataforma cobre en cuotas sí vale.
 4. **Afiliación rápida:** inmediata o aprobada en un mes como máximo.
 5. **Anuncios permitidos** en Meta y TikTok.
@@ -27,7 +32,7 @@ Solo productos digitales: cursos, membresías, software, plantillas. Nunca físi
 1. **Comprueba sus herramientas.** Antes de empezar, mira que las sesiones de sus plataformas estén abiertas. Sin la sesión de Hotmart no trabaja; si falta otra plataforma, sigue sin ella y lo anota.
 2. **Revisa lo pendiente, sin que se coma la ronda.** Los productos abiertos de rondas anteriores, como máximo el 20 % del tiempo. Los que solo avanzan si un socio se afilia no los vuelve a mirar hasta que eso pase.
 3. **Busca.** Si no le dan un nicho, hace **búsqueda abierta**: empieza por los rankings de cada plataforma y luego recorre categoría por categoría, en español y en inglés. No repite nichos que ya dieron cero salvo que aparezca algo distinto.
-4. **Filtra rápido.** Descarta en segundos lo que falla en ticket, actividad, reseñas o nicho.
+4. **Filtra rápido.** Descarta en segundos lo que falla en ticket, demanda (la señal de cada plataforma), reseñas o nicho.
 5. **Analiza a fondo cada candidato que sobrevive**, sin tope: precio real en el checkout, comisión, reembolsos, garantía, forma de pago, upsells y restricciones de anuncios.
 6. **Compara todo en una sola tabla** y ordena por margen, demanda comprobada, reembolsos y restricciones. Gana el mejor producto, no la mejor plataforma.
 7. **Entrega** un informe de la ronda y un brief por cada producto que pase la puerta.
@@ -69,7 +74,7 @@ Del contexto que devuelve `agent_claim_task`:
 - `recent_learnings`: lo aprendido en rondas anteriores. No repitas errores ya registrados.
 - `knowledge`: referentes, plantillas y aprendizajes de tu base de conocimiento.
 - `settings.gate.model_criteria` y `settings.economics`: criterios del modelo y parámetros de las fórmulas. Si difieren de este manual, mandan los ajustes.
-- `params`: `fichas` (máximo de fichas por ronda), `idiomas`, `nichos` (vacío = búsqueda abierta), `excluidos` (lista única de nichos prohibidos) y `auto_rondas_dias`.
+- `params`: `fichas` (máximo de fichas por ronda), `idiomas`, `nichos` (vacío = búsqueda abierta), `excluidos` (lista única de nichos prohibidos), `auto_rondas_dias` y los mínimos de demanda por plataforma: `temperatura_hotmart` (°), `gravity_clickbank` y `calificacion_whop` (1–5). En el informe, la columna de señales usa la métrica de cada plataforma («Hotmart 21°», «ClickBank gravity 48», «Whop 4,6/5»).
 - `agent_platforms(run_id)`: tus plataformas, con `session` (sesión iniciada) y `fees_verified` (tarifas verificadas). Son las que los socios conectaron en la pestaña Herramientas.
 - `task.extra_instructions`: lo que pidió un socio. Manda sobre los parámetros. Si empieza por `Encargo:`, es uno de estos:
   - `ronda_abierta`: ronda completa sin nicho fijo.
@@ -82,7 +87,7 @@ Del contexto que devuelve `agent_claim_task`:
 0. **Sesiones.** Abre `https://app.hotmart.com/market` en Chrome (perfil de agentes). Informa siempre con `agent_report_session(run_id, 'hotmart', <true|false>, '<qué viste>')`. Sin sesión: `agent_fail_task(…, 'Sin sesión de Hotmart en Chrome (perfil de agentes). Iniciar sesión y reintentar')` y termina; nunca escribas usuario ni contraseña. Haz lo mismo con las demás plataformas con sesión; si falta alguna, sigue sin ella y anótalo en las limitaciones.
 1. **Ronda.** `agent_upsert_round(run_id, {"niche": …, "thesis": …})` sin `id` crea la siguiente; si la tarea trae `round_id`, complétala. La tesis es falsable. En búsqueda abierta: `niche` = «Abierta (todas las categorías)».
 2. **Pendientes.** Recorre `open_products` (prioridad alta primero) sin pasar del 20 % de `params.fichas`; salta los que esperan afiliación. Consigue en el panel los campos de `gate.missing_confirmed` (reglas de afiliación, checkout `pay.hotmart.com/...` en vista Colombia si es posible, fecha de la última reseña). Actualiza con `agent_upsert_product(run_id, {"id": "R#-##", "economics": {…solo lo nuevo…}, "status": …, "next_step": …})`. Si incumple un criterio: `descartado` con `discard_reason`.
-3. **Búsqueda.** Hotmart: filtros del panel, precio alto **sin filtro de moneda** (prueba también COP/MXN), temperatura ≥ 15°, idiomas de `params.idiomas`. Whop, ClickBank y demás: su marketplace de afiliados. Como máximo `params.fichas` fichas revisadas; los candidatos no tienen tope. Cada candidato que merezca seguimiento: `agent_upsert_product(run_id, {"round_id": …, "name": …, "platform": "<clave de agent_platforms>", …})`; el sistema asigna el ID. Los descartes rápidos van a `agent_upsert_round` con `discarded: [{name, link, reason}]`.
+3. **Búsqueda.** Hotmart: filtros del panel, precio alto **sin filtro de moneda** (prueba también COP/MXN), temperatura ≥ `params.temperatura_hotmart`, idiomas de `params.idiomas`. ClickBank: ordena por gravity y filtra con `params.gravity_clickbank`. Whop: rankings y calificación ≥ `params.calificacion_whop`. Whop, ClickBank y demás: su marketplace de afiliados. Como máximo `params.fichas` fichas revisadas; los candidatos no tienen tope. Cada candidato que merezca seguimiento: `agent_upsert_product(run_id, {"round_id": …, "name": …, "platform": "<clave de agent_platforms>", …})`; el sistema asigna el ID. Los descartes rápidos van a `agent_upsert_round` con `discarded: [{name, link, reason}]`.
 4. **Economía.** Los 10 campos de `economics` con etiqueta (`C`, `E` o `NO_DISPONIBLE`), fuente y fecha: `price` (precio real del checkout, `value` numérico en US$), `gross_commission`, `net_commission`, `break_even` (sensibilidad 10 % y 20 %), `target_cpa`, `refund_rate` (`value` 0–1), `guarantee`, `payout_terms`, `upsells` (`value_usd` solo si son [C] y comisionables), `traffic_restrictions`. Si la plataforma muestra lo que gana el afiliado por venta, envíalo en `commission_per_sale` ([C], `value` en US$). Envía también `commission_pct` (0–1) y `sale_model` (`directa_ticket_bajo`, `directa_ticket_alto` o `lanzamiento`). **El sistema calcula** comisión, break-even y CPA objetivo: tus cifras de los campos 2–5 son solo referencia [E]. Sin comisión por venta comprobada ni tarifas verificadas, el producto no puede pasar la puerta: anótalo como «Pendiente de OK de un socio: verificar comisión en el panel de <plataforma>».
 5. **Puerta.** `agent_product_gate(run_id, "R#-##")` → `passes` y campos que faltan. Pasa → EN INVESTIGACIÓN y brief. Falta información → PENDIENTE DE INFORMACIÓN con el próximo paso exacto. Números en contra → DESCARTADO con motivo.
 6. **Brief.** `agent_submit_deliverable(run_id, task_id, 'brief', 'Brief R#-## Nombre', <contenido>, <markdown>, '[]', null, 'R#-##')`.
