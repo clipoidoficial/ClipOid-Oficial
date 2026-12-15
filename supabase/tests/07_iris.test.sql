@@ -102,7 +102,7 @@ select tests.as_user('socio1@test.local');
 insert into rounds (id, number, round_date, niche) values ('R92', 92, current_date, 'Prueba Iris');
 insert into tasks (agent, title, round_id, status, priority) values ('cazador', 'Ronda 92', 'R92', 'lista', 80);
 
-select plan(25);
+select plan(32);
 
 -- ================================================================ RADAR DE ANUNCIOS
 select tests.as_agent();
@@ -114,9 +114,23 @@ select is(agent_ad_watch(tests.get('run')::uuid, jsonb_build_array(
     'angle_type', 'deseo', 'started_on', (current_date - 10)::text, 'active', false, 'seen_on', (current_date - 6)::text),
   jsonb_build_object('ad_id', 'A3', 'advertiser', 'Otro', 'niche', 'Repostería profesional',
     'angle_type', 'dolor', 'started_on', (current_date - 3)::text))), 3, 'Iris guarda 3 anuncios en su radar');
-select is((select verdict from ad_radar where ad_id = 'A1'), 'ganador', '30 días activo = ganador');
-select is((select verdict from ad_radar where ad_id = 'A2'), 'muerte_rapida', 'Apagado a los 4 días = muerte rápida');
-select is((select verdict from ad_radar where ad_id = 'A3'), 'en_prueba', '3 días = en prueba');
+select is((select longevity || '/' || verdict from ad_radar where ad_id = 'A1'), 'larga/sin_evaluar',
+  '30 días activo es longevo, pero no ganador por sí solo');
+select is((select longevity from ad_radar where ad_id = 'A2'), 'murio_rapido', 'Apagado a los 4 días = murió rápido');
+select is((select longevity from ad_radar where ad_id = 'A3'), 'corta', '3 días = longevidad corta');
+
+-- Ganador solo con señales que vayan más allá de los días
+select throws_like($$select agent_ad_watch(tests.get('run')::uuid, '[{"ad_id":"A1","advertiser":"Escuela Dulce",
+  "verdict":"ganador","winner_signals":["longevidad","variantes"],"verdict_why":"Lleva 30 días"}]')$$,
+  '%no se puede llamar ganador%', 'Días y variantes no bastan para llamarlo ganador');
+select throws_like($$select agent_ad_watch(tests.get('run')::uuid, '[{"ad_id":"A1","advertiser":"Escuela Dulce",
+  "verdict":"ganador","winner_signals":["longevidad","variantes","creativo_replicado"]}]')$$,
+  '%sin explicar por qué%', 'Un ganador explica por qué');
+select lives_ok($$select agent_ad_watch(tests.get('run')::uuid, '[{"ad_id":"A1","advertiser":"Escuela Dulce",
+  "verdict":"ganador","winner_score":82,"winner_signals":["longevidad","variantes","creativo_replicado"],
+  "verdict_why":"3 versiones activas y 2 afiliados copian el creativo","landing_url":"https://escuela.example/clase",
+  "landing_analysis":{"page_type":"captacion","media":["video"]}}]')$$, 'Ganador con señales, motivo y su landing');
+select is((select verdict from ad_radar where ad_id = 'A1'), 'ganador', 'El veredicto es de Iris, no del calendario');
 
 -- Lo vuelve a ver: A3 sigue activo y no se duplica
 select agent_ad_watch(tests.get('run')::uuid, '[{"ad_id":"A3","advertiser":"Otro","variants":4}]');
@@ -202,6 +216,14 @@ select throws_like($$select agent_submit_deliverable(tests.get('run')::uuid, tes
 select throws_like($$select agent_submit_deliverable(tests.get('run')::uuid, tests.get('t4')::uuid, 'mapa_nicho', 'M',
   '{"verdict":{"decision":"avanzar","reasons":["x"]},"ads_analyzed":15,"recommendation":[{"angle":"a"}]}')$$,
   '%Lola, Coco y Max%', 'Avanzar exige lo que necesitan Lola, Coco y Max');
+select throws_like($$select agent_submit_deliverable(tests.get('run')::uuid, tests.get('t4')::uuid, 'mapa_nicho', 'M',
+  '{"verdict":{"decision":"descartar","reasons":["x"]},"ads_analyzed":15,
+    "ads":[{"advertiser":"X","days_active":60,"verdict":"ganador","winner_signals":["longevidad"]}]}')$$,
+  '%no se puede llamar ganador%', 'El mapa no acepta ganadores solo por días');
+select throws_like($$select agent_submit_deliverable(tests.get('run')::uuid, tests.get('t4')::uuid, 'mapa_nicho', 'M',
+  '{"verdict":{"decision":"descartar","reasons":["x"]},"ads_analyzed":15,
+    "ads":[{"advertiser":"X","verdict":"ganador","winner_signals":["longevidad","variantes","interaccion"],"verdict_why":"y"}]}')$$,
+  '%sin análisis a fondo%', 'Si hay ganadores, Iris tiene que analizar sus landings');
 
 -- ================================================================ MEMORIA
 select tests.as_agent();
@@ -210,6 +232,8 @@ select is((agent_iris_memory(tests.get('run')::uuid, tests.get('p1')) -> 'angle_
   'identidad', 'La memoria dice qué tipo de ángulo gana en el nicho');
 select is((agent_iris_memory(tests.get('run')::uuid, tests.get('p1')) -> 'hugo_reliability' ->> 'contradicted')::int,
   1, 'La memoria lleva la cuenta de lo que Iris contradijo a Hugo');
+select is(jsonb_array_length(agent_iris_memory(tests.get('run')::uuid, tests.get('p1')) -> 'landing_patterns'), 1,
+  'La memoria guarda lo que funciona en las landings de los ganadores');
 
 select * from finish();
 rollback;

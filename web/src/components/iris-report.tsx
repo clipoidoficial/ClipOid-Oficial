@@ -9,6 +9,7 @@ import {
   CheckCircle2,
   ChevronDown,
   ExternalLink,
+  FileSearch,
   HelpCircle,
   Megaphone,
   Target,
@@ -36,6 +37,9 @@ interface Ad {
   hook?: string;
   angle_type?: string;
   verdict?: string;
+  winner_score?: number;
+  winner_signals?: string[];
+  verdict_why?: string;
 }
 interface Check {
   claim: string;
@@ -78,6 +82,21 @@ export interface NicheMap {
     hook_example?: string;
     why?: string;
   }[];
+  deep_dives?: {
+    advertiser?: string;
+    landing_url?: string;
+    page_type?: string;
+    headline?: string;
+    key_words?: string[];
+    media?: string[];
+    video_seconds?: number;
+    proof?: string[];
+    cta?: string;
+    price_shown?: boolean;
+    coherent_with_ad?: boolean;
+    why_it_works?: string;
+  }[];
+  content_patterns?: { winning_formats?: string[]; losing_formats?: string[]; reading?: string };
   handoff?: Record<'lola' | 'coco' | 'max', Record<string, unknown> | undefined>;
   limitations?: string[];
 }
@@ -129,9 +148,22 @@ const VERDICT_BG: Record<Tone, string> = {
 };
 const AD_VERDICT: Record<string, { label: string; tone: Tone }> = {
   ganador: { label: 'Ganador', tone: 'success' },
-  muerte_rapida: { label: 'Murió rápido', tone: 'danger' },
-  apagado: { label: 'Apagado', tone: 'neutral' },
-  en_prueba: { label: 'En prueba', tone: 'info' },
+  prometedor: { label: 'Prometedor', tone: 'info' },
+  neutral: { label: 'Neutral', tone: 'neutral' },
+  perdedor: { label: 'Perdedor', tone: 'danger' },
+};
+const SIGNAL: Record<string, string> = {
+  longevidad: 'Longevo',
+  variantes: 'Varias versiones',
+  iteracion: 'Sigue iterando',
+  escala_anunciante: 'Anunciante que escala',
+  creativo_replicado: 'Otros lo copian',
+  convergencia: 'Ángulo validado por varios',
+  multiplataforma: 'Varias plataformas',
+  alcance_ue: 'Alcance comprobado (UE)',
+  interaccion: 'Comentarios de compra',
+  embudo_vivo: 'Embudo funcionando',
+  ventas_visibles: 'Ventas visibles',
 };
 const HANDOFF = [
   { key: 'lola', who: 'Lola · landing' },
@@ -234,8 +266,7 @@ export function IrisReport({
   const v = decision ? VERDICT[decision] : undefined;
   const ads = [...(content.ads ?? [])].sort((a, b) => (b.days_active ?? 0) - (a.days_active ?? 0));
   const winners = content.timing?.winners ?? ads.filter((a) => a.verdict === 'ganador').length;
-  const quick =
-    content.timing?.quick_deaths ?? ads.filter((a) => a.verdict === 'muerte_rapida').length;
+  const quick = content.timing?.quick_deaths ?? ads.filter((a) => a.verdict === 'perdedor').length;
   const cpa = content.prediction?.cpa_usd;
   const cpaHigh = cpa?.at(-1);
   const cpaFits = cpaHigh != null && targetCpa != null ? cpaHigh <= targetCpa : null;
@@ -298,7 +329,7 @@ export function IrisReport({
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         {[
           { label: 'Anuncios analizados', value: content.ads_analyzed ?? ads.length },
-          { label: 'Ganadores', value: winners, hint: 'activos muchos días' },
+          { label: 'Ganadores', value: winners, hint: 'con varias señales' },
           { label: 'Murieron rápido', value: quick, hint: 'menos de 7 días' },
           {
             label: 'Oferta',
@@ -412,8 +443,28 @@ export function IrisReport({
                     <p className="text-xs text-text-3">
                       {[a.angle_type, a.format].filter(Boolean).join(' · ')}
                     </p>
+                    {a.winner_signals?.length ? (
+                      <p className="mt-1 flex flex-wrap gap-1">
+                        {a.winner_signals.map((sg) => (
+                          <span
+                            key={sg}
+                            className="rounded-full bg-surface-2 px-2 py-0.5 text-xs text-text-2"
+                          >
+                            {SIGNAL[sg] ?? sg}
+                          </span>
+                        ))}
+                      </p>
+                    ) : null}
+                    {a.verdict_why ? (
+                      <p className="mt-0.5 text-xs text-text-2">{a.verdict_why}</p>
+                    ) : null}
                   </div>
-                  {av ? <Badge tone={av.tone}>{av.label}</Badge> : null}
+                  {av ? (
+                    <Badge tone={av.tone}>
+                      {av.label}
+                      {a.winner_score != null ? ` · ${a.winner_score}` : ''}
+                    </Badge>
+                  ) : null}
                   {a.library_url ? (
                     <a
                       href={a.library_url}
@@ -437,6 +488,106 @@ export function IrisReport({
               {allAds ? 'Ver menos' : `Ver los ${ads.length} anuncios`}
             </button>
           ) : null}
+        </Section>
+      ) : null}
+
+      {/* A fondo */}
+      {content.deep_dives?.length || content.content_patterns ? (
+        <Section icon={FileSearch} title="A fondo: lo que funciona después del clic">
+          {content.content_patterns ? (
+            <div className="rounded-xl border border-border px-4 py-3 text-sm">
+              {content.content_patterns.reading ? (
+                <p className="text-text">{content.content_patterns.reading}</p>
+              ) : null}
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {content.content_patterns.winning_formats?.map((f) => (
+                  <Badge key={f} tone="success">
+                    {f}
+                  </Badge>
+                ))}
+                {content.content_patterns.losing_formats?.map((f) => (
+                  <Badge key={f} tone="danger">
+                    {f}
+                  </Badge>
+                ))}
+              </div>
+            </div>
+          ) : null}
+          {content.deep_dives?.map((d, i) => (
+            <div
+              key={d.landing_url ?? i}
+              className="rounded-xl border border-border px-4 py-3 text-sm"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <p className="font-medium text-text">
+                  {d.advertiser ?? 'Landing'}
+                  {d.page_type ? (
+                    <span className="font-normal text-text-3"> · {d.page_type}</span>
+                  ) : null}
+                </p>
+                {d.landing_url ? (
+                  <a
+                    href={d.landing_url}
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label="Abrir la landing"
+                    className="text-text-3 hover:text-text"
+                  >
+                    <ExternalLink className="size-4" />
+                  </a>
+                ) : null}
+              </div>
+              {d.headline ? <p className="mt-1 italic text-text-2">«{d.headline}»</p> : null}
+              {d.why_it_works ? (
+                <p className="mt-1 text-text">
+                  <strong>Por qué funciona:</strong> {d.why_it_works}
+                </p>
+              ) : null}
+              <dl className="mt-2 grid gap-2 sm:grid-cols-2">
+                {d.key_words?.length ? (
+                  <div>
+                    <dt className="text-xs text-text-3">Palabras que repite</dt>
+                    <dd className="mt-0.5 flex flex-wrap gap-1">
+                      {d.key_words.map((w) => (
+                        <span key={w} className="rounded-full bg-surface-2 px-2 py-0.5 text-xs">
+                          {w}
+                        </span>
+                      ))}
+                    </dd>
+                  </div>
+                ) : null}
+                {d.media?.length ? (
+                  <div>
+                    <dt className="text-xs text-text-3">Contenido</dt>
+                    <dd className="text-text-2">
+                      {d.media.join(', ')}
+                      {d.video_seconds ? ` · video de ${Math.round(d.video_seconds / 60)} min` : ''}
+                    </dd>
+                  </div>
+                ) : null}
+                {d.proof?.length ? (
+                  <div>
+                    <dt className="text-xs text-text-3">Prueba</dt>
+                    <dd className="text-text-2">{d.proof.join(' · ')}</dd>
+                  </div>
+                ) : null}
+                {d.cta ? (
+                  <div>
+                    <dt className="text-xs text-text-3">Llamada a la acción</dt>
+                    <dd className="text-text-2">
+                      {d.cta}
+                      {d.price_shown === false ? ' · no muestra el precio' : ''}
+                    </dd>
+                  </div>
+                ) : null}
+              </dl>
+              {d.coherent_with_ad === false ? (
+                <p className="mt-2 text-xs text-warning-text">
+                  La página no cumple lo que promete el anuncio.
+                </p>
+              ) : null}
+            </div>
+          ))}
         </Section>
       ) : null}
 
