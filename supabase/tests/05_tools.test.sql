@@ -36,7 +36,7 @@ insert into agent_configs (agent, content, content_hash, commit_sha, author)
 values ('inteligencia_ads', '# Iris', 'h1', 'abc', 'test') on conflict (agent) do update set content_hash = 'h1';
 
 reset role;
-select plan(21);
+select plan(24);
 
 select ok((select count(*) from tools) >= 10, 'El catálogo de herramientas viene cargado');
 select is((agent_readiness('inteligencia_ads') ->> 'ready')::boolean, false, 'Iris no está lista sin revisión de un socio');
@@ -103,6 +103,18 @@ select agent_claim_task((select id from run2), (select id from tasks where title
 select agent_add_learning((select id from run2), 'Nicho', 'Aprendizaje de prueba', 'Fuente de prueba');
 select is((select source_label from learnings where learning = 'Aprendizaje de prueba'), 'agente:cazador',
   'El aprendizaje queda firmado por Hugo, no por el despachador');
+
+-- Piloto automático de Hugo
+reset role;
+update settings set value = jsonb_set(value, '{cazador,auto_rondas_dias}', '0') where key = 'agent_params';
+select is(auto_hugo_round(), null, 'Con 0 días el piloto automático está apagado');
+update settings set value = jsonb_set(value, '{cazador,auto_rondas_dias}', '3') where key = 'agent_params';
+select is(auto_hugo_round(), null, 'No crea otra ronda si Hugo ya tiene trabajo abierto');
+alter table tasks disable trigger tasks_status_guard;
+update tasks set status = 'cancelada' where agent = 'cazador';
+alter table tasks enable trigger tasks_status_guard;
+update tasks set created_at = now() - interval '5 days' where agent = 'cazador';
+select isnt(auto_hugo_round(), null, 'Pasados 3 días sin trabajo abierto, crea una ronda abierta');
 
 select * from finish();
 rollback;
