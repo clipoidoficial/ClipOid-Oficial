@@ -145,8 +145,8 @@ export const AGENT_PARAMS: Record<AgentName, Param[]> = {
     },
     {
       id: 'dias_ganador',
-      label: 'Días activo para considerar ganador un anuncio',
-      help: 'Un anuncio que la competencia paga tanto tiempo casi seguro es rentable',
+      label: 'Días para considerar longevo un anuncio',
+      help: 'Es una señal más: un anuncio no es ganador solo por los días que lleva activo',
       kind: 'number',
       value: 21,
       min: 7,

@@ -91,7 +91,7 @@ const PREVIEW: InboxItem[] = [
         decision: 'avanzar_con_condiciones',
         confidence: 'media',
         reasons: [
-          '4 anuncios ganadores con ángulo de identidad y nadie usa el de autoridad',
+          'El anuncio de identidad gana con 4 señales (no solo días) y nadie usa el de autoridad',
           'El nicho se calienta: 6 anuncios nuevos esta semana',
         ],
         conditions: ['Evitar el antes y después: riesgo de políticas'],
@@ -127,6 +127,10 @@ const PREVIEW: InboxItem[] = [
           hook: 'Dejé la oficina y hoy vivo de mi taller',
           angle_type: 'identidad',
           verdict: 'ganador',
+          winner_score: 85,
+          winner_signals: ['longevidad', 'variantes', 'creativo_replicado', 'interaccion'],
+          verdict_why:
+            '3 versiones activas, 2 afiliados copian el gancho y los comentarios preguntan cómo inscribirse',
         },
         {
           advertiser: 'Afiliado A',
@@ -135,7 +139,10 @@ const PREVIEW: InboxItem[] = [
           format: 'carrusel',
           hook: '5 errores que te hacen cobrar poco',
           angle_type: 'dolor',
-          verdict: 'ganador',
+          verdict: 'prometedor',
+          winner_score: 55,
+          winner_signals: ['longevidad', 'escala_anunciante'],
+          verdict_why: 'Lleva 26 días, pero sin versiones nuevas: hay que volver a mirarlo',
         },
         {
           advertiser: 'Afiliado B',
@@ -144,12 +151,37 @@ const PREVIEW: InboxItem[] = [
           format: 'imagen',
           hook: 'Gana 3.000 US$ al mes',
           angle_type: 'deseo',
-          verdict: 'muerte_rapida',
+          verdict: 'perdedor',
+          winner_score: 10,
+          verdict_why: 'Se apagó a los 4 días y no volvió a salir',
         },
       ],
+      deep_dives: [
+        {
+          advertiser: 'Escuela del Oficio',
+          landing_url: 'https://example.com/clase-gratis',
+          page_type: 'captación para clase gratuita',
+          headline: 'En 3 clases aprendes el oficio y consigues tu primer cliente',
+          key_words: ['vive de tu oficio', 'sin experiencia', 'primer cliente'],
+          media: ['video con rostro', 'testimonios en video'],
+          video_seconds: 420,
+          proof: ['12 alumnos con nombre y rostro', 'garantía de 7 días visible'],
+          cta: 'Reserva tu lugar (aparece 4 veces)',
+          price_shown: false,
+          coherent_with_ad: true,
+          why_it_works:
+            'Repite las palabras del cliente y muestra alumnos reales en los primeros 30 segundos',
+        },
+      ],
+      content_patterns: {
+        winning_formats: ['Reel con rostro 20–35 s', 'Carrusel educativo'],
+        losing_formats: ['Imagen con cifras de ingresos'],
+        reading:
+          'En este nicho venden las personas reales: los creativos con rostro duran el triple.',
+      },
       timing: {
-        winners: 4,
-        quick_deaths: 2,
+        winners: 1,
+        quick_deaths: 1,
         new_last_7_days: 6,
         reading: 'Nicho caliente: 6 anuncios nuevos esta semana, coincide con el carrito abierto.',
       },
