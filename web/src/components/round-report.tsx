@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { productHref } from '@/app/route';
+import { AffiliationBadge, type AffiliationStatus } from '@/components/affiliation';
 import { Markdown } from '@/components/markdown';
 import { ToolLogo } from '@/components/tool-logo';
 import { Badge } from '@/components/ui/badge';
@@ -61,6 +62,7 @@ interface ProductRow {
   platform: string | null;
   status: string;
   next_step: string | null;
+  affiliation_status?: AffiliationStatus;
   links: { label: string; url: string }[] | null;
   economics_calc: {
     computable?: boolean;
@@ -93,6 +95,7 @@ const DEMO_PRODUCTS: ProductRow[] = [
     name: 'Producto de ejemplo (DEMO)',
     platform: 'hotmart',
     status: 'pendiente_informacion',
+    affiliation_status: 'pendiente_socio',
     next_step: 'DEMO · Pendiente de OK de un socio: afiliarse para ver reembolsos y garantía.',
     links: [],
     economics_calc: {
@@ -116,7 +119,7 @@ export function RoundReport({ content, markdown }: { content: Content; markdown:
     if (isPreview || !supabase || !idsKey) return;
     void supabase
       .from('products')
-      .select('id,name,platform,status,next_step,links,economics_calc')
+      .select('id,name,platform,status,next_step,links,economics_calc,affiliation_status')
       .in('id', idsKey.split(','))
       .then(({ data }) => setProducts((data ?? []) as ProductRow[]));
   }, [idsKey]);
@@ -408,7 +411,10 @@ function OpportunityCard({
             {c.signals ? ` · ${c.signals}` : ''}
           </p>
         </div>
-        <Badge tone={passes ? 'success' : st.tone}>{passes ? 'Pasa la puerta' : st.label}</Badge>
+        <div className="flex flex-wrap gap-1.5">
+          <Badge tone={passes ? 'success' : st.tone}>{passes ? 'Pasa la puerta' : st.label}</Badge>
+          <AffiliationBadge status={p?.affiliation_status} />
+        </div>
       </div>
 
       {numbers ? (

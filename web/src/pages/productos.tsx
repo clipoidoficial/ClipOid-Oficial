@@ -17,6 +17,7 @@ import { EconomicsWaterfall } from '@/components/charts/economics-waterfall';
 import { EvidenceBadge, StatusBadge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { EmptyState } from '@/components/ui/empty-state';
+import { AffiliationBadge, AffiliationControl } from '@/components/affiliation';
 import type { EconomicsSettings } from '@clipoid/economics';
 import { ECON_FIELDS, fieldText, type EconField, type EconKey, type Product } from '@/data/model';
 import { useData } from '@/data/store';
@@ -125,6 +126,7 @@ export function ProductosPage() {
               <tr>
                 <th className="px-5 py-2.5 font-medium">Producto</th>
                 <th className="px-3 py-2.5 font-medium">Estado</th>
+                <th className="px-3 py-2.5 font-medium">Afiliación</th>
                 <th className="px-3 py-2.5 text-right font-medium">Precio</th>
                 <th className="px-3 py-2.5 text-right font-medium">CPA objetivo / realista</th>
                 <th className="px-5 py-2.5 text-right font-medium">Datos comprobados</th>
@@ -151,6 +153,9 @@ export function ProductosPage() {
                     </td>
                     <td className="px-3 py-3">
                       <StatusBadge status={p.status} kind="product" />
+                    </td>
+                    <td className="px-3 py-3">
+                      <AffiliationBadge status={p.affiliation_status} />
                     </td>
                     <td className="tabular px-3 py-3 text-right">
                       {typeof p.economics.price?.value === 'number' ? (
@@ -236,7 +241,10 @@ export function ProductoPage({ id }: { id: string }) {
               .join(' · ')}
           </p>
         </div>
-        <StatusBadge status={p.status} kind="product" />
+        <div className="flex flex-wrap items-center gap-2">
+          <StatusBadge status={p.status} kind="product" />
+          <AffiliationBadge status={p.affiliation_status} />
+        </div>
       </div>
 
       {p.next_step || p.discard_reason ? (
@@ -418,6 +426,16 @@ export function ProductoPage({ id }: { id: string }) {
           </Card>
         </div>
         <div className="space-y-6">
+          {p.status !== 'descartado' ? (
+            <AffiliationControl
+              key={p.id + (p.affiliation_status ?? '')}
+              productId={p.id}
+              status={p.affiliation_status}
+              link={p.affiliate_link}
+              note={p.affiliation_note}
+              affiliatedAt={p.affiliated_at}
+            />
+          ) : null}
           {p.market_signals?.temperature != null || p.links?.length ? (
             <Card>
               <CardContent className="space-y-3">

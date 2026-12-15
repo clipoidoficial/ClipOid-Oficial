@@ -51,6 +51,13 @@ export const AGENT_PARAMS: Record<AgentName, Param[]> = {
       max: 60,
     },
     {
+      id: 'afiliacion_1_clic',
+      label: 'Afiliación de 1 clic',
+      help: 'Hugo se afilia solo a candidatos con aprobación inmediata, sin formularios, grupos ni datos personales. Cada afiliación queda en Decisiones',
+      kind: 'toggle',
+      value: true,
+    },
+    {
       id: 'ganancia_minima_usd',
       label: 'Ganancia mínima por venta',
       help: 'Lo que gana el afiliado por venta (con upsells y recurrencia comprobados). Sirve igual en todas las plataformas',
