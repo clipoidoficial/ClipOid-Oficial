@@ -159,7 +159,7 @@ export function RoundReport({ content, markdown }: { content: Content; markdown:
       {/* Titular */}
       <div className="rounded-2xl bg-gradient-to-br from-accent-soft to-surface p-5">
         <p className="text-xs font-medium uppercase tracking-wide text-accent-text">
-          {content.round_id ? `Ronda ${content.round_id}` : 'Ronda'} ·{' '}
+          {content.round_id ? `Ronda ${content.round_id.replace(/^R/, '')}` : 'Ronda'} ·{' '}
           {content.niche ?? 'Sin nicho'}
         </p>
         <p className="mt-1 text-xl font-semibold tracking-tight text-text">{headline}</p>
@@ -407,9 +407,9 @@ function OpportunityCard({
             {recommended ? <Badge tone="accent">Recomendado</Badge> : null}
           </div>
           <p className="text-xs text-text-3">
-            {c.id}
-            {p?.platform ? ` · ${PLATFORM[p.platform] ?? p.platform}` : ''}
+            {p?.platform ? (PLATFORM[p.platform] ?? p.platform) : ''}
             {c.signals ? ` · ${c.signals}` : ''}
+            <span className="opacity-60"> · código {c.id}</span>
           </p>
         </div>
         <div className="flex flex-wrap gap-1.5">

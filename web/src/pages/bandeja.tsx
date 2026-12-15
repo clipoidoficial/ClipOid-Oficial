@@ -173,7 +173,7 @@ function PendingView({
                         {i.is_demo ? <Badge tone="info">DEMO</Badge> : null}
                       </span>
                       <span className="block truncate text-xs text-text-2">
-                        {i.product_id ? `${i.product_id} · ${i.product_name ?? ''}` : i.task_title}
+                        {i.product_name ?? i.task_title}
                       </span>
                       <span className="block text-xs text-text-3">
                         {nameOf(i.agent)} · {ago(i.created_at)}
@@ -259,7 +259,7 @@ function Detail({
                 href={productHref(item.product_id)}
                 className="mt-1 inline-flex items-center gap-1 text-sm text-accent-text hover:underline"
               >
-                {item.product_id} · {item.product_name}
+                {item.product_name ?? item.product_id}
                 <ExternalLink className="size-3.5" aria-hidden />
               </a>
             ) : null}
