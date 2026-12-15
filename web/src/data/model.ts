@@ -21,6 +21,10 @@ export interface Product {
   priority?: 'alta' | 'media' | 'baja';
   next_step?: string;
   next_step_owner?: string;
+  affiliation_status?: import('@/components/affiliation').AffiliationStatus;
+  affiliate_link?: string | null;
+  affiliated_at?: string | null;
+  affiliation_note?: string | null;
   discard_reason?: string;
   notes?: string;
   links?: { label: string; url: string }[];

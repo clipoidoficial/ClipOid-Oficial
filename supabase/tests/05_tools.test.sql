@@ -36,7 +36,7 @@ insert into agent_configs (agent, content, content_hash, commit_sha, author)
 values ('inteligencia_ads', '# Iris', 'h1', 'abc', 'test') on conflict (agent) do update set content_hash = 'h1';
 
 reset role;
-select plan(26);
+select plan(40);
 
 select ok((select count(*) from tools) >= 10, 'El catálogo de herramientas viene cargado');
 select is((agent_readiness('inteligencia_ads') ->> 'ready')::boolean, false, 'Iris no está lista sin revisión de un socio');
@@ -119,6 +119,52 @@ select isnt(auto_hugo_round(), null, 'Pasados 3 días sin trabajo abierto, crea 
 -- Marcador de rendimiento
 select ok((agent_scorecard('cazador') ->> 'tasks_failed') is not null, 'El marcador de Hugo se calcula');
 select ok(jsonb_typeof(agent_scorecard('cazador') -> 'by_platform') = 'array', 'Incluye el rendimiento por plataforma');
+
+-- Afiliación
+select tests.as_service();
+create temp table run3 as select agent_start_run() as id;
+select agent_claim_task((select id from run3), (select id from tasks where agent = 'cazador' and status = 'lista' order by created_at desc limit 1), 'hc');
+select agent_upsert_product((select id from run3), '{"round_id": "R90", "name": "Afiliable", "platform": "hotmart"}');
+select lives_ok($$select agent_set_affiliation((select id from run3), 'R90-04', 'afiliado', 'https://go.hotmart.com/x', 'Aprobación inmediata, 1 clic')$$,
+  'Con el parámetro activo, Hugo se afilia con 1 clic');
+select ok((select affiliation_status = 'afiliado' and affiliated_at is not null from products where id = 'R90-04'), 'Queda afiliado con fecha');
+reset role;
+update settings set value = jsonb_set(value, '{cazador,afiliacion_1_clic}', 'false') where key = 'agent_params';
+select tests.as_service();
+select throws_like($$select agent_set_affiliation((select id from run3), 'R90-04', 'afiliado', null, 'x')$$, '%desactivada%',
+  'Con el parámetro apagado, no puede afiliarse');
+
+-- Memoria del mercado
+select is(agent_watch((select id from run3), '[{"platform": "hotmart", "external_id": "111", "name": "Curso A", "signals": {"temperature": 20}}]'), 1,
+  'Hugo guarda lo que revisó');
+update market_snapshots set seen_at = now() - interval '3 days' where watch_id = (select id from market_watch where external_id = '111');
+update market_watch set last_seen = now() - interval '3 days' where external_id = '111';
+select agent_watch((select id from run3), '[{"platform": "hotmart", "external_id": "111", "name": "Curso A", "signals": {"temperature": 30}}]');
+select is((select times_seen from market_watch where external_id = '111'), 2, 'Cuenta las veces que lo vio');
+select is((select trend_pct from market_radar where external_id = '111'), 50.0::numeric, 'Detecta que la temperatura subió un 50 %');
+select ok(jsonb_array_length(agent_market_memory((select id from run3)) -> 'rising') = 1, 'Lo que sube aparece en su memoria');
+reset role;
+insert into product_feedback (product_id, vote, reason) values ('R90-04', 'down', 'Nicho saturado');
+select tests.as_service();
+select ok(jsonb_array_length(agent_market_memory((select id from run3)) -> 'partner_feedback') = 1, 'Lee la opinión de los socios');
+
+-- CPA con memoria
+reset role;
+select is((select economics_calc ->> 'realistic_cpa_source' from products where id = 'R90-03'), 'supuesto_inicial',
+  'Latinoamérica sin campañas usa el supuesto inicial');
+update products set market = 'us' where id = 'R90-03';
+select is((select economics_calc ->> 'realistic_cpa' from products where id = 'R90-03'), null,
+  'Un mercado sin datos queda sin CPA realista');
+select is((select (economics_calc ->> 'passes_economics') from products where id = 'R90-03'), null,
+  'Y no puede pasar la puerta');
+insert into cpa_benchmarks (market, sale_model, cpa_usd, sales, spend_usd, source) values ('us', 'directa_ticket_alto', 80, 4, 320, 'campana');
+select is((select (economics_calc ->> 'realistic_cpa')::numeric from products where id = 'R90-03'), 80::numeric,
+  'Un CPA real de campaña desbloquea el mercado y recalcula el producto');
+select is((select economics_calc ->> 'realistic_cpa_source' from products where id = 'R90-03'), 'campanas', 'Indica de dónde sale el dato');
+-- Retroalimentación entre agentes
+select tests.as_service();
+select lives_ok($$select agent_feedback((select id from run3), 'cazador', 'En este nicho nadie anuncia en Meta', 'R90-04', 'Biblioteca de anuncios, 0 resultados')$$,
+  'Un agente envía retroalimentación a Hugo');
 
 select * from finish();
 rollback;

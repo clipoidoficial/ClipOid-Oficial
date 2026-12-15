@@ -18,6 +18,7 @@ import { AgentKnowledge } from '@/components/agent-knowledge';
 import { TaskAssign } from '@/components/task-assign';
 import { AgentReadiness, useReadinessMap } from '@/components/agent-readiness';
 import { AgentScorecard } from '@/components/agent-scorecard';
+import { TeamChat } from '@/components/team-chat';
 import { NewAgentWizard } from '@/components/new-agent-wizard';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -178,6 +179,7 @@ export function OficinaPage({ initialSlug }: { initialSlug?: string }) {
             ) : null}
           </div>
           <Timeline events={state.events} agents={agents} />
+          <TeamChat agents={agents.map((x) => ({ key: x.key, name: x.name }))} />
         </div>
 
         <aside>

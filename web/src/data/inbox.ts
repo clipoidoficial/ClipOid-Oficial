@@ -201,6 +201,60 @@ const PREVIEW_HISTORY: HistoryItem[] = [
     id: 'demo-h1',
     type: 'informe_ronda',
     title: 'R0 · Informe de ronda de ejemplo',
+    content: {
+      round_id: 'R0',
+      niche: 'Abierta (todas las categorías) · DEMO',
+      reviewed: 25,
+      candidates: [
+        {
+          id: 'R0-01',
+          why: 'DEMO · Oficio con demanda estable, 96 reseñas recientes y comisión alta: deja margen incluso con un CPA conservador.',
+          signals: 'Hotmart 81° · 4,9★ (96)',
+          ad_angle: 'DEMO · Aprender un oficio desde casa con resultados visibles en semanas.',
+          risks: ['DEMO · Promesa de ingresos a vigilar en los anuncios'],
+        },
+      ],
+      passed_gate: [],
+      pending_partner_ok: [
+        {
+          action: 'Afiliarse a R0-01 (1 clic)',
+          why: 'DEMO · Desbloquea reembolsos, garantía y forma de pago',
+        },
+      ],
+      next_actions: [
+        { owner: 'Socio', action: 'Afiliarse a R0-01' },
+        { owner: 'Cazador', action: 'Completar R0-01 y entregar su brief si pasa' },
+      ],
+      allocation: [
+        {
+          platform: 'hotmart',
+          explored: 4,
+          deep: 10,
+          why: 'DEMO · Mejores señales en el ranking «Más calientes»',
+        },
+        {
+          platform: 'clickbank',
+          explored: 4,
+          deep: 3,
+          why: 'DEMO · Gravity alta pero ganancia por venta baja',
+        },
+        {
+          platform: 'whop',
+          explored: 4,
+          deep: 0,
+          why: 'DEMO · Sin ofertas digitales en nichos permitidos',
+        },
+      ],
+      self_review: {
+        funnel: { reviewed: 25, passed_quick_filter: 6, analyzed: 3, passed_gate: 0 },
+        changed_from_last_round: 'DEMO · Dejé mascotas fuera por el cero de la ronda anterior.',
+        next_time: 'DEMO · Empezar por ClickBank en inglés.',
+      },
+      limitations: ['DEMO · Reembolsos y garantía solo se ven tras afiliarse'],
+      discarded: [{ name: 'Producto X (DEMO)', reason: 'Reseñas de hace más de 12 meses' }],
+      recommendation:
+        'DEMO · Afiliarse primero a R0-01: margen estimado de 24,8 US$ sobre el CPA realista.',
+    },
     product_id: null,
     product_name: null,
     task_title: 'Ronda de prueba',
