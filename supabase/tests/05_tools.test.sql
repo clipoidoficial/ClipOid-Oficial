@@ -36,7 +36,7 @@ insert into agent_configs (agent, content, content_hash, commit_sha, author)
 values ('inteligencia_ads', '# Iris', 'h1', 'abc', 'test') on conflict (agent) do update set content_hash = 'h1';
 
 reset role;
-select plan(24);
+select plan(26);
 
 select ok((select count(*) from tools) >= 10, 'El catálogo de herramientas viene cargado');
 select is((agent_readiness('inteligencia_ads') ->> 'ready')::boolean, false, 'Iris no está lista sin revisión de un socio');
@@ -115,6 +115,10 @@ update tasks set status = 'cancelada' where agent = 'cazador';
 alter table tasks enable trigger tasks_status_guard;
 update tasks set created_at = now() - interval '5 days' where agent = 'cazador';
 select isnt(auto_hugo_round(), null, 'Pasados 3 días sin trabajo abierto, crea una ronda abierta');
+
+-- Marcador de rendimiento
+select ok((agent_scorecard('cazador') ->> 'tasks_failed') is not null, 'El marcador de Hugo se calcula');
+select ok(jsonb_typeof(agent_scorecard('cazador') -> 'by_platform') = 'array', 'Incluye el rendimiento por plataforma');
 
 select * from finish();
 rollback;

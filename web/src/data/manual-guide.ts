@@ -44,6 +44,13 @@ export const SECTION_GUIDES: SectionGuide[] = [
     check: { label: 'Lista al menos 2 fuentes de información', test: (b) => bullets(b) >= 2 },
   },
   {
+    match: /^c[oó]mo se mide/i,
+    what: 'Cómo sabe el agente si está acertando: qué mira de su propio rendimiento y cómo lo usa para mejorar en la siguiente tarea.',
+    example:
+      '- Lee cuántas de sus propuestas aprobaron los socios y por qué rechazaron las demás.\n- Si un canal no rinde en varias rondas, le dedica menos.\n- Cierra cada entrega con una autoevaluación.',
+    check: { label: 'Define cómo se mide (al menos 2 puntos)', test: (b) => bullets(b) >= 2 },
+  },
+  {
     match: /^qu[eé] es un (gran|buen)/i,
     what: 'Cómo reconoce el agente un buen resultado: las condiciones que debe cumplir algo para que valga la pena. Escríbelas como lo explicarías a alguien nuevo en tu equipo.',
     example:

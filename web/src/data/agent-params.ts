@@ -51,6 +51,16 @@ export const AGENT_PARAMS: Record<AgentName, Param[]> = {
       max: 60,
     },
     {
+      id: 'ganancia_minima_usd',
+      label: 'Ganancia mínima por venta',
+      help: 'Lo que gana el afiliado por venta (con upsells y recurrencia comprobados). Sirve igual en todas las plataformas',
+      kind: 'number',
+      value: 35,
+      unit: 'US$',
+      min: 0,
+      max: 1000,
+    },
+    {
       id: 'temperatura_hotmart',
       label: 'Hotmart · temperatura mínima',
       help: 'Qué tan caliente está la venta ahora. Por debajo, la oferta se considera fría',
