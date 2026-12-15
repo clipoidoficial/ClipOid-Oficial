@@ -144,6 +144,15 @@ export const AGENT_PARAMS: Record<AgentName, Param[]> = {
       max: 5,
     },
     {
+      id: 'dias_ganador',
+      label: 'Días activo para considerar ganador un anuncio',
+      help: 'Un anuncio que la competencia paga tanto tiempo casi seguro es rentable',
+      kind: 'number',
+      value: 21,
+      min: 7,
+      max: 60,
+    },
+    {
       id: 'pais',
       label: 'Mercados',
       help: 'Dónde mirar la Biblioteca de anuncios',
