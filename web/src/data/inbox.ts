@@ -60,7 +60,7 @@ const PREVIEW: InboxItem[] = [
     title: 'Brief · Producto de ejemplo',
     content: {},
     content_md:
-      '## Resumen\nProducto de ejemplo para ver cómo se revisa una entrega.\n\n- **Precio:** 247,00 US$ [C]\n- **Comisión:** 50 % [C]\n- **CPA objetivo:** 79,09 US$ frente a 50,00 US$ realista\n\n## Siguiente acción\nAprobar el brief para que Iris estudie el nicho.',
+      '## Resumen\nProducto de ejemplo para ver cómo se revisa una entrega.\n\n- **Precio:** 247,00 US$ [C]\n- **Comisión:** 50 % [C]\n- **CPA objetivo:** 79,09 US$ frente a 50,00 US$ realista\n\n## Siguiente acción\nEl brief pasa directo a Iris, que estudia el nicho.',
     files: [],
     policy_checklist: [
       { rule: 'CPA objetivo ≥ CPA realista', status: 'ok' },

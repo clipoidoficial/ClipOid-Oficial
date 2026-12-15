@@ -21,13 +21,13 @@ const FLOW: { agent: string; faces: AgentName[]; does: string; you: string }[] =
     agent: 'Hugo · Cazador',
     faces: ['cazador'],
     does: 'Busca productos en todas sus plataformas y calcula su economía.',
-    you: 'Apruebas el brief si el producto pasa la puerta.',
+    you: 'Nada: su brief pasa directo a Iris mientras la oficina está abierta.',
   },
   {
     agent: 'Iris · Inteligencia de Ads',
     faces: ['inteligencia_ads'],
     does: 'Estudia qué anuncios funcionan en ese nicho.',
-    you: 'Apruebas el mapa del nicho.',
+    you: 'Decides sobre su veredicto: avanzar, devolver a Hugo o descartar.',
   },
   {
     agent: 'Lola y Coco · Landing y Creativos',

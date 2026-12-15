@@ -125,7 +125,7 @@ const SCRIPT: { agent: string; step: string; message: string; deliver?: boolean 
   { agent: 'cazador', step: 'checkout', message: 'Checkout verificado: 247 US$' },
   { agent: 'cazador', step: 'economia', message: 'CPA objetivo 79 US$ frente a 50' },
   { agent: 'cazador', step: 'entrega', message: 'Brief entregado', deliver: true },
-  { agent: 'inteligencia_ads', step: 'brief', message: 'Leyendo el brief aprobado' },
+  { agent: 'inteligencia_ads', step: 'brief', message: 'Leyendo el brief de Hugo' },
   {
     agent: 'inteligencia_ads',
     step: 'biblioteca',

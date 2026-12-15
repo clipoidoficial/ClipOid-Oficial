@@ -161,7 +161,8 @@ export function TaskAssign({ agentKey, agentName }: { agentKey: string; agentNam
   const { values } = useAgentParams(agentKey);
   const idiomas = (values?.idiomas as string[] | undefined)?.join(' e ') || 'Español e inglés';
   const def = (id: string) => AGENT_PARAMS[agentKey as AgentName]?.find((x) => x.id === id)?.value;
-  const autoDays = Number(values?.auto_rondas_dias ?? def('auto_rondas_dias') ?? 0);
+  const perDay = Number(values?.max_rondas_dia ?? def('max_rondas_dia') ?? 0);
+  const irisQueue = Number(values?.cola_iris ?? def('cola_iris') ?? 5);
   const [f, setF] = useState<Form>({
     idiomas,
     nicho: '',
@@ -220,15 +221,15 @@ export function TaskAssign({ agentKey, agentName }: { agentKey: string; agentNam
               <Compass className="mt-0.5 size-6 shrink-0 text-accent-text" aria-hidden />
               <div>
                 <p className="font-semibold text-text">
-                  {autoDays > 0
-                    ? `Hugo busca solo: una ronda abierta cada ${autoDays} ${autoDays === 1 ? 'día' : 'días'}`
+                  {perDay > 0
+                    ? `Hugo busca solo mientras la oficina está abierta (hasta ${perDay} ${perDay === 1 ? 'ronda' : 'rondas'} al día)`
                     : 'El piloto automático de Hugo está apagado'}
                 </p>
                 <p className="mt-1 text-sm text-text-2">
                   Busca los mejores productos en todas sus plataformas, en {idiomas.toLowerCase()},
-                  sin los nichos excluidos. No tienes que pedírselo: el sistema le crea la ronda y
-                  tú solo apruebas o rechazas lo que encuentre. La frecuencia se cambia en
-                  Parámetros.
+                  sin los nichos excluidos. No tienes que pedírselo: lo que encuentra pasa directo a
+                  Iris y tú decides sobre su veredicto. Se detiene si Iris acumula {irisQueue}{' '}
+                  productos pendientes. Los topes se cambian en Parámetros.
                 </p>
               </div>
             </div>

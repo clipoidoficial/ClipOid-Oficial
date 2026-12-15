@@ -47,7 +47,7 @@ En el perfil **ClipOid Agentes**:
 
 ## Parte B · Primera ronda de prueba (~10 min)
 
-1. En el panel: **Oficina → Hugo → Encargar tarea**. Ejemplo: «Ronda de prueba: verifica la sesión de Hotmart y revisa como máximo 5 productos del nicho X».
+1. En el panel, pulsa **Oficina cerrada** (arriba a la derecha) para abrirla. El primer turno le crea a Hugo una ronda automática; si prefieres una prueba corta, encárgale antes en **Oficina → Hugo** «revisa como máximo 5 productos del nicho X».
 2. En la app de Claude: pestaña **Code** → elige la carpeta local **ClipOid-Oficial**.
 3. Comprueba Chrome escribiendo: `Abre app.hotmart.com/market en Chrome y dime qué ves, sin hacer clic en nada.` Si describe el mercado de afiliados, la conexión funciona.
 4. Lanza el turno escribiendo solo **`/despachador`** y Enter. (Si la app no reconoce el comando, pega las instrucciones de abajo.)
@@ -55,7 +55,7 @@ En el perfil **ClipOid Agentes**:
 5. Cuando pida permiso para `scripts/sql.sh` o para usar Chrome, elige **permitir siempre** (así la tarea programada no se queda esperando).
 6. Al terminar, comprueba:
    - Panel → Oficina → Hugo → Preparación → Hotmart muestra «Sesión comprobada por el agente: …».
-   - El informe de la ronda está en la **Bandeja** para aprobarlo.
+   - Los productos que pasaron la puerta ya están en la cola de Iris (su brief pasa directo, sin tu aprobación). El informe de la ronda queda en el historial de Hugo.
 
 ## Parte C · Dejarlo programado
 
@@ -63,12 +63,20 @@ En el perfil **ClipOid Agentes**:
 2. **Name:** `Despachador ClipOid`. **Instrucciones:** `/despachador` (o, si no lo acepta, el texto de abajo).
 3. **Advanced settings → General →** activa **Only on this computer**.
 4. **Local folder:** `Documentos\ClipOid-Oficial`.
-5. **Trigger → Custom**: `17 8,13,18 * * *` (8:17, 13:17 y 18:17, hora local). Ajusta a tu gusto.
+5. **Trigger → Custom**: `*/15 * * * *` (cada 15 minutos). Si la app no acepta esa frecuencia, usa la más corta que ofrezca (cada 30 o 60 minutos). Con la oficina cerrada, cada turno se detiene en segundos.
 6. Modo de permisos: el de por defecto. Los permisos que diste en la Parte B con «permitir siempre» ya cuentan.
 7. **Create**. Luego pulsa **Run now** una vez y aprueba lo que pida con «permitir siempre».
 8. **Settings → Desktop app → Keep computer awake**: activado.
 
 Para que corra: el ordenador encendido (sin suspender), la app de Claude abierta y la ventana de Chrome del perfil ClipOid Agentes abierta. Si se salta un turno, la app hace uno de recuperación al volver.
+
+## Parte D · Uso diario
+
+1. Llegas a la oficina, abres Chrome (perfil **ClipOid Agentes**) y en el panel pulsas **Oficina cerrada → abrir**.
+2. Cada 15 minutos el despachador mira si hay trabajo. Hugo busca solo (hasta las rondas por día de sus Parámetros) y lo que encuentra pasa directo a Iris. Tú solo revisas la **Bandeja**: el veredicto de Iris y, más adelante, las piezas de Lola, Coco y Max.
+3. Al irte, pulsas **Oficina abierta → cerrar**, o simplemente cierras Chrome: el siguiente turno se detiene y la oficina queda «En pausa: abre Chrome». Lo que un agente tenía entre manos lo termina.
+
+El botón de la oficina te avisa si algo no va: **Sin Chrome** (abre el perfil ClipOid Agentes) o **Sin turnos** (el PC está apagado, suspendido o la app de Claude cerrada).
 
 ## Instrucciones del despachador (solo si `/despachador` no funciona)
 
@@ -85,3 +93,5 @@ Eres el despachador de ClipOid. Lee agentes/despachador.md y ejecuta un turno co
 | Claude no ve Chrome                  | La extensión debe tener sesión con la misma cuenta de Claude; abre la ventana del perfil.    |
 | Hotmart vuelve a «falta» en el panel | La sesión caducó: inicia sesión de nuevo en el perfil ClipOid Agentes y márcala conectada.   |
 | La tarea programada no corrió        | El ordenador estaba suspendido o la app cerrada. Revisa _Scheduled → Despachador → History_. |
+| El botón dice «Sin turnos»           | La tarea programada no está corriendo: mira la fila de arriba.                               |
+| El botón dice «Sin Chrome»           | Abre la ventana de Chrome del perfil ClipOid Agentes; el siguiente turno retoma.             |

@@ -12,6 +12,7 @@ import type { LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { toast } from 'sonner';
 import { CommandPalette } from '@/components/ui/command-palette';
+import { OfficeSwitch } from '@/components/office-switch';
 import { ThemeToggle } from '@/components/ui/theme-toggle';
 import { AGENT_PROFILES } from '@/data/agents';
 import { cn } from '@/lib/utils';
@@ -120,6 +121,7 @@ export function Shell({ current, children }: { current: Page; children: ReactNod
             <span className="text-sm font-semibold">ClipOid</span>
           </a>
           <div className="ml-auto flex items-center gap-2">
+            <OfficeSwitch />
             <CommandPalette
               items={[
                 ...products

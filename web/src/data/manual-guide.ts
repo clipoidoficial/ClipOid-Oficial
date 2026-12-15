@@ -40,7 +40,7 @@ export const SECTION_GUIDES: SectionGuide[] = [
     match: /^entradas/i,
     what: 'Qué información lee antes de trabajar y de dónde sale. Si no está en la lista, el agente no lo usa.',
     example:
-      '- Brief aprobado del producto\n- Economía: CPA objetivo y break-even\n- Parámetros del agente en Ajustes',
+      '- Brief de Hugo del producto\n- Economía: CPA objetivo y break-even\n- Parámetros del agente en Ajustes',
     check: { label: 'Lista al menos 2 fuentes de información', test: (b) => bullets(b) >= 2 },
   },
   {
