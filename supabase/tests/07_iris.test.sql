@@ -2,6 +2,9 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
+-- Oficina abierta y aprobación manual del brief: aquí se prueba el camino con socio
+update settings set value = value || '{"open": true}' where key = 'office';
+update settings set value = '{"brief_to_iris": false, "round_report_auto": false}' where key = 'autonomy';
 
 -- ---------------------------------------------------------------- ayudantes
 create schema tests;

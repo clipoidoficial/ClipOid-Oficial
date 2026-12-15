@@ -32,14 +32,23 @@ export const PROTECTED_RULES = new Set([
 export const AGENT_PARAMS: Record<AgentName, Param[]> = {
   cazador: [
     {
-      id: 'auto_rondas_dias',
-      label: 'Ronda automática cada',
-      help: 'Hugo busca solo con esta frecuencia. 0 = solo cuando le encargues una ronda',
+      id: 'max_rondas_dia',
+      label: 'Rondas automáticas por día',
+      help: 'Con la oficina abierta, Hugo empieza una ronda nueva en cuanto termina la anterior, hasta este tope. Cuida la cuota de Claude. 0 = solo cuando le encargues una',
       kind: 'number',
-      value: 3,
-      unit: 'días',
+      value: 4,
       min: 0,
-      max: 30,
+      max: 12,
+    },
+    {
+      id: 'cola_iris',
+      label: 'Pausa si Iris tiene pendientes',
+      help: 'Hugo deja de buscar cuando Iris acumula este número de productos por analizar o esperando tu decisión. Así no se amontona trabajo sin revisar',
+      kind: 'number',
+      value: 5,
+      unit: 'productos',
+      min: 1,
+      max: 20,
     },
     {
       id: 'fichas',

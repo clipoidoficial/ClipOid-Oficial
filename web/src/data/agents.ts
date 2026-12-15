@@ -124,7 +124,7 @@ export const AGENT_PROFILES: AgentProfile[] = [
     mission:
       'Investigar qué anuncios funcionan en el nicho del producto y entregar un mapa con ángulos, ganchos, formatos y segmentación.',
     reads: [
-      'Brief aprobado del producto',
+      'Brief de Hugo del producto',
       'Biblioteca de anuncios de Meta (pública)',
       'Páginas de competidores',
     ],
@@ -149,7 +149,7 @@ export const AGENT_PROFILES: AgentProfile[] = [
     ],
     rules: [...COMMON_RULES],
     liveSteps: [
-      'Leyendo el brief aprobado',
+      'Leyendo el brief de Hugo',
       'Biblioteca de anuncios: 14 anuncios analizados',
       'Mapa del nicho entregado',
     ],
@@ -171,7 +171,7 @@ export const AGENT_PROFILES: AgentProfile[] = [
     tagline: 'Construye la página que convierte la visita en registro.',
     mission:
       'Crear la prepágina o la página de captación para lanzamiento (clase gratuita → carrito), respetando las reglas del productor.',
-    reads: ['Brief aprobado', 'Mapa del nicho aprobado', 'Reglas de tráfico del productor'],
+    reads: ['Brief de Hugo', 'Mapa del nicho aprobado', 'Reglas de tráfico del productor'],
     process: [
       { title: 'Estructura', detail: 'Elige prepágina o captación según el modelo de venta.' },
       {
@@ -216,7 +216,7 @@ export const AGENT_PROFILES: AgentProfile[] = [
     tagline: 'Convierte el ángulo ganador en anuncios que se detienen a mirar.',
     mission:
       'Escribir guiones y preparar imágenes y vídeos para los anuncios, con un checklist de políticas de Meta por pieza.',
-    reads: ['Brief aprobado', 'Mapa del nicho aprobado'],
+    reads: ['Brief de Hugo', 'Mapa del nicho aprobado'],
     process: [
       { title: 'Guiones', detail: '3 piezas por ángulo, con gancho en los primeros 3 segundos.' },
       {

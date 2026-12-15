@@ -13,7 +13,7 @@ interface Scorecard {
   tasks_done: number;
   tasks_failed: number;
   deliverables: { total: number; approved: number; rejected: number; waiting: number };
-  briefs: { total: number; approved: number };
+  briefs: { total: number; approved: number; returned?: number; discarded?: number };
   reviewed_items: number;
   by_platform: { platform: string; products: number; advanced: number; discarded: number }[] | null;
   recent_rejections: { type: string; title: string | null; comment: string; at: string }[];
@@ -24,7 +24,7 @@ const PREVIEW: Scorecard = {
   tasks_done: 3,
   tasks_failed: 1,
   deliverables: { total: 5, approved: 3, rejected: 1, waiting: 1 },
-  briefs: { total: 2, approved: 1 },
+  briefs: { total: 2, approved: 1, returned: 0, discarded: 1 },
   reviewed_items: 55,
   by_platform: [
     { platform: 'hotmart', products: 9, advanced: 1, discarded: 7 },
@@ -82,9 +82,9 @@ export function AgentScorecard({ agentKey, agentName }: { agentKey: string; agen
             hint: 'En todas sus rondas',
           },
           {
-            label: 'Briefs aprobados',
+            label: 'Pasaron el filtro de Iris',
             value: `${sc.briefs.approved} de ${sc.briefs.total}`,
-            hint: 'Productos que arrancaron la cadena',
+            hint: `Iris le devolvió ${sc.briefs.returned ?? 0} y descartó ${sc.briefs.discarded ?? 0}`,
           },
         ]
       : []),
