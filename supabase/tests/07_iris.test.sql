@@ -76,7 +76,9 @@ begin
   select id into v_task from tasks where product_id = p_product and agent = 'inteligencia_ads' and status = 'lista';
   perform agent_claim_task(v_run, v_task, 'hash-inteligencia_ads');
   v_map := agent_submit_deliverable(v_run, v_task, 'mapa_nicho', 'Mapa ' || p_product,
-    jsonb_build_object('product_id', p_product, 'verdict', p_verdict) || p_check);
+    jsonb_build_object('product_id', p_product, 'verdict', p_verdict, 'ads_analyzed', 15,
+      'recommendation', '[{"priority":1,"angle":"Identidad"}]'::jsonb,
+      'handoff', '{"lola":{"promise":"x"},"coco":{"hooks":["x"]},"max":{"targeting":"amplio"}}'::jsonb) || p_check);
   perform agent_finish_run(v_run, 'completada');
   perform tests.as_user('socio2@test.local');
   insert into approvals (deliverable_id, decision) values (v_map, 'aprobada');
@@ -100,7 +102,7 @@ select tests.as_user('socio1@test.local');
 insert into rounds (id, number, round_date, niche) values ('R92', 92, current_date, 'Prueba Iris');
 insert into tasks (agent, title, round_id, status, priority) values ('cazador', 'Ronda 92', 'R92', 'lista', 80);
 
-select plan(20);
+select plan(25);
 
 -- ================================================================ RADAR DE ANUNCIOS
 select tests.as_agent();
@@ -146,6 +148,8 @@ select ok((select discard_reason like 'Iris%40 anunciantes%' from products where
   'El motivo del descarte viene de Iris');
 select is((select count(*)::int from tasks where product_id = tests.get('p2') and agent <> 'cazador' and agent <> 'inteligencia_ads'
            and status <> 'cancelada'), 0, 'La cadena del producto descartado queda cancelada');
+select ok(exists (select 1 from team_messages where from_agent = 'inteligencia_ads' and to_agent = 'cazador'
+                  and product_id = tests.get('p2')), 'El veredicto se le cuenta a Hugo en el chat del equipo');
 select ok(exists (select 1 from agent_knowledge where agent = 'cazador' and kind = 'feedback'
                   and from_agent = 'inteligencia_ads' and product_id = tests.get('p2')),
   'Hugo recibe la retroalimentación de Iris (firmada por Iris, no por el socio)');
@@ -180,6 +184,24 @@ select is((select string_agg(agent::text || ':' || status::text, ',' order by ag
            where product_id = tests.get('p3') and agent in ('inteligencia_ads', 'landing') and status <> 'cancelada'
              and status <> 'aprobada'),
   'inteligencia_ads:lista,landing:pendiente', 'Tras la verificación de Hugo, Iris vuelve a revisar');
+
+-- ================================================================ MAPAS INCOMPLETOS
+select tests.put('p4', tests.approved_product('Producto para validar'));
+select tests.as_agent();
+select tests.put('run', agent_start_run());
+select tests.put('t4', (select id::text from tasks where product_id = tests.get('p4') and agent = 'inteligencia_ads'));
+select agent_claim_task(tests.get('run')::uuid, tests.get('t4')::uuid, 'hash-inteligencia_ads');
+select throws_like($$select agent_submit_deliverable(tests.get('run')::uuid, tests.get('t4')::uuid, 'mapa_nicho', 'M', '{}')$$,
+  '%necesita un veredicto%', 'Un mapa sin veredicto no llega a la Bandeja');
+select throws_like($$select agent_submit_deliverable(tests.get('run')::uuid, tests.get('t4')::uuid, 'mapa_nicho', 'M',
+  '{"verdict":{"decision":"devolver_a_hugo","reasons":["x"]},"ads_analyzed":15}')$$,
+  '%preguntas concretas%', 'Devolver a Hugo exige preguntas concretas');
+select throws_like($$select agent_submit_deliverable(tests.get('run')::uuid, tests.get('t4')::uuid, 'mapa_nicho', 'M',
+  '{"verdict":{"decision":"avanzar","reasons":["x"]},"ads_analyzed":4,"recommendation":[{"angle":"a"}]}')$$,
+  '%explica por qué en limitations%', 'Pocos anuncios exige explicar la limitación');
+select throws_like($$select agent_submit_deliverable(tests.get('run')::uuid, tests.get('t4')::uuid, 'mapa_nicho', 'M',
+  '{"verdict":{"decision":"avanzar","reasons":["x"]},"ads_analyzed":15,"recommendation":[{"angle":"a"}]}')$$,
+  '%Lola, Coco y Max%', 'Avanzar exige lo que necesitan Lola, Coco y Max');
 
 -- ================================================================ MEMORIA
 select tests.as_agent();
