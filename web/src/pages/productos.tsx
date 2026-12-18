@@ -1,4 +1,3 @@
-import { computeEconomics } from '@clipoid/economics';
 import {
   ArrowLeft,
   CheckCircle2,
@@ -10,19 +9,17 @@ import {
   Star,
   UserRound,
 } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
+import { ProductBoard, ProductSummary, econ, useRequiredFields } from '@/components/product-board';
 import { PageHeader } from '@/app/shell';
-import { productHref } from '@/app/route';
 import { EconomicsWaterfall } from '@/components/charts/economics-waterfall';
 import { EvidenceBadge, StatusBadge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { EmptyState } from '@/components/ui/empty-state';
 import { AffiliationBadge, AffiliationControl } from '@/components/affiliation';
 import { MarketRadar, ProductFeedback } from '@/components/market-radar';
-import type { EconomicsSettings } from '@clipoid/economics';
-import { ECON_FIELDS, fieldText, type EconField, type EconKey, type Product } from '@/data/model';
+import { ECON_FIELDS, fieldText, type EconField, type EconKey } from '@/data/model';
 import { useData } from '@/data/store';
-import { isPreview, supabase } from '@/lib/supabase';
 import { cn, formatPct, formatUsd } from '@/lib/utils';
 
 const MODEL: Record<string, string> = {
@@ -31,44 +28,6 @@ const MODEL: Record<string, string> = {
   lanzamiento: 'Lanzamiento',
 };
 
-function econ(p: Product, settings: EconomicsSettings) {
-  const price =
-    p.economics.price?.tag !== 'NO_DISPONIBLE' && typeof p.economics.price?.value === 'number'
-      ? p.economics.price.value
-      : null;
-  return computeEconomics(
-    { price, commissionPct: p.economics.commission_pct ?? null, saleModel: p.sale_model ?? null },
-    settings,
-  );
-}
-const confirmed = (p: Product) => ECON_FIELDS.filter((f) => p.economics[f.key]?.tag === 'C').length;
-
-// Datos que deben estar comprobados [C] para pasar la puerta (settings.gate)
-const DEFAULT_REQUIRED: EconKey[] = [
-  'price',
-  'gross_commission',
-  'refund_rate',
-  'guarantee',
-  'payout_terms',
-  'traffic_restrictions',
-];
-function useRequiredFields() {
-  const [req, setReq] = useState<EconKey[]>(DEFAULT_REQUIRED);
-  useEffect(() => {
-    if (isPreview || !supabase) return;
-    void supabase
-      .from('settings')
-      .select('value')
-      .eq('key', 'gate')
-      .maybeSingle()
-      .then(({ data }) => {
-        const v = (data?.value as { required_confirmed_fields?: EconKey[] } | null)
-          ?.required_confirmed_fields;
-        if (v?.length) setReq(v);
-      });
-  }, []);
-  return req;
-}
 // Campos que calcula el sistema: se muestra su cálculo y la estimación del agente queda como referencia
 const CALC: Partial<
   Record<EconKey, 'grossCommission' | 'netCommission' | 'breakEven' | 'targetCpa'>
@@ -83,7 +42,7 @@ type Filter = 'activos' | 'descartados' | 'todos' | 'radar';
 
 export function ProductosPage() {
   const [filter, setFilter] = useState<Filter>('activos');
-  const { products: PRODUCTS, economics } = useData();
+  const { products: PRODUCTS } = useData();
   const list = PRODUCTS.filter(
     (p) =>
       filter === 'todos' ||
@@ -105,8 +64,9 @@ export function ProductosPage() {
     <>
       <PageHeader
         title="Productos"
-        purpose="Todo lo que ha encontrado el Cazador. Un producto solo avanza si su CPA objetivo supera el CPA realista y sus datos clave están comprobados."
+        purpose="Lo que ha encontrado Hugo, ordenado de mejor a peor oportunidad. Arriba, lo que te toca a ti."
       />
+      {filter === 'activos' ? <ProductSummary products={PRODUCTS} /> : null}
       <div
         role="tablist"
         aria-label="Filtro"
@@ -131,72 +91,7 @@ export function ProductosPage() {
       {filter === 'radar' ? (
         <MarketRadar />
       ) : (
-        <Card className="overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[720px] text-sm">
-              <thead className="border-b border-border bg-surface-2 text-left text-xs text-text-3">
-                <tr>
-                  <th className="px-5 py-2.5 font-medium">Producto</th>
-                  <th className="px-3 py-2.5 font-medium">Estado</th>
-                  <th className="px-3 py-2.5 font-medium">Afiliación</th>
-                  <th className="px-3 py-2.5 text-right font-medium">Precio</th>
-                  <th className="px-3 py-2.5 text-right font-medium">CPA objetivo / realista</th>
-                  <th className="px-5 py-2.5 text-right font-medium">Datos comprobados</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border">
-                {list.map((p) => {
-                  const e = econ(p, economics);
-                  return (
-                    <tr
-                      key={p.id}
-                      className="cursor-pointer hover:bg-surface-2"
-                      onClick={() => {
-                        window.location.hash = productHref(p.id);
-                      }}
-                    >
-                      <td className="px-5 py-3">
-                        <a href={productHref(p.id)} className="font-medium hover:underline">
-                          {p.name}
-                        </a>
-                        <p className="tabular text-xs text-text-3">
-                          {p.id} · {p.niche ?? 'Nicho sin registrar'}
-                        </p>
-                      </td>
-                      <td className="px-3 py-3">
-                        <StatusBadge status={p.status} kind="product" />
-                      </td>
-                      <td className="px-3 py-3">
-                        <AffiliationBadge status={p.affiliation_status} />
-                      </td>
-                      <td className="tabular px-3 py-3 text-right">
-                        {typeof p.economics.price?.value === 'number' ? (
-                          formatUsd(p.economics.price.value)
-                        ) : (
-                          <span className="text-text-3">—</span>
-                        )}
-                      </td>
-                      <td className="tabular px-3 py-3 text-right">
-                        {e.computable && e.realisticCpa != null ? (
-                          <span
-                            className={e.passesEconomics ? 'text-success-text' : 'text-danger-text'}
-                          >
-                            {formatUsd(e.targetCpa)} / {formatUsd(e.realisticCpa)}
-                          </span>
-                        ) : (
-                          <span className="text-text-3">—</span>
-                        )}
-                      </td>
-                      <td className="tabular px-5 py-3 text-right text-text-2">
-                        {confirmed(p)} de 10
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        </Card>
+        <ProductBoard list={list} discarded={filter === 'descartados'} />
       )}
     </>
   );

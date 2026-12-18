@@ -74,7 +74,7 @@ select tests.as_user('socio1@test.local');
 insert into rounds (id, number, round_date, niche) values ('R93', 93, current_date, 'Prueba oficina');
 insert into tasks (agent, title, round_id, status, priority) values ('cazador', 'Ronda 93', 'R93', 'lista', 80);
 
-select plan(25);
+select plan(28);
 
 -- ================================================================ OFICINA CERRADA
 select tests.as_agent();
@@ -162,6 +162,20 @@ select agent_claim_task(tests.get('run')::uuid, tests.get('round_b')::uuid, 'has
 select tests.put('p2', tests.hugo_brief(tests.get('run')::uuid, tests.get('round_b')::uuid, 'Curso de panes'));
 select is((select status::text from deliverables where product_id = tests.get('p2') and type = 'brief'),
   'esperando_aprobacion', 'Con la autonomía apagada, el brief espera a un socio');
+select agent_submit_deliverable(tests.get('run')::uuid, tests.get('round_b')::uuid,
+  'informe_ronda', 'Informe R93b', '{"reviewed": 5}', '# R93b');
+
+-- ================================================================ PAUSA POR PENDIENTES DE UN SOCIO
+update settings set value = jsonb_set(value, '{cazador,max_rondas_dia}', '20') where key = 'agent_params';
+update tasks set status = 'cancelada' where agent = 'cazador' and status = 'lista';
+update products set affiliation_status = 'pendiente_socio' where id = tests.get('p2');
+select is(products_waiting_partner(), 1, 'Cuenta los productos que esperan a un socio');
+update settings set value = jsonb_set(value, '{cazador,pausa_pendientes}', '1') where key = 'agent_params';
+select is(agent_office_check(tests.get('run')::uuid, true) ->> 'new_hugo_round', null,
+  'Con demasiados pendientes de un socio, Hugo no empieza otra ronda');
+update settings set value = jsonb_set(value, '{cazador,pausa_pendientes}', '10') where key = 'agent_params';
+select isnt(agent_office_check(tests.get('run')::uuid, true) ->> 'new_hugo_round', null,
+  'Por debajo del tope, Hugo vuelve a buscar');
 
 -- ================================================================ CERRAR
 select tests.as_user('socio1@test.local');
