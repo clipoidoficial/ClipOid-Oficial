@@ -41,6 +41,16 @@ export const AGENT_PARAMS: Record<AgentName, Param[]> = {
       max: 12,
     },
     {
+      id: 'pausa_pendientes',
+      label: 'Pausa si te esperan productos',
+      help: 'Hugo no empieza rondas nuevas cuando este número de productos espera una acción tuya (afiliarte, entrar a un grupo, dar un OK). Así no gasta cuota buscando más candidatos que se quedarían parados. 0 = sin pausa',
+      kind: 'number',
+      value: 10,
+      unit: 'productos',
+      min: 0,
+      max: 50,
+    },
+    {
       id: 'cola_iris',
       label: 'Pausa si Iris tiene pendientes',
       help: 'Hugo deja de buscar cuando Iris acumula este número de productos por analizar o esperando tu decisión. Así no se amontona trabajo sin revisar',
