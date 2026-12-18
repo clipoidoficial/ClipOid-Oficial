@@ -115,11 +115,18 @@ export const AGENT_PARAMS: Record<AgentName, Param[]> = {
       max: 5,
     },
     {
+      id: 'mercados',
+      label: 'Mercados, en orden de prioridad',
+      help: 'El primero se lleva al menos 2/3 de la búsqueda. Estados Unidos: ofertas en inglés (ClickBank, Digistore24, Whop) y en español para hispanos de EE. UU.',
+      kind: 'chips',
+      value: ['Estados Unidos', 'LatAm'],
+    },
+    {
       id: 'idiomas',
       label: 'Idiomas de los productos',
-      help: 'Busca ofertas en estos idiomas (en inglés suelen estar ClickBank y Whop)',
+      help: 'Busca ofertas en estos idiomas, el primero con prioridad (en inglés suelen estar ClickBank y Whop)',
       kind: 'chips',
-      value: ['Español', 'Inglés'],
+      value: ['Inglés', 'Español'],
     },
     {
       id: 'nichos',
@@ -174,9 +181,9 @@ export const AGENT_PARAMS: Record<AgentName, Param[]> = {
     {
       id: 'pais',
       label: 'Mercados',
-      help: 'Dónde mirar la Biblioteca de anuncios',
+      help: 'Dónde mirar la Biblioteca de anuncios, el primero con prioridad. Iris mira siempre el mercado de cada producto',
       kind: 'chips',
-      value: ['Colombia', 'México', 'EE. UU. hispano'],
+      value: ['Estados Unidos', 'EE. UU. hispano', 'México', 'Colombia'],
     },
   ],
   landing: [
