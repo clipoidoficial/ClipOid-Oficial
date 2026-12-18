@@ -31,7 +31,6 @@ export function econ(p: Product, settings: EconomicsSettings) {
 const DEFAULT_REQUIRED: EconKey[] = [
   'price',
   'gross_commission',
-  'guarantee',
   'payout_terms',
   'traffic_restrictions',
 ];
