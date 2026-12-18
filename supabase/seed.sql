@@ -27,7 +27,7 @@ insert into public.settings (key, value, description) values
 }', 'Comisión = % × (precio × (1 − tarifa) − fija) · Neta = bruta − retiro · Break-even = neta × (1 − reembolso) + upsells [C] · CPA objetivo = ratio × break-even'),
 
 ('gate', '{
-  "required_confirmed_fields": ["price", "gross_commission", "refund_rate", "guarantee", "payout_terms", "traffic_restrictions"],
+  "required_confirmed_fields": ["price", "gross_commission", "guarantee", "payout_terms", "traffic_restrictions"],
   "model_criteria": {
     "min_ticket_usd": 150,
     "min_temperature": 15,

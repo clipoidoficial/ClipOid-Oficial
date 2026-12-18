@@ -74,7 +74,7 @@ select tests.as_user('socio1@test.local');
 insert into rounds (id, number, round_date, niche) values ('R93', 93, current_date, 'Prueba oficina');
 insert into tasks (agent, title, round_id, status, priority) values ('cazador', 'Ronda 93', 'R93', 'lista', 80);
 
-select plan(28);
+select plan(32);
 
 -- ================================================================ OFICINA CERRADA
 select tests.as_agent();
@@ -176,6 +176,20 @@ select is(agent_office_check(tests.get('run')::uuid, true) ->> 'new_hugo_round',
 update settings set value = jsonb_set(value, '{cazador,pausa_pendientes}', '10') where key = 'agent_params';
 select isnt(agent_office_check(tests.get('run')::uuid, true) ->> 'new_hugo_round', null,
   'Por debajo del tope, Hugo vuelve a buscar');
+
+-- ================================================================ CHAT: LOS AGENTES RESPONDEN A LOS SOCIOS
+select tests.as_user('socio1@test.local');
+insert into team_messages (kind, body) values ('mensaje', 'iris, que estas haciendo?');
+select tests.as_agent();
+select tests.put('msg', (select id::text from team_messages where body = 'iris, que estas haciendo?'));
+select is(jsonb_array_length(agent_partner_inbox(tests.get('run')::uuid) -> 'messages'), 1,
+  'El despachador ve el mensaje del socio sin responder');
+select ok(agent_partner_inbox(tests.get('run')::uuid) -> 'queues' ? 'inteligencia_ads',
+  'Con el estado de la cola de cada agente');
+select isnt(agent_answer_partner(tests.get('run')::uuid, 'inteligencia_ads', tests.get('msg')::uuid,
+  'No tengo tareas: ningún producto ha pasado la puerta todavía'), null, 'Iris responde en el hilo');
+select is(jsonb_array_length(agent_partner_inbox(tests.get('run')::uuid) -> 'messages'), 0,
+  'Un mensaje respondido sale de la bandeja');
 
 -- ================================================================ CERRAR
 select tests.as_user('socio1@test.local');

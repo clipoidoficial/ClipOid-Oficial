@@ -97,6 +97,8 @@ export function ProductosPage() {
   );
 }
 
+const toUrl = (u: string) => (/^https?:\/\//.test(u) ? u : `https://${u}`);
+
 export function ProductoPage({ id }: { id: string }) {
   const { products: PRODUCTS, economics, loading } = useData();
   const required = useRequiredFields();
@@ -155,6 +157,34 @@ export function ProductoPage({ id }: { id: string }) {
           <AffiliationBadge status={p.affiliation_status} />
         </div>
       </div>
+
+      {p.links?.length || p.affiliate_link ? (
+        <div className="mb-6 flex flex-wrap gap-2" aria-label="Enlaces del producto">
+          {p.affiliate_link ? (
+            <a
+              href={toUrl(p.affiliate_link)}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-success px-3 text-sm font-medium text-white hover:opacity-90"
+            >
+              <ExternalLink className="size-4" aria-hidden />
+              Mi enlace de afiliado
+            </a>
+          ) : null}
+          {p.links?.map((l) => (
+            <a
+              key={l.url + l.label}
+              href={toUrl(l.url)}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border bg-surface px-3 text-sm font-medium text-text hover:bg-surface-2"
+            >
+              <ExternalLink className="size-4 text-text-3" aria-hidden />
+              {l.label}
+            </a>
+          ))}
+        </div>
+      ) : null}
 
       {p.next_step || p.discard_reason ? (
         <div
@@ -346,7 +376,7 @@ export function ProductoPage({ id }: { id: string }) {
             />
           ) : null}
           {p.status !== 'descartado' ? <ProductFeedback productId={p.id} /> : null}
-          {p.market_signals?.temperature != null || p.links?.length ? (
+          {p.market_signals?.temperature != null ? (
             <Card>
               <CardContent className="space-y-3">
                 {p.market_signals?.temperature != null ? (
@@ -364,18 +394,6 @@ export function ProductoPage({ id }: { id: string }) {
                     ) : null}
                   </div>
                 ) : null}
-                {p.links?.map((l) => (
-                  <a
-                    key={l.url + l.label}
-                    href={l.url.startsWith('http') ? l.url : `https://${l.url}`}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="flex items-center gap-2 text-sm text-accent-text hover:underline"
-                  >
-                    <ExternalLink className="size-4" aria-hidden />
-                    {l.label}
-                  </a>
-                ))}
               </CardContent>
             </Card>
           ) : null}

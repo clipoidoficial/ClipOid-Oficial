@@ -730,8 +730,8 @@ export function AgentReadiness({
         </CardContent>
       </Card>
       <p className="text-xs text-text-3">
-        Si alguien cambia el manual o los parámetros, la revisión se borra sola y hay que volver a
-        confirmarla.
+        El merge es la revisión: si un socio cambia el manual o los parámetros, el agente sigue
+        activo. Solo un agente nuevo necesita que lo actives la primera vez.
       </p>
     </div>
   );
