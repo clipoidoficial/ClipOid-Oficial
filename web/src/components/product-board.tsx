@@ -10,6 +10,7 @@ import { AGENT_PARAMS } from '@/data/agent-params';
 import { useAgentParams } from '@/data/manuals';
 import type { EconKey, Product } from '@/data/model';
 import { useData } from '@/data/store';
+import { AffiliationBadge } from '@/components/affiliation';
 import { Card } from '@/components/ui/card';
 import { EmptyState } from '@/components/ui/empty-state';
 import { isPreview, supabase } from '@/lib/supabase';
@@ -188,10 +189,37 @@ export function ProductSummary({ products }: { products: Product[] }) {
 // ------------------------------------------------------------- lista
 const ORDER: Record<Stage, number> = { pruebas: 0, iris: 1, tu_turno: 2, hugo: 3, descartado: 4 };
 
+// ------------------------------------------------------------- filtro por afiliación
+type AffFilter = 'todos' | 'afiliados' | 'pendientes' | 'sin_afiliar';
+const AFF_FILTER: { key: AffFilter; label: string; match: (p: Product) => boolean }[] = [
+  { key: 'todos', label: 'Todos', match: () => true },
+  {
+    key: 'afiliados',
+    label: 'Afiliados',
+    match: (p) => p.affiliation_status === 'afiliado' || p.affiliation_status === 'no_requiere',
+  },
+  {
+    key: 'pendientes',
+    label: 'Pendientes de ti',
+    match: (p) =>
+      p.affiliation_status === 'pendiente_socio' ||
+      p.affiliation_status === 'requiere_grupo' ||
+      p.affiliation_status === 'solicitada',
+  },
+  {
+    key: 'sin_afiliar',
+    label: 'Sin afiliar',
+    match: (p) => !p.affiliation_status || p.affiliation_status === 'sin_afiliar',
+  },
+];
+
 export function ProductBoard({ list, discarded }: { list: Product[]; discarded: boolean }) {
   const { economics } = useData();
   const required = useRequiredFields();
+  const [aff, setAff] = useState<AffFilter>('todos');
+  const match = (AFF_FILTER.find((f) => f.key === aff) ?? { match: () => true }).match;
   const rows = list
+    .filter(match)
     .map((p) => {
       const stage = stageOf(p);
       const profit = profitOf(p, economics);
@@ -204,6 +232,34 @@ export function ProductBoard({ list, discarded }: { list: Product[]; discarded: 
         (b.profit.value ?? -1) - (a.profit.value ?? -1) ||
         ORDER[a.stage] - ORDER[b.stage] ||
         b.done - a.done,
+    );
+  const chips = discarded ? null : (
+    <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filtrar por afiliación">
+      {AFF_FILTER.map((f) => (
+        <button
+          key={f.key}
+          onClick={() => setAff(f.key)}
+          aria-pressed={aff === f.key}
+          className={cn(
+            'h-8 rounded-full border px-3 text-xs font-medium transition-colors',
+            aff === f.key
+              ? 'border-accent bg-accent text-accent-fg'
+              : 'border-border text-text-2 hover:bg-surface-2',
+          )}
+        >
+          {f.label} <span className="tabular opacity-70">{list.filter(f.match).length}</span>
+        </button>
+      ))}
+    </div>
+  );
+  if (!rows.length && aff !== 'todos')
+    return (
+      <div className="space-y-3">
+        {chips}
+        <Card>
+          <EmptyState title="Nada en este filtro" description="Prueba con «Todos»." />
+        </Card>
+      </div>
     );
   if (!rows.length)
     return (
@@ -220,106 +276,112 @@ export function ProductBoard({ list, discarded }: { list: Product[]; discarded: 
     );
   let rank = 0;
   return (
-    <ol className="space-y-3">
-      {rows.map(({ p, stage, profit, done }) => {
-        const s = STAGE[stage];
-        const top = !discarded && profit.value != null && rank < 3 ? ++rank : null;
-        const demand = DEMAND(p);
-        return (
-          <li key={p.id}>
-            <a
-              href={productHref(p.id)}
-              className={cn(
-                'group grid gap-4 rounded-xl border bg-surface p-4 transition-colors duration-fast hover:border-accent/50 hover:bg-surface-2/50 sm:grid-cols-[1fr_auto] sm:p-5',
-                top === 1 ? 'border-success/50' : 'border-border',
-              )}
-            >
-              <div className="min-w-0 space-y-2">
-                <div className="flex flex-wrap items-center gap-2">
-                  {top ? (
-                    <span className="inline-flex h-6 items-center gap-1 rounded-full bg-success-soft px-2 text-xs font-semibold text-success-text">
-                      <Trophy className="size-3.5" aria-hidden />
-                      {top === 1 ? 'Mejor oportunidad' : `Top ${top}`}
+    <div className="space-y-3">
+      {chips}
+      <ol className="space-y-3">
+        {rows.map(({ p, stage, profit, done }) => {
+          const s = STAGE[stage];
+          const top = !discarded && profit.value != null && rank < 3 ? ++rank : null;
+          const demand = DEMAND(p);
+          return (
+            <li key={p.id}>
+              <a
+                href={productHref(p.id)}
+                className={cn(
+                  'group grid gap-4 rounded-xl border bg-surface p-4 transition-colors duration-fast hover:border-accent/50 hover:bg-surface-2/50 sm:grid-cols-[1fr_auto] sm:p-5',
+                  top === 1 ? 'border-success/50' : 'border-border',
+                )}
+              >
+                <div className="min-w-0 space-y-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    {top ? (
+                      <span className="inline-flex h-6 items-center gap-1 rounded-full bg-success-soft px-2 text-xs font-semibold text-success-text">
+                        <Trophy className="size-3.5" aria-hidden />
+                        {top === 1 ? 'Mejor oportunidad' : `Top ${top}`}
+                      </span>
+                    ) : null}
+                    <span
+                      title={s.help}
+                      className={cn(
+                        'inline-flex h-6 items-center gap-1 rounded-full border px-2 text-xs font-medium',
+                        s.cls,
+                      )}
+                    >
+                      <s.icon className="size-3.5" aria-hidden />
+                      {s.label}
                     </span>
-                  ) : null}
-                  <span
-                    title={s.help}
+                    {!discarded ? <AffiliationBadge status={p.affiliation_status} /> : null}
+                  </div>
+                  <div>
+                    <p className="font-semibold text-text group-hover:underline">{p.name}</p>
+                    <p className="text-xs text-text-3">
+                      {[
+                        p.niche,
+                        p.platform
+                          ? p.platform.charAt(0).toUpperCase() + p.platform.slice(1)
+                          : null,
+                        p.producer,
+                        p.id,
+                      ]
+                        .filter(Boolean)
+                        .join(' · ')}
+                    </p>
+                  </div>
+                  <p
                     className={cn(
-                      'inline-flex h-6 items-center gap-1 rounded-full border px-2 text-xs font-medium',
-                      s.cls,
+                      'flex items-start gap-1.5 text-sm',
+                      stage === 'tu_turno' ? 'text-warning-text' : 'text-text-2',
                     )}
                   >
-                    <s.icon className="size-3.5" aria-hidden />
-                    {s.label}
-                  </span>
-                </div>
-                <div>
-                  <p className="font-semibold text-text group-hover:underline">{p.name}</p>
-                  <p className="text-xs text-text-3">
-                    {[
-                      p.niche,
-                      p.platform ? p.platform.charAt(0).toUpperCase() + p.platform.slice(1) : null,
-                      p.producer,
-                      p.id,
-                    ]
-                      .filter(Boolean)
-                      .join(' · ')}
+                    <ArrowRight className="mt-0.5 size-3.5 shrink-0" aria-hidden />
+                    <span className="line-clamp-2">
+                      {stage === 'tu_turno' ? <strong>Tú: </strong> : null}
+                      {nextAction(p, stage)}
+                    </span>
                   </p>
                 </div>
-                <p
-                  className={cn(
-                    'flex items-start gap-1.5 text-sm',
-                    stage === 'tu_turno' ? 'text-warning-text' : 'text-text-2',
-                  )}
-                >
-                  <ArrowRight className="mt-0.5 size-3.5 shrink-0" aria-hidden />
-                  <span className="line-clamp-2">
-                    {stage === 'tu_turno' ? <strong>Tú: </strong> : null}
-                    {nextAction(p, stage)}
-                  </span>
-                </p>
-              </div>
-              <dl className="grid grid-cols-3 gap-4 text-sm sm:w-[340px]">
-                <div>
-                  <dt className="text-xs text-text-3">Ganas por venta</dt>
-                  <dd className="tabular whitespace-nowrap text-base font-semibold sm:text-lg">
-                    {profit.value != null ? formatUsd(profit.value) : '—'}
-                  </dd>
-                  <dd className="text-xs text-text-3">
-                    {profit.value == null ? 'sin datos' : profit.sure ? 'comprobado' : 'estimado'}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="text-xs text-text-3">Precio</dt>
-                  <dd className="tabular font-medium">
-                    {typeof p.economics.price?.value === 'number'
-                      ? formatUsd(p.economics.price.value)
-                      : '—'}
-                  </dd>
-                  <dd className="text-xs text-text-3">{demand ?? 'demanda sin medir'}</dd>
-                </div>
-                <div>
-                  <dt className="text-xs text-text-3">Datos clave</dt>
-                  <dd className="tabular font-medium">
-                    {done} de {required.length}
-                  </dd>
-                  <dd className="mt-1.5 flex gap-0.5" aria-hidden>
-                    {required.map((k, i) => (
-                      <span
-                        key={k}
-                        className={cn(
-                          'h-1.5 flex-1 rounded-full',
-                          i < done ? 'bg-success' : 'bg-surface-3',
-                        )}
-                      />
-                    ))}
-                  </dd>
-                </div>
-              </dl>
-            </a>
-          </li>
-        );
-      })}
-    </ol>
+                <dl className="grid grid-cols-3 gap-4 text-sm sm:w-[340px]">
+                  <div>
+                    <dt className="text-xs text-text-3">Ganas por venta</dt>
+                    <dd className="tabular whitespace-nowrap text-base font-semibold sm:text-lg">
+                      {profit.value != null ? formatUsd(profit.value) : '—'}
+                    </dd>
+                    <dd className="text-xs text-text-3">
+                      {profit.value == null ? 'sin datos' : profit.sure ? 'comprobado' : 'estimado'}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-xs text-text-3">Precio</dt>
+                    <dd className="tabular font-medium">
+                      {typeof p.economics.price?.value === 'number'
+                        ? formatUsd(p.economics.price.value)
+                        : '—'}
+                    </dd>
+                    <dd className="text-xs text-text-3">{demand ?? 'demanda sin medir'}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-xs text-text-3">Datos clave</dt>
+                    <dd className="tabular font-medium">
+                      {done} de {required.length}
+                    </dd>
+                    <dd className="mt-1.5 flex gap-0.5" aria-hidden>
+                      {required.map((k, i) => (
+                        <span
+                          key={k}
+                          className={cn(
+                            'h-1.5 flex-1 rounded-full',
+                            i < done ? 'bg-success' : 'bg-surface-3',
+                          )}
+                        />
+                      ))}
+                    </dd>
+                  </div>
+                </dl>
+              </a>
+            </li>
+          );
+        })}
+      </ol>
+    </div>
   );
 }

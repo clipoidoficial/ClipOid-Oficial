@@ -39,7 +39,7 @@ insert into agent_configs (agent, content, content_hash, commit_sha, author)
 values ('inteligencia_ads', '# Iris', 'h1', 'abc', 'test') on conflict (agent) do update set content_hash = 'h1';
 
 reset role;
-select plan(48);
+select plan(49);
 
 select ok((select count(*) from tools) >= 10, 'El catálogo de herramientas viene cargado');
 select is((agent_readiness('inteligencia_ads') ->> 'ready')::boolean, false, 'Iris no está lista sin revisión de un socio');
@@ -65,10 +65,14 @@ select throws_like($$insert into ad_accounts (name, token_secret) values ('Cuent
   'Nunca se guarda un token: solo el nombre del secreto');
 select lives_ok($$insert into ad_accounts (name, meta_account_id) values ('Cuenta principal', 'act_1234567')$$, 'Un socio añade una cuenta publicitaria');
 
--- Si el manual cambia, la revisión deja de valer
+-- Un manual nuevo llega por un merge ya revisado: la revisión se mantiene con el commit
 select tests.as_service();
-update agent_configs set content_hash = 'h2' where agent = 'inteligencia_ads';
-select is((agent_readiness('inteligencia_ads') ->> 'ready')::boolean, false, 'Un manual nuevo exige una nueva revisión');
+update agent_configs set content_hash = 'h2', commit_sha = 'def456' where agent = 'inteligencia_ads';
+select is((agent_readiness('inteligencia_ads') ->> 'ready')::boolean, true, 'Un merge del manual cuenta como revisión');
+select is((select readiness -> 'manual' ->> 'commit' from agents where key = 'inteligencia_ads'), 'def456',
+  'La revisión queda con el commit del merge');
+select tests.as_user('s1@test.local');
+select confirm_agent_check('inteligencia_ads', 'manual', false);
 
 -- El despachador no ve ni reclama tareas de agentes sin preparar
 select tests.as_service();
