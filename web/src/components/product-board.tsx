@@ -2,7 +2,15 @@
  * Lista de productos pensada para decidir: qué te toca a ti, cuál es mejor y qué le falta.
  */
 import { computeEconomics, type EconomicsSettings } from '@clipoid/economics';
-import { ArrowRight, Compass, PauseCircle, Sparkles, Trophy, UserRound } from 'lucide-react';
+import {
+  ArrowRight,
+  Compass,
+  ExternalLink,
+  PauseCircle,
+  Sparkles,
+  Trophy,
+  UserRound,
+} from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { productHref } from '@/app/route';
@@ -187,6 +195,75 @@ export function ProductSummary({ products }: { products: Product[] }) {
 // ------------------------------------------------------------- lista
 const ORDER: Record<Stage, number> = { pruebas: 0, iris: 1, tu_turno: 2, hugo: 3, descartado: 4 };
 
+// ------------------------------------------------------------- afiliación en cada tarjeta
+const hrefOf = (u: string) => (/^https?:\/\//.test(u) ? u : `https://${u}`);
+
+/** Dónde se afilia el socio: el enlace «Afiliarse» de Hugo; si no, el marketplace o el panel. */
+function affiliateTarget(p: Product) {
+  const links = p.links ?? [];
+  const pick =
+    links.find((l) => /afili/i.test(l.label)) ??
+    links.find((l) => /marketplace|página del producto/i.test(l.label)) ??
+    links.find((l) => /panel/i.test(l.label));
+  const id = links.map((l) => /producto\s+(\d+)/i.exec(l.label)?.[1]).find(Boolean);
+  return { url: pick ? hrefOf(pick.url) : null, id: id ?? null };
+}
+
+function AffiliationStrip({ p }: { p: Product }) {
+  const st = p.affiliation_status ?? 'sin_afiliar';
+  const done = st === 'afiliado' || st === 'no_requiere';
+  const yours = st === 'pendiente_socio' || st === 'requiere_grupo' || st === 'solicitada';
+  const { url, id } = affiliateTarget(p);
+  return (
+    <div
+      className={cn(
+        'flex flex-wrap items-center gap-x-3 gap-y-2 border-t px-4 py-2.5 text-sm sm:px-5',
+        done
+          ? 'border-success/30 bg-success-soft/60'
+          : yours
+            ? 'border-warning/40 bg-warning-soft'
+            : st === 'rechazada'
+              ? 'border-danger/30 bg-danger-soft/60'
+              : 'border-border bg-surface-2/60',
+      )}
+    >
+      <AffiliationBadge status={st} className="h-7 px-3 text-sm" />
+      <span className="min-w-0 flex-1 truncate text-text-2">
+        {done
+          ? p.affiliated_at
+            ? `Desde el ${new Date(p.affiliated_at).toLocaleDateString('es-CO', { dateStyle: 'medium' })}`
+            : 'Listo para promocionar'
+          : yours
+            ? (p.affiliation_note ?? 'Te toca afiliarte')
+            : st === 'sin_afiliar'
+              ? 'Hugo lo intentará en su próxima ronda'
+              : p.affiliation_note}
+      </span>
+      {yours && id ? <span className="tabular text-xs text-text-3">ID {id}</span> : null}
+      {done && p.affiliate_link ? (
+        <a
+          href={hrefOf(p.affiliate_link)}
+          target="_blank"
+          rel="noreferrer"
+          className="inline-flex h-8 items-center gap-1 rounded-lg border border-border bg-surface px-3 text-xs font-medium hover:bg-surface-2"
+        >
+          Mi enlace <ExternalLink className="size-3.5" aria-hidden />
+        </a>
+      ) : null}
+      {yours && url ? (
+        <a
+          href={url}
+          target="_blank"
+          rel="noreferrer"
+          className="inline-flex h-8 items-center gap-1 rounded-lg bg-accent px-3 text-xs font-semibold text-accent-fg hover:bg-accent-hover"
+        >
+          Afiliarme <ExternalLink className="size-3.5" aria-hidden />
+        </a>
+      ) : null}
+    </div>
+  );
+}
+
 // ------------------------------------------------------------- filtro por afiliación
 type AffFilter = 'todos' | 'afiliados' | 'pendientes' | 'sin_afiliar';
 const AFF_FILTER: { key: AffFilter; label: string; match: (p: Product) => boolean }[] = [
@@ -198,7 +275,7 @@ const AFF_FILTER: { key: AffFilter; label: string; match: (p: Product) => boolea
   },
   {
     key: 'pendientes',
-    label: 'Pendientes de ti',
+    label: 'Por afiliar (te toca)',
     match: (p) =>
       p.affiliation_status === 'pendiente_socio' ||
       p.affiliation_status === 'requiere_grupo' ||
@@ -206,7 +283,7 @@ const AFF_FILTER: { key: AffFilter; label: string; match: (p: Product) => boolea
   },
   {
     key: 'sin_afiliar',
-    label: 'Sin afiliar',
+    label: 'Hugo aún no lo intenta',
     match: (p) => !p.affiliation_status || p.affiliation_status === 'sin_afiliar',
   },
 ];
@@ -282,13 +359,16 @@ export function ProductBoard({ list, discarded }: { list: Product[]; discarded: 
           const top = !discarded && profit.value != null && rank < 3 ? ++rank : null;
           const demand = DEMAND(p);
           return (
-            <li key={p.id}>
+            <li
+              key={p.id}
+              className={cn(
+                'overflow-hidden rounded-xl border bg-surface transition-colors duration-fast hover:border-accent/50',
+                top === 1 ? 'border-success/50' : 'border-border',
+              )}
+            >
               <a
                 href={productHref(p.id)}
-                className={cn(
-                  'group grid gap-4 rounded-xl border bg-surface p-4 transition-colors duration-fast hover:border-accent/50 hover:bg-surface-2/50 sm:grid-cols-[1fr_auto] sm:p-5',
-                  top === 1 ? 'border-success/50' : 'border-border',
-                )}
+                className="group grid gap-4 p-4 hover:bg-surface-2/50 sm:grid-cols-[1fr_auto] sm:p-5"
               >
                 <div className="min-w-0 space-y-2">
                   <div className="flex flex-wrap items-center gap-2">
@@ -308,7 +388,6 @@ export function ProductBoard({ list, discarded }: { list: Product[]; discarded: 
                       <s.icon className="size-3.5" aria-hidden />
                       {s.label}
                     </span>
-                    {!discarded ? <AffiliationBadge status={p.affiliation_status} /> : null}
                   </div>
                   <div>
                     <p className="font-semibold text-text group-hover:underline">{p.name}</p>
@@ -376,6 +455,7 @@ export function ProductBoard({ list, discarded }: { list: Product[]; discarded: 
                   </div>
                 </dl>
               </a>
+              {!discarded ? <AffiliationStrip p={p} /> : null}
             </li>
           );
         })}
