@@ -74,7 +74,7 @@ select tests.as_user('socio1@test.local');
 insert into rounds (id, number, round_date, niche) values ('R93', 93, current_date, 'Prueba oficina');
 insert into tasks (agent, title, round_id, status, priority) values ('cazador', 'Ronda 93', 'R93', 'lista', 80);
 
-select plan(32);
+select plan(35);
 
 -- ================================================================ OFICINA CERRADA
 select tests.as_agent();
@@ -190,6 +190,20 @@ select isnt(agent_answer_partner(tests.get('run')::uuid, 'inteligencia_ads', tes
   'No tengo tareas: ningún producto ha pasado la puerta todavía'), null, 'Iris responde en el hilo');
 select is(jsonb_array_length(agent_partner_inbox(tests.get('run')::uuid) -> 'messages'), 0,
   'Un mensaje respondido sale de la bandeja');
+
+-- ================================================================ CPA POR VALIDAR
+update products set economics_calc = '{"passes_economics": false, "realistic_cpa_source": "estimado_socio", "break_even": 48.66, "realistic_cpa": 40}'
+where id = tests.get('p2');
+select is((product_gate(tests.get('p2')) ->> 'cpa_por_validar')::boolean, true,
+  'Con un CPA estimado, basta con que el break-even lo supere: CPA por validar');
+update products set economics_calc = '{"passes_economics": false, "realistic_cpa_source": "estimado_socio", "break_even": 35, "realistic_cpa": 40}'
+where id = tests.get('p2');
+select is((product_gate(tests.get('p2')) ->> 'cpa_por_validar')::boolean, false,
+  'Si pierde dinero incluso con el CPA estimado, no pasa');
+update products set economics_calc = '{"passes_economics": false, "realistic_cpa_source": "campanas", "break_even": 48.66, "realistic_cpa": 40}'
+where id = tests.get('p2');
+select is((product_gate(tests.get('p2')) ->> 'passes')::boolean, false,
+  'Con CPA medido en campañas, la regla estricta de siempre');
 
 -- ================================================================ CERRAR
 select tests.as_user('socio1@test.local');
