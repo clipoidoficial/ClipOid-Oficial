@@ -39,7 +39,7 @@ insert into agent_configs (agent, content, content_hash, commit_sha, author)
 values ('inteligencia_ads', '# Iris', 'h1', 'abc', 'test') on conflict (agent) do update set content_hash = 'h1';
 
 reset role;
-select plan(46);
+select plan(48);
 
 select ok((select count(*) from tools) >= 10, 'El catálogo de herramientas viene cargado');
 select is((agent_readiness('inteligencia_ads') ->> 'ready')::boolean, false, 'Iris no está lista sin revisión de un socio');
@@ -138,6 +138,11 @@ update settings set value = jsonb_set(value, '{cazador,afiliacion_1_clic}', 'fal
 select tests.as_service();
 select throws_like($$select agent_set_affiliation((select id from run3), 'R90-04', 'afiliado', null, 'x')$$, '%desactivada%',
   'Con el parámetro apagado, no puede afiliarse');
+select agent_set_affiliation((select id from run3), 'R90-04', 'pendiente_socio', null, 'Pide formulario');
+select lives_ok($$select agent_set_affiliation((select id from run3), 'R90-04', 'afiliado', 'https://go.hotmart.com/y', 'En Mis afiliaciones ya aparece aprobado')$$,
+  'Aunque el 1 clic esté apagado, Hugo marca la afiliación que hizo un socio');
+select ok(exists (select 1 from decisions where decision like 'Afiliación hecha por un socio%' and 'R90-04' = any (product_ids)),
+  'Queda en Decisiones como afiliación del socio');
 
 -- Memoria del mercado
 select is(agent_watch((select id from run3), '[{"platform": "hotmart", "external_id": "111", "name": "Curso A", "signals": {"temperature": 20}}]'), 1,
