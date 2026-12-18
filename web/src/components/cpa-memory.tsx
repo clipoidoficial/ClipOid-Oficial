@@ -2,7 +2,7 @@
  * Memoria del CPA: cuánto cuesta de verdad conseguir una venta en cada mercado y
  * modelo de venta. Campañas reales (Max) > estimación de un socio > supuesto inicial.
  */
-import { Brain, Lock, Plus } from 'lucide-react';
+import { Brain, Lock, Plus, Pencil } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
@@ -159,7 +159,9 @@ export function CpaMemory() {
               Cancelar
             </Button>
             <p className="w-full text-xs text-text-3">
-              Una estimación se usa hasta que Max mida el CPA real en una campaña.
+              Una estimación se usa hasta que Max mida el CPA real en una campaña. Mientras sea
+              estimado, no descarta productos: si el break-even lo supera, el producto pasa a Iris
+              como «CPA por validar».
             </p>
           </div>
         ) : null}
@@ -188,6 +190,22 @@ export function CpaMemory() {
                     ? ` · ${r.measurements} ${r.measurements === 1 ? 'medición' : 'mediciones'}, ${r.sales ?? 0} ventas`
                     : ''}
                 </Badge>
+                {r.source !== 'campanas' ? (
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={() =>
+                      setForm({
+                        market: r.market,
+                        model: r.sale_model,
+                        value: r.value != null ? String(r.value) : '',
+                      })
+                    }
+                  >
+                    <Pencil aria-hidden />
+                    {r.value != null ? 'Editar' : 'Poner CPA'}
+                  </Button>
+                ) : null}
               </li>
             ))}
         </ul>
