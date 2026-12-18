@@ -74,7 +74,7 @@ select tests.as_user('socio1@test.local');
 insert into rounds (id, number, round_date, niche) values ('R93', 93, current_date, 'Prueba oficina');
 insert into tasks (agent, title, round_id, status, priority) values ('cazador', 'Ronda 93', 'R93', 'lista', 80);
 
-select plan(35);
+select plan(37);
 
 -- ================================================================ OFICINA CERRADA
 select tests.as_agent();
@@ -167,6 +167,7 @@ select agent_submit_deliverable(tests.get('run')::uuid, tests.get('round_b')::uu
 
 -- ================================================================ PAUSA POR PENDIENTES DE UN SOCIO
 update settings set value = jsonb_set(value, '{cazador,max_rondas_dia}', '20') where key = 'agent_params';
+update settings set value = jsonb_set(value, '{cazador,revisar_afiliaciones_min}', '0') where key = 'agent_params';
 update tasks set status = 'cancelada' where agent = 'cazador' and status = 'lista';
 update products set affiliation_status = 'pendiente_socio' where id = tests.get('p2');
 select is(products_waiting_partner(), 1, 'Cuenta los productos que esperan a un socio');
@@ -204,6 +205,17 @@ update products set economics_calc = '{"passes_economics": false, "realistic_cpa
 where id = tests.get('p2');
 select is((product_gate(tests.get('p2')) ->> 'passes')::boolean, false,
   'Con CPA medido en campañas, la regla estricta de siempre');
+
+-- ================================================================ COMPROBAR AFILIACIONES
+update tasks set status = 'cancelada' where agent = 'cazador' and status in ('lista', 'en_curso');
+update settings set value = jsonb_set(value, '{cazador,revisar_afiliaciones_min}', '30') where key = 'agent_params';
+select tests.put('chk', auto_hugo_round()::text);
+select is((select extra_instructions from tasks where id = tests.get('chk')::uuid), E'Encargo: comprobar_afiliaciones\nAutomática: la creó el piloto automático.',
+  'Con productos esperando a un socio, Hugo comprueba sus afiliaciones');
+update tasks set status = 'cancelada' where agent = 'cazador' and status = 'lista';
+select tests.put('chk2', auto_hugo_round()::text);
+select isnt((select extra_instructions from tasks where id = tests.get('chk2')::uuid), E'Encargo: comprobar_afiliaciones\nAutomática: la creó el piloto automático.',
+  'Como mucho una comprobación cada media hora');
 
 -- ================================================================ CERRAR
 select tests.as_user('socio1@test.local');

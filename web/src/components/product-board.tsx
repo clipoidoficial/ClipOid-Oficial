@@ -2,15 +2,7 @@
  * Lista de productos pensada para decidir: qué te toca a ti, cuál es mejor y qué le falta.
  */
 import { computeEconomics, type EconomicsSettings } from '@clipoid/economics';
-import {
-  ArrowRight,
-  Compass,
-  ExternalLink,
-  PauseCircle,
-  Sparkles,
-  Trophy,
-  UserRound,
-} from 'lucide-react';
+import { Compass, ExternalLink, PauseCircle, Sparkles, Trophy, UserRound } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { productHref } from '@/app/route';
@@ -209,55 +201,33 @@ function affiliateTarget(p: Product) {
   return { url: pick ? hrefOf(pick.url) : null, id: id ?? null };
 }
 
-function AffiliationStrip({ p }: { p: Product }) {
+/** Afiliación compacta en la fila: estado y, si te toca, el botón para afiliarte. */
+function AffiliationCell({ p }: { p: Product }) {
   const st = p.affiliation_status ?? 'sin_afiliar';
   const done = st === 'afiliado' || st === 'no_requiere';
   const yours = st === 'pendiente_socio' || st === 'requiere_grupo' || st === 'solicitada';
   const { url, id } = affiliateTarget(p);
+  const link = done && p.affiliate_link ? hrefOf(p.affiliate_link) : yours ? url : null;
   return (
-    <div
-      className={cn(
-        'flex flex-wrap items-center gap-x-3 gap-y-2 border-t px-4 py-2.5 text-sm sm:px-5',
-        done
-          ? 'border-success/30 bg-success-soft/60'
-          : yours
-            ? 'border-warning/40 bg-warning-soft'
-            : st === 'rechazada'
-              ? 'border-danger/30 bg-danger-soft/60'
-              : 'border-border bg-surface-2/60',
-      )}
-    >
-      <AffiliationBadge status={st} className="h-7 px-3 text-sm" />
-      <span className="min-w-0 flex-1 truncate text-text-2">
-        {done
-          ? p.affiliated_at
-            ? `Desde el ${new Date(p.affiliated_at).toLocaleDateString('es-CO', { dateStyle: 'medium' })}`
-            : 'Listo para promocionar'
-          : yours
-            ? (p.affiliation_note ?? 'Te toca afiliarte')
-            : st === 'sin_afiliar'
-              ? 'Hugo lo intentará en su próxima ronda'
-              : p.affiliation_note}
+    <div className="flex items-center gap-1.5">
+      <span title={p.affiliation_note ?? undefined}>
+        <AffiliationBadge status={st} />
       </span>
-      {yours && id ? <span className="tabular text-xs text-text-3">ID {id}</span> : null}
-      {done && p.affiliate_link ? (
+      {link ? (
         <a
-          href={hrefOf(p.affiliate_link)}
+          href={link}
           target="_blank"
           rel="noreferrer"
-          className="inline-flex h-8 items-center gap-1 rounded-lg border border-border bg-surface px-3 text-xs font-medium hover:bg-surface-2"
+          title={yours && id ? `ID del producto: ${id}` : undefined}
+          className={cn(
+            'inline-flex h-7 items-center gap-1 whitespace-nowrap rounded-md px-2 text-xs font-semibold',
+            yours
+              ? 'bg-accent text-accent-fg hover:bg-accent-hover'
+              : 'border border-border text-text-2 hover:bg-surface-2',
+          )}
         >
-          Mi enlace <ExternalLink className="size-3.5" aria-hidden />
-        </a>
-      ) : null}
-      {yours && url ? (
-        <a
-          href={url}
-          target="_blank"
-          rel="noreferrer"
-          className="inline-flex h-8 items-center gap-1 rounded-lg bg-accent px-3 text-xs font-semibold text-accent-fg hover:bg-accent-hover"
-        >
-          Afiliarme <ExternalLink className="size-3.5" aria-hidden />
+          {yours ? 'Afiliarme' : 'Mi enlace'}
+          <ExternalLink className="size-3" aria-hidden />
         </a>
       ) : null}
     </div>
@@ -353,109 +323,91 @@ export function ProductBoard({ list, discarded }: { list: Product[]; discarded: 
   return (
     <div className="space-y-3">
       {chips}
-      <ol className="space-y-3">
+      <ol className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-surface">
         {rows.map(({ p, stage, profit, done }) => {
           const s = STAGE[stage];
           const top = !discarded && profit.value != null && rank < 3 ? ++rank : null;
-          const demand = DEMAND(p);
           return (
             <li
               key={p.id}
               className={cn(
-                'overflow-hidden rounded-xl border bg-surface transition-colors duration-fast hover:border-accent/50',
-                top === 1 ? 'border-success/50' : 'border-border',
+                'flex flex-wrap items-center gap-x-4 gap-y-2 px-3 py-2.5 hover:bg-surface-2/50 sm:flex-nowrap sm:px-4',
+                top === 1 && 'bg-success-soft/30',
               )}
             >
-              <a
-                href={productHref(p.id)}
-                className="group grid gap-4 p-4 hover:bg-surface-2/50 sm:grid-cols-[1fr_auto] sm:p-5"
-              >
-                <div className="min-w-0 space-y-2">
-                  <div className="flex flex-wrap items-center gap-2">
-                    {top ? (
-                      <span className="inline-flex h-6 items-center gap-1 rounded-full bg-success-soft px-2 text-xs font-semibold text-success-text">
-                        <Trophy className="size-3.5" aria-hidden />
-                        {top === 1 ? 'Mejor oportunidad' : `Top ${top}`}
-                      </span>
-                    ) : null}
+              <a href={productHref(p.id)} className="group min-w-0 flex-1 basis-full sm:basis-auto">
+                <p className="flex items-center gap-1.5 truncate text-sm font-semibold text-text group-hover:underline">
+                  {top ? (
                     <span
-                      title={s.help}
-                      className={cn(
-                        'inline-flex h-6 items-center gap-1 rounded-full border px-2 text-xs font-medium',
-                        s.cls,
-                      )}
+                      title={top === 1 ? 'Mejor oportunidad' : `Top ${top}`}
+                      className="inline-flex shrink-0 items-center gap-0.5 rounded bg-success-soft px-1 text-xs text-success-text"
                     >
-                      <s.icon className="size-3.5" aria-hidden />
-                      {s.label}
+                      <Trophy className="size-3" aria-hidden />
+                      {top}
                     </span>
-                  </div>
-                  <div>
-                    <p className="font-semibold text-text group-hover:underline">{p.name}</p>
-                    <p className="text-xs text-text-3">
-                      {[
-                        p.niche,
-                        p.platform
-                          ? p.platform.charAt(0).toUpperCase() + p.platform.slice(1)
-                          : null,
-                        p.producer,
-                        p.id,
-                      ]
-                        .filter(Boolean)
-                        .join(' · ')}
-                    </p>
-                  </div>
-                  <p
-                    className={cn(
-                      'flex items-start gap-1.5 text-sm',
-                      stage === 'tu_turno' ? 'text-warning-text' : 'text-text-2',
-                    )}
-                  >
-                    <ArrowRight className="mt-0.5 size-3.5 shrink-0" aria-hidden />
-                    <span className="line-clamp-2">
-                      {stage === 'tu_turno' ? <strong>Tú: </strong> : null}
-                      {nextAction(p, stage)}
-                    </span>
-                  </p>
-                </div>
-                <dl className="grid grid-cols-3 gap-4 text-sm sm:w-[340px]">
-                  <div>
-                    <dt className="text-xs text-text-3">Ganas por venta</dt>
-                    <dd className="tabular whitespace-nowrap text-base font-semibold sm:text-lg">
-                      {profit.value != null ? formatUsd(profit.value) : '—'}
-                    </dd>
-                    <dd className="text-xs text-text-3">
-                      {profit.value == null ? 'sin datos' : profit.sure ? 'comprobado' : 'estimado'}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="text-xs text-text-3">Precio</dt>
-                    <dd className="tabular font-medium">
-                      {typeof p.economics.price?.value === 'number'
-                        ? formatUsd(p.economics.price.value)
-                        : '—'}
-                    </dd>
-                    <dd className="text-xs text-text-3">{demand ?? 'demanda sin medir'}</dd>
-                  </div>
-                  <div>
-                    <dt className="text-xs text-text-3">Datos clave</dt>
-                    <dd className="tabular font-medium">
-                      {done} de {required.length}
-                    </dd>
-                    <dd className="mt-1.5 flex gap-0.5" aria-hidden>
-                      {required.map((k, i) => (
-                        <span
-                          key={k}
-                          className={cn(
-                            'h-1.5 flex-1 rounded-full',
-                            i < done ? 'bg-success' : 'bg-surface-3',
-                          )}
-                        />
-                      ))}
-                    </dd>
-                  </div>
-                </dl>
+                  ) : null}
+                  <span className="truncate">{p.name}</span>
+                </p>
+                <p
+                  className={cn(
+                    'truncate text-xs',
+                    stage === 'tu_turno' ? 'text-warning-text' : 'text-text-3',
+                  )}
+                >
+                  {[
+                    p.platform ? p.platform.charAt(0).toUpperCase() + p.platform.slice(1) : null,
+                    p.id,
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
+                  {' · '}
+                  {stage === 'tu_turno' ? <strong>Tú: </strong> : null}
+                  {nextAction(p, stage)}
+                </p>
               </a>
-              {!discarded ? <AffiliationStrip p={p} /> : null}
+              <div
+                className="w-24 shrink-0 text-right"
+                title={[profit.sure ? 'Comprobado' : 'Estimado', DEMAND(p)]
+                  .filter(Boolean)
+                  .join(' · ')}
+              >
+                <p className="tabular whitespace-nowrap text-sm font-semibold">
+                  {profit.value != null ? formatUsd(profit.value) : '—'}
+                </p>
+                <p className="text-xs text-text-3">
+                  {profit.value == null ? 'sin datos' : profit.sure ? 'por venta' : 'estimado'}
+                </p>
+              </div>
+              <div
+                className="hidden w-20 shrink-0 md:block"
+                title={`Datos clave: ${done} de ${required.length}`}
+              >
+                <p className="tabular whitespace-nowrap text-xs text-text-3">
+                  {done}/{required.length} datos
+                </p>
+                <div className="mt-1 flex gap-0.5" aria-hidden>
+                  {required.map((k, i) => (
+                    <span
+                      key={k}
+                      className={cn(
+                        'h-1 flex-1 rounded-full',
+                        i < done ? 'bg-success' : 'bg-surface-3',
+                      )}
+                    />
+                  ))}
+                </div>
+              </div>
+              <span
+                title={s.help}
+                className={cn(
+                  'inline-flex h-6 shrink-0 items-center gap-1 whitespace-nowrap rounded-full border px-2 text-xs font-medium',
+                  s.cls,
+                )}
+              >
+                <s.icon className="size-3.5" aria-hidden />
+                {s.label}
+              </span>
+              {!discarded ? <AffiliationCell p={p} /> : null}
             </li>
           );
         })}

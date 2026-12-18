@@ -51,6 +51,16 @@ export const AGENT_PARAMS: Record<AgentName, Param[]> = {
       max: 50,
     },
     {
+      id: 'revisar_afiliaciones_min',
+      label: 'Comprobar tus afiliaciones cada',
+      help: 'Mientras la oficina está abierta y hay productos esperando que te afilies, Hugo mira Hotmart → Mis afiliaciones con esta frecuencia y los pasa a afiliado solo. No cuenta como ronda. 0 = solo al empezar cada ronda',
+      kind: 'number',
+      value: 30,
+      unit: 'min',
+      min: 0,
+      max: 240,
+    },
+    {
       id: 'cola_iris',
       label: 'Pausa si Iris tiene pendientes',
       help: 'Hugo deja de buscar cuando Iris acumula este número de productos por analizar o esperando tu decisión. Así no se amontona trabajo sin revisar',
